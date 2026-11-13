@@ -104,6 +104,23 @@ abstract final class AppTheme {
       ),
     ),
 
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.surfaceToast,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(borderRadius: AppRadius.brLg),
+      contentTextStyle: AppTypography.body.copyWith(
+        color: AppColors.textPrimary,
+        height: 20 / 14,
+      ),
+      insetPadding: const EdgeInsets.fromLTRB(
+        AppSpacing.s16,
+        5,
+        AppSpacing.s16,
+        10,
+      ),
+    ),
+
     bottomNavigationBarTheme: const BottomNavigationBarThemeData(
       backgroundColor: AppColors.surfaceNav,
       selectedItemColor: AppColors.accent,
