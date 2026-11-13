@@ -31,26 +31,26 @@ class ErrorInterceptor implements ClientInterceptor {
     CallOptions options,
     ClientUnaryInvoker<Q, R> invoker,
   ) {
-    final mergedOptions = options.mergedWith(CallOptions(timeout: timeout));
+    final mergedOptions = CallOptions(timeout: timeout).mergedWith(options);
 
     return DelegatingResponseFuture<R>(
       invoker(method, request, mergedOptions),
     ).catchError((Object error) {
-      if (error is GrpcError) {
-        if (error.code == StatusCode.unauthenticated) {
+      if (error is! GrpcError) throw const AppException.network();
+
+      switch (error.code) {
+        case StatusCode.unauthenticated:
           logout();
           throw const AppException.unauthenticated();
-        }
-        if (error.code == StatusCode.notFound) {
-          // 자체 유저를 못 찾을 경우 로그아웃 시키도록 만들려 했는데, 그 외에 잘못된 요청을 보낼 경우에도 notFound가 발생하면 강제로 로그아웃 되는 문제가 발생
-          // logout();
+        case StatusCode.notFound:
           throw const AppException.notFound();
-        }
-        if (error.code == StatusCode.deadlineExceeded) {
+        case StatusCode.deadlineExceeded:
           throw const AppException.timeout();
-        }
+        case StatusCode.unavailable:
+          throw const AppException.network();
+        default:
+          throw const AppException.unknown('잠시 후 다시 시도해주세요.');
       }
-      throw const AppException.network();
     });
   }
 }
