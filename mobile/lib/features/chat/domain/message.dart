@@ -27,7 +27,7 @@ sealed class Message with _$Message {
       channelId: '${proto.channelId.toInt()}',
       isAuthor: proto.isAuthor,
       status: MessageStatus.NONE,
-      createdAt: proto.createdAt.toDateTime(),
+      createdAt: proto.createdAt.toDateTime(toLocal: true),
     );
   }
 
@@ -42,7 +42,7 @@ sealed class Message with _$Message {
       channelId: '${messageProto.channelId.toInt()}',
       isAuthor: messageProto.isAuthor,
       status: statusProto.toDomain(),
-      createdAt: messageProto.createdAt.toDateTime(),
+      createdAt: messageProto.createdAt.toDateTime(toLocal: true),
     );
   }
 }
