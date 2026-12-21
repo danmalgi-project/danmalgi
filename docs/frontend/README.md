@@ -8,4 +8,4 @@
 | [`mobile/`](mobile/) | 모바일 앱 (wireframe, design) |
 | [`desktop/`](desktop/) | 데스크톱 앱 (wireframe, design) |
 
-백엔드와 맞물리는 계약은 [`docs/architect/`](../architect/)에 둔다.
+backend와는 [`docs/architect/`](../architect/)의 계약을 통해 협업한다.

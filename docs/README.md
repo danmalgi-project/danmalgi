@@ -9,6 +9,8 @@ danmalgi 프로젝트 문서.
 | [`frontend/`](frontend/) | 프론트엔드 설계와 앱별 문서 |
 | [`issue/`](issue/) | 이슈 기록 (문제 상황, 원인, 해결 과정) |
 
+frontend와 backend는 [`architect/`](architect/)의 계약을 통해 협업한다.
+
 설계와 계약은 범위에 맞는 `architect/`에 둔다.
 
 - frontend와 backend가 함께 지켜야 하는 것 → `docs/architect/`
