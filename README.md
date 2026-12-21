@@ -5,8 +5,10 @@
 ```
 danmalgi/
 ├── docs/                       # 프로젝트 문서
-│   ├── issue/                  # 이슈 기록 (문제 상황, 원인, 해결 과정)
-│   └── issue-template/         # 이슈 문서 작성용 템플릿
+│   ├── architect/              # 전체 설계, frontend ↔ backend 계약
+│   ├── backend/                # 백엔드 설계 (architect, api, chat, signaling)
+│   ├── frontend/               # 프론트엔드 설계 (architect, mobile, desktop)
+│   └── issue/                  # 이슈 기록, template/에 작성용 템플릿
 ├── proto/                      # 클라이언트 공개 API proto 정의
 ├── server/
 │   ├── proto/                  # 서버 내부(private) proto 정의
