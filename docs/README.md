@@ -8,6 +8,7 @@ danmalgi 프로젝트 문서.
 | [`backend/`](backend/) | 백엔드 설계와 서버별 문서 |
 | [`frontend/`](frontend/) | 프론트엔드 설계와 앱별 문서 |
 | [`issue/`](issue/) | 이슈 기록 (문제 상황, 원인, 해결 과정) |
+| [`git-flow.md`](git-flow.md) | 브랜치 운영 규칙 |
 
 frontend와 backend는 [`architect/`](architect/)의 계약을 통해 협업한다.
 
