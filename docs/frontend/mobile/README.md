@@ -7,4 +7,4 @@
 | [`wireframe/`](wireframe/) | 화면 구성과 화면 간 흐름 |
 | [`design/`](design/) | 시안, 컴포넌트, 스타일 가이드 |
 
-앱 설계와 desktop과의 계약은 [`frontend/architect/`](../architect/)에 둔다.
+두 앱이 함께 쓰는 디자인은 [`frontend/design/`](../design/)에, backend와 맞춘 동작은 [`docs/architect/`](../../architect/)에 둔다.

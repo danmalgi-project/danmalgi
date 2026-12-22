@@ -4,7 +4,13 @@
 이 문서는 앱이 메시지를 받는 경로 전체 — `ReceiveMessage` 스트림을 언제 열고 닫고, 받은 이벤트를 어떻게 처리하고,
 끊긴 동안을 어떻게 메우고, FCM 은 언제 오는지 — 를 정리한 것이다.
 
-> 상태: 서버 구현 완료, 클라이언트 전환 대기. [8절](#8-미정-사항--서버와-맞출-것)의 미정 사항은 바뀔 수 있다.
+| 항목 | 내용 |
+| --- | --- |
+| 상태 | **제안** — 서버는 이 문서대로 구현돼 있고, mobile·desktop 확인 전이다 |
+| 제안 | backend |
+| 확인 | backend ✅ · mobile ⬜ · desktop ⬜ |
+
+> [8절](#8-미정-사항--서버와-맞출-것)의 미정 사항은 확인 과정에서 바뀔 수 있다.
 > 서버 쪽 동작은 [presence-and-streaming.md](../backend/chat/02-domain/presence-and-streaming.md) 에,
 > 채팅방마다 스트림을 열던 이전 방식과 바꾼 이유는 [이슈 기록](../issue/2026-10-14-receive-message-presence-race.md) 에 있다.
 
