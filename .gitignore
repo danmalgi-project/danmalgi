@@ -1,0 +1,69 @@
+# 저장소 전체 .gitignore. 하위 디렉터리에 .gitignore를 따로 두지 않는다.
+# 특정 프로젝트에만 해당하는 패턴은 경로를 붙여 범위를 좁힌다.
+# (bin/, firebase.json 처럼 다른 프로젝트에서는 소스일 수 있는 이름을 전역으로 걸지 않는다)
+
+### OS ###
+.DS_Store
+Thumbs.db
+
+### IDE ###
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### 환경 변수 (예시 파일만 커밋) ###
+.env
+.env.*
+!.env.example
+
+### 빌드·실행 산출물 ###
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+logs/
+coverage.out
+coverage.html
+
+### 개발 하네스 산출물 ###
+_workspace/
+_workspace_prev/
+_workspace_*/
+.claude/workflow/
+
+### backend/danmalgi_api (Spring, Gradle) ###
+backend/danmalgi_api/HELP.md
+backend/danmalgi_api/.gradle
+backend/danmalgi_api/.gradle-local
+backend/danmalgi_api/bin/
+backend/danmalgi_api/out/
+backend/danmalgi_api/nbproject/private/
+backend/danmalgi_api/nbbuild/
+backend/danmalgi_api/dist/
+backend/danmalgi_api/nbdist/
+backend/danmalgi_api/.nb-gradle/
+# 로컬 설정 (민감 정보 포함). 예시는 application-example.yaml
+backend/danmalgi_api/src/main/resources/application.yaml
+backend/danmalgi_api/src/main/resources/application.yml
+backend/danmalgi_api/src/main/resources/application-local.yaml
+backend/danmalgi_api/src/main/resources/application-local.yml
+
+### backend/danmalgi_chat ###
+backend/danmalgi_chat/monitoring/
+# Firebase 서비스 계정 키 (private key 포함)
+backend/danmalgi_chat/firebase.json
+
+### backend/danmalgi_signaling ###
+# 로컬에서 재발급하는 self-signed 인증서·개인키
+backend/danmalgi_signaling/tools/webrtc-adapter/*.key
+backend/danmalgi_signaling/tools/webrtc-adapter/*.crt
+backend/danmalgi_signaling/tools/webrtc-adapter/*.csr
+backend/danmalgi_signaling/tools/webrtc-adapter/*.pem
