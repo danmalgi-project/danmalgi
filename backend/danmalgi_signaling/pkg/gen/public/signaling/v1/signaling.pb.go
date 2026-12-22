@@ -831,7 +831,7 @@ const file_signaling_v1_signaling_proto_rawDesc = "" +
 	"\fSCREEN_VIDEO\x10\x042\xdc\x01\n" +
 	"\x10SignalingService\x12P\n" +
 	"\tSignaling\x12\x1e.signaling.v1.SignalingRequest\x1a\x1f.signaling.v1.SignalingResponse(\x010\x01\x12v\n" +
-	"\x17GetChannelCallStartedAt\x12,.signaling.v1.GetChannelCallStartedAtRequest\x1a-.signaling.v1.GetChannelCallStartedAtResponseB^Z\\github.com/danmalgi-project/danmalgi-webrtc-server/pkg/gen/external/signaling/v1;signalingv1b\x06proto3"
+	"\x17GetChannelCallStartedAt\x12,.signaling.v1.GetChannelCallStartedAtRequest\x1a-.signaling.v1.GetChannelCallStartedAtResponseb\x06proto3"
 
 var (
 	file_signaling_v1_signaling_proto_rawDescOnce sync.Once

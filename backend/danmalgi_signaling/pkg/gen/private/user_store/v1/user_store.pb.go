@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v6.33.4
-// source: private/user_store/v1/user_store.proto
+// source: user_store/v1/user_store.proto
 
 package user_storev1
 
@@ -30,7 +30,7 @@ type GetUsersRequest struct {
 
 func (x *GetUsersRequest) Reset() {
 	*x = GetUsersRequest{}
-	mi := &file_private_user_store_v1_user_store_proto_msgTypes[0]
+	mi := &file_user_store_v1_user_store_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +42,7 @@ func (x *GetUsersRequest) String() string {
 func (*GetUsersRequest) ProtoMessage() {}
 
 func (x *GetUsersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_private_user_store_v1_user_store_proto_msgTypes[0]
+	mi := &file_user_store_v1_user_store_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +55,7 @@ func (x *GetUsersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsersRequest.ProtoReflect.Descriptor instead.
 func (*GetUsersRequest) Descriptor() ([]byte, []int) {
-	return file_private_user_store_v1_user_store_proto_rawDescGZIP(), []int{0}
+	return file_user_store_v1_user_store_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *GetUsersRequest) GetUserIds() []int64 {
@@ -74,7 +74,7 @@ type GetUsersResponse struct {
 
 func (x *GetUsersResponse) Reset() {
 	*x = GetUsersResponse{}
-	mi := &file_private_user_store_v1_user_store_proto_msgTypes[1]
+	mi := &file_user_store_v1_user_store_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -86,7 +86,7 @@ func (x *GetUsersResponse) String() string {
 func (*GetUsersResponse) ProtoMessage() {}
 
 func (x *GetUsersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_private_user_store_v1_user_store_proto_msgTypes[1]
+	mi := &file_user_store_v1_user_store_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -99,7 +99,7 @@ func (x *GetUsersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUsersResponse.ProtoReflect.Descriptor instead.
 func (*GetUsersResponse) Descriptor() ([]byte, []int) {
-	return file_private_user_store_v1_user_store_proto_rawDescGZIP(), []int{1}
+	return file_user_store_v1_user_store_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetUsersResponse) GetUsers() []*User {
@@ -123,7 +123,7 @@ type User struct {
 
 func (x *User) Reset() {
 	*x = User{}
-	mi := &file_private_user_store_v1_user_store_proto_msgTypes[2]
+	mi := &file_user_store_v1_user_store_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -135,7 +135,7 @@ func (x *User) String() string {
 func (*User) ProtoMessage() {}
 
 func (x *User) ProtoReflect() protoreflect.Message {
-	mi := &file_private_user_store_v1_user_store_proto_msgTypes[2]
+	mi := &file_user_store_v1_user_store_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -148,7 +148,7 @@ func (x *User) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use User.ProtoReflect.Descriptor instead.
 func (*User) Descriptor() ([]byte, []int) {
-	return file_private_user_store_v1_user_store_proto_rawDescGZIP(), []int{2}
+	return file_user_store_v1_user_store_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *User) GetId() int64 {
@@ -193,11 +193,11 @@ func (x *User) GetProfileImageUrl() string {
 	return ""
 }
 
-var File_private_user_store_v1_user_store_proto protoreflect.FileDescriptor
+var File_user_store_v1_user_store_proto protoreflect.FileDescriptor
 
-const file_private_user_store_v1_user_store_proto_rawDesc = "" +
+const file_user_store_v1_user_store_proto_rawDesc = "" +
 	"\n" +
-	"&private/user_store/v1/user_store.proto\x12\ruser_store.v1\",\n" +
+	"\x1euser_store/v1/user_store.proto\x12\ruser_store.v1\",\n" +
 	"\x0fGetUsersRequest\x12\x19\n" +
 	"\buser_ids\x18\x01 \x03(\x03R\auserIds\"=\n" +
 	"\x10GetUsersResponse\x12)\n" +
@@ -211,28 +211,28 @@ const file_private_user_store_v1_user_store_proto_rawDesc = "" +
 	"\x11profile_image_url\x18\a \x01(\tR\x0fprofileImageUrlJ\x04\b\x05\x10\x06R\n" +
 	"oauth_type2_\n" +
 	"\x10UserStoreService\x12K\n" +
-	"\bGetUsers\x12\x1e.user_store.v1.GetUsersRequest\x1a\x1f.user_store.v1.GetUsersResponseB\x9a\x01\n" +
-	"+com.danmalgi.backend.internal.user_store.v1B\x0eUserStoreProtoZ[github.com/danmalgi-project/danmalgi-chat-server/pkg/gen/private/user_store/v1;user_storev1b\x06proto3"
+	"\bGetUsers\x12\x1e.user_store.v1.GetUsersRequest\x1a\x1f.user_store.v1.GetUsersResponseB=\n" +
+	"+com.danmalgi.backend.internal.user_store.v1B\x0eUserStoreProtob\x06proto3"
 
 var (
-	file_private_user_store_v1_user_store_proto_rawDescOnce sync.Once
-	file_private_user_store_v1_user_store_proto_rawDescData []byte
+	file_user_store_v1_user_store_proto_rawDescOnce sync.Once
+	file_user_store_v1_user_store_proto_rawDescData []byte
 )
 
-func file_private_user_store_v1_user_store_proto_rawDescGZIP() []byte {
-	file_private_user_store_v1_user_store_proto_rawDescOnce.Do(func() {
-		file_private_user_store_v1_user_store_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_private_user_store_v1_user_store_proto_rawDesc), len(file_private_user_store_v1_user_store_proto_rawDesc)))
+func file_user_store_v1_user_store_proto_rawDescGZIP() []byte {
+	file_user_store_v1_user_store_proto_rawDescOnce.Do(func() {
+		file_user_store_v1_user_store_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_user_store_v1_user_store_proto_rawDesc), len(file_user_store_v1_user_store_proto_rawDesc)))
 	})
-	return file_private_user_store_v1_user_store_proto_rawDescData
+	return file_user_store_v1_user_store_proto_rawDescData
 }
 
-var file_private_user_store_v1_user_store_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
-var file_private_user_store_v1_user_store_proto_goTypes = []any{
+var file_user_store_v1_user_store_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_user_store_v1_user_store_proto_goTypes = []any{
 	(*GetUsersRequest)(nil),  // 0: user_store.v1.GetUsersRequest
 	(*GetUsersResponse)(nil), // 1: user_store.v1.GetUsersResponse
 	(*User)(nil),             // 2: user_store.v1.User
 }
-var file_private_user_store_v1_user_store_proto_depIdxs = []int32{
+var file_user_store_v1_user_store_proto_depIdxs = []int32{
 	2, // 0: user_store.v1.GetUsersResponse.users:type_name -> user_store.v1.User
 	0, // 1: user_store.v1.UserStoreService.GetUsers:input_type -> user_store.v1.GetUsersRequest
 	1, // 2: user_store.v1.UserStoreService.GetUsers:output_type -> user_store.v1.GetUsersResponse
@@ -243,26 +243,26 @@ var file_private_user_store_v1_user_store_proto_depIdxs = []int32{
 	0, // [0:1] is the sub-list for field type_name
 }
 
-func init() { file_private_user_store_v1_user_store_proto_init() }
-func file_private_user_store_v1_user_store_proto_init() {
-	if File_private_user_store_v1_user_store_proto != nil {
+func init() { file_user_store_v1_user_store_proto_init() }
+func file_user_store_v1_user_store_proto_init() {
+	if File_user_store_v1_user_store_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_private_user_store_v1_user_store_proto_rawDesc), len(file_private_user_store_v1_user_store_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_user_store_v1_user_store_proto_rawDesc), len(file_user_store_v1_user_store_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_private_user_store_v1_user_store_proto_goTypes,
-		DependencyIndexes: file_private_user_store_v1_user_store_proto_depIdxs,
-		MessageInfos:      file_private_user_store_v1_user_store_proto_msgTypes,
+		GoTypes:           file_user_store_v1_user_store_proto_goTypes,
+		DependencyIndexes: file_user_store_v1_user_store_proto_depIdxs,
+		MessageInfos:      file_user_store_v1_user_store_proto_msgTypes,
 	}.Build()
-	File_private_user_store_v1_user_store_proto = out.File
-	file_private_user_store_v1_user_store_proto_goTypes = nil
-	file_private_user_store_v1_user_store_proto_depIdxs = nil
+	File_user_store_v1_user_store_proto = out.File
+	file_user_store_v1_user_store_proto_goTypes = nil
+	file_user_store_v1_user_store_proto_depIdxs = nil
 }

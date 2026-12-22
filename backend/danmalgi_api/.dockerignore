@@ -1,6 +1,0 @@
-build/
-.gradle/
-.git/
-.idea/
-*.md
-src/main/resources/application.yaml

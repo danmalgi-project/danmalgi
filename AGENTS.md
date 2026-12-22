@@ -10,6 +10,7 @@ danmalgi/
 ├── proto/                      # 클라이언트 공개 API proto 정의
 ├── backend/
 │   ├── proto/                  # 서버 내부(private) proto 정의
+│   ├── scripts/                # 백엔드 공용 스크립트 (gen-proto.sh)
 │   └── danmalgi_signaling/     # WebRTC 시그널링 서버 (Go)
 ├── mobile/                     # 모바일 앱 소스
 └── desktop/                    # 데스크톱 앱 소스
@@ -32,7 +33,8 @@ chat, api 서버는 아직 없고, `mobile/`, `desktop/`은 비어 있다.
   - frontend ↔ backend, 시스템 전체 → `docs/architect/`
   - 백엔드 서버(api, chat, signaling) 사이 → `docs/backend/architect/`
   - 프론트엔드 앱(mobile, desktop) 사이 → `docs/frontend/architect/`
-- 공개 API는 `proto/`, 서버 내부 API는 `backend/proto/`가 단일 소스다. proto 사본을 따로 두지 않는다.
+- 공개 API는 `proto/danmalgi`, 서버 내부 API는 `backend/proto/danmalgi`가 단일 소스다. 서비스 안에 proto 사본이나 서브모듈을 두지 않는다.
+- proto를 바꾸면 같은 커밋에서 생성물도 갱신한다. Go 서버는 `backend/scripts/gen-proto.sh`로 각 서버의 `pkg/gen`을 다시 만들고(`--check`로 어긋남만 확인), api(Java)는 Gradle 빌드 때 생성된다.
 
 ## 브랜치와 버전
 

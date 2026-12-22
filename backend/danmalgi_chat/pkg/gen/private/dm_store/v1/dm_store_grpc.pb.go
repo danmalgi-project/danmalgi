@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.1
 // - protoc             v6.33.4
-// source: private/dm_store/v1/dm_store.proto
+// source: dm_store/v1/dm_store.proto
 
 package dm_storev1
 
@@ -117,5 +117,5 @@ var DmStoreService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "private/dm_store/v1/dm_store.proto",
+	Metadata: "dm_store/v1/dm_store.proto",
 }

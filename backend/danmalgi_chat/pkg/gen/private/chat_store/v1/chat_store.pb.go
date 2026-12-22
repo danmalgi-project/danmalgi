@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v6.33.4
-// source: private/chat_store/v1/chat_store.proto
+// source: chat_store/v1/chat_store.proto
 
 package chat_storev1
 
@@ -31,7 +31,7 @@ type GetLastMessagesRequest struct {
 
 func (x *GetLastMessagesRequest) Reset() {
 	*x = GetLastMessagesRequest{}
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[0]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -43,7 +43,7 @@ func (x *GetLastMessagesRequest) String() string {
 func (*GetLastMessagesRequest) ProtoMessage() {}
 
 func (x *GetLastMessagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[0]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,7 +56,7 @@ func (x *GetLastMessagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLastMessagesRequest.ProtoReflect.Descriptor instead.
 func (*GetLastMessagesRequest) Descriptor() ([]byte, []int) {
-	return file_private_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{0}
+	return file_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *GetLastMessagesRequest) GetChannelIds() []int64 {
@@ -76,7 +76,7 @@ type GetLastMessagesResponse struct {
 
 func (x *GetLastMessagesResponse) Reset() {
 	*x = GetLastMessagesResponse{}
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[1]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -88,7 +88,7 @@ func (x *GetLastMessagesResponse) String() string {
 func (*GetLastMessagesResponse) ProtoMessage() {}
 
 func (x *GetLastMessagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[1]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -101,7 +101,7 @@ func (x *GetLastMessagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLastMessagesResponse.ProtoReflect.Descriptor instead.
 func (*GetLastMessagesResponse) Descriptor() ([]byte, []int) {
-	return file_private_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{1}
+	return file_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetLastMessagesResponse) GetLastMessages() []*ChannelLastMessage {
@@ -124,7 +124,7 @@ type ChannelLastMessage struct {
 
 func (x *ChannelLastMessage) Reset() {
 	*x = ChannelLastMessage{}
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[2]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -136,7 +136,7 @@ func (x *ChannelLastMessage) String() string {
 func (*ChannelLastMessage) ProtoMessage() {}
 
 func (x *ChannelLastMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[2]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -149,7 +149,7 @@ func (x *ChannelLastMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelLastMessage.ProtoReflect.Descriptor instead.
 func (*ChannelLastMessage) Descriptor() ([]byte, []int) {
-	return file_private_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{2}
+	return file_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ChannelLastMessage) GetChannelId() int64 {
@@ -198,7 +198,7 @@ type GetUnreadCountsRequest struct {
 
 func (x *GetUnreadCountsRequest) Reset() {
 	*x = GetUnreadCountsRequest{}
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[3]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -210,7 +210,7 @@ func (x *GetUnreadCountsRequest) String() string {
 func (*GetUnreadCountsRequest) ProtoMessage() {}
 
 func (x *GetUnreadCountsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[3]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -223,7 +223,7 @@ func (x *GetUnreadCountsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUnreadCountsRequest.ProtoReflect.Descriptor instead.
 func (*GetUnreadCountsRequest) Descriptor() ([]byte, []int) {
-	return file_private_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{3}
+	return file_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetUnreadCountsRequest) GetUserId() int64 {
@@ -251,7 +251,7 @@ type UnreadCountQuery struct {
 
 func (x *UnreadCountQuery) Reset() {
 	*x = UnreadCountQuery{}
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[4]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -263,7 +263,7 @@ func (x *UnreadCountQuery) String() string {
 func (*UnreadCountQuery) ProtoMessage() {}
 
 func (x *UnreadCountQuery) ProtoReflect() protoreflect.Message {
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[4]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -276,7 +276,7 @@ func (x *UnreadCountQuery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UnreadCountQuery.ProtoReflect.Descriptor instead.
 func (*UnreadCountQuery) Descriptor() ([]byte, []int) {
-	return file_private_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{4}
+	return file_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *UnreadCountQuery) GetChannelId() int64 {
@@ -303,7 +303,7 @@ type GetUnreadCountsResponse struct {
 
 func (x *GetUnreadCountsResponse) Reset() {
 	*x = GetUnreadCountsResponse{}
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[5]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -315,7 +315,7 @@ func (x *GetUnreadCountsResponse) String() string {
 func (*GetUnreadCountsResponse) ProtoMessage() {}
 
 func (x *GetUnreadCountsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[5]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -328,7 +328,7 @@ func (x *GetUnreadCountsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetUnreadCountsResponse.ProtoReflect.Descriptor instead.
 func (*GetUnreadCountsResponse) Descriptor() ([]byte, []int) {
-	return file_private_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{5}
+	return file_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetUnreadCountsResponse) GetUnreadCounts() []*ChannelUnreadCount {
@@ -348,7 +348,7 @@ type ChannelUnreadCount struct {
 
 func (x *ChannelUnreadCount) Reset() {
 	*x = ChannelUnreadCount{}
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[6]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -360,7 +360,7 @@ func (x *ChannelUnreadCount) String() string {
 func (*ChannelUnreadCount) ProtoMessage() {}
 
 func (x *ChannelUnreadCount) ProtoReflect() protoreflect.Message {
-	mi := &file_private_chat_store_v1_chat_store_proto_msgTypes[6]
+	mi := &file_chat_store_v1_chat_store_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -373,7 +373,7 @@ func (x *ChannelUnreadCount) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelUnreadCount.ProtoReflect.Descriptor instead.
 func (*ChannelUnreadCount) Descriptor() ([]byte, []int) {
-	return file_private_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{6}
+	return file_chat_store_v1_chat_store_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ChannelUnreadCount) GetChannelId() int64 {
@@ -390,11 +390,11 @@ func (x *ChannelUnreadCount) GetCount() int32 {
 	return 0
 }
 
-var File_private_chat_store_v1_chat_store_proto protoreflect.FileDescriptor
+var File_chat_store_v1_chat_store_proto protoreflect.FileDescriptor
 
-const file_private_chat_store_v1_chat_store_proto_rawDesc = "" +
+const file_chat_store_v1_chat_store_proto_rawDesc = "" +
 	"\n" +
-	"&private/chat_store/v1/chat_store.proto\x12\rchat_store.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"9\n" +
+	"\x1echat_store/v1/chat_store.proto\x12\rchat_store.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"9\n" +
 	"\x16GetLastMessagesRequest\x12\x1f\n" +
 	"\vchannel_ids\x18\x01 \x03(\x03R\n" +
 	"channelIds\"a\n" +
@@ -424,23 +424,23 @@ const file_private_chat_store_v1_chat_store_proto_rawDesc = "" +
 	"\x05count\x18\x02 \x01(\x05R\x05countJ\x04\b\x03\x10\x04R\ttruncated2\xd6\x01\n" +
 	"\x10ChatStoreService\x12`\n" +
 	"\x0fGetLastMessages\x12%.chat_store.v1.GetLastMessagesRequest\x1a&.chat_store.v1.GetLastMessagesResponse\x12`\n" +
-	"\x0fGetUnreadCounts\x12%.chat_store.v1.GetUnreadCountsRequest\x1a&.chat_store.v1.GetUnreadCountsResponseB\x9a\x01\n" +
-	"+com.danmalgi.backend.internal.chat_store.v1B\x0eChatStoreProtoZ[github.com/danmalgi-project/danmalgi-chat-server/pkg/gen/private/chat_store/v1;chat_storev1b\x06proto3"
+	"\x0fGetUnreadCounts\x12%.chat_store.v1.GetUnreadCountsRequest\x1a&.chat_store.v1.GetUnreadCountsResponseB=\n" +
+	"+com.danmalgi.backend.internal.chat_store.v1B\x0eChatStoreProtob\x06proto3"
 
 var (
-	file_private_chat_store_v1_chat_store_proto_rawDescOnce sync.Once
-	file_private_chat_store_v1_chat_store_proto_rawDescData []byte
+	file_chat_store_v1_chat_store_proto_rawDescOnce sync.Once
+	file_chat_store_v1_chat_store_proto_rawDescData []byte
 )
 
-func file_private_chat_store_v1_chat_store_proto_rawDescGZIP() []byte {
-	file_private_chat_store_v1_chat_store_proto_rawDescOnce.Do(func() {
-		file_private_chat_store_v1_chat_store_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_private_chat_store_v1_chat_store_proto_rawDesc), len(file_private_chat_store_v1_chat_store_proto_rawDesc)))
+func file_chat_store_v1_chat_store_proto_rawDescGZIP() []byte {
+	file_chat_store_v1_chat_store_proto_rawDescOnce.Do(func() {
+		file_chat_store_v1_chat_store_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_chat_store_v1_chat_store_proto_rawDesc), len(file_chat_store_v1_chat_store_proto_rawDesc)))
 	})
-	return file_private_chat_store_v1_chat_store_proto_rawDescData
+	return file_chat_store_v1_chat_store_proto_rawDescData
 }
 
-var file_private_chat_store_v1_chat_store_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
-var file_private_chat_store_v1_chat_store_proto_goTypes = []any{
+var file_chat_store_v1_chat_store_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_chat_store_v1_chat_store_proto_goTypes = []any{
 	(*GetLastMessagesRequest)(nil),  // 0: chat_store.v1.GetLastMessagesRequest
 	(*GetLastMessagesResponse)(nil), // 1: chat_store.v1.GetLastMessagesResponse
 	(*ChannelLastMessage)(nil),      // 2: chat_store.v1.ChannelLastMessage
@@ -450,7 +450,7 @@ var file_private_chat_store_v1_chat_store_proto_goTypes = []any{
 	(*ChannelUnreadCount)(nil),      // 6: chat_store.v1.ChannelUnreadCount
 	(*timestamppb.Timestamp)(nil),   // 7: google.protobuf.Timestamp
 }
-var file_private_chat_store_v1_chat_store_proto_depIdxs = []int32{
+var file_chat_store_v1_chat_store_proto_depIdxs = []int32{
 	2, // 0: chat_store.v1.GetLastMessagesResponse.last_messages:type_name -> chat_store.v1.ChannelLastMessage
 	7, // 1: chat_store.v1.ChannelLastMessage.created_at:type_name -> google.protobuf.Timestamp
 	4, // 2: chat_store.v1.GetUnreadCountsRequest.channels:type_name -> chat_store.v1.UnreadCountQuery
@@ -467,26 +467,26 @@ var file_private_chat_store_v1_chat_store_proto_depIdxs = []int32{
 	0, // [0:5] is the sub-list for field type_name
 }
 
-func init() { file_private_chat_store_v1_chat_store_proto_init() }
-func file_private_chat_store_v1_chat_store_proto_init() {
-	if File_private_chat_store_v1_chat_store_proto != nil {
+func init() { file_chat_store_v1_chat_store_proto_init() }
+func file_chat_store_v1_chat_store_proto_init() {
+	if File_chat_store_v1_chat_store_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_private_chat_store_v1_chat_store_proto_rawDesc), len(file_private_chat_store_v1_chat_store_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chat_store_v1_chat_store_proto_rawDesc), len(file_chat_store_v1_chat_store_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_private_chat_store_v1_chat_store_proto_goTypes,
-		DependencyIndexes: file_private_chat_store_v1_chat_store_proto_depIdxs,
-		MessageInfos:      file_private_chat_store_v1_chat_store_proto_msgTypes,
+		GoTypes:           file_chat_store_v1_chat_store_proto_goTypes,
+		DependencyIndexes: file_chat_store_v1_chat_store_proto_depIdxs,
+		MessageInfos:      file_chat_store_v1_chat_store_proto_msgTypes,
 	}.Build()
-	File_private_chat_store_v1_chat_store_proto = out.File
-	file_private_chat_store_v1_chat_store_proto_goTypes = nil
-	file_private_chat_store_v1_chat_store_proto_depIdxs = nil
+	File_chat_store_v1_chat_store_proto = out.File
+	file_chat_store_v1_chat_store_proto_goTypes = nil
+	file_chat_store_v1_chat_store_proto_depIdxs = nil
 }

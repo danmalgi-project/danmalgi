@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v6.33.4
-// source: private/device_store/v1/device_store.proto
+// source: device_store/v1/device_store.proto
 
 package device_storev1
 
@@ -30,7 +30,7 @@ type GetDevicesRequest struct {
 
 func (x *GetDevicesRequest) Reset() {
 	*x = GetDevicesRequest{}
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[0]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -42,7 +42,7 @@ func (x *GetDevicesRequest) String() string {
 func (*GetDevicesRequest) ProtoMessage() {}
 
 func (x *GetDevicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[0]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -55,7 +55,7 @@ func (x *GetDevicesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDevicesRequest.ProtoReflect.Descriptor instead.
 func (*GetDevicesRequest) Descriptor() ([]byte, []int) {
-	return file_private_device_store_v1_device_store_proto_rawDescGZIP(), []int{0}
+	return file_device_store_v1_device_store_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *GetDevicesRequest) GetDeviceIds() []string {
@@ -74,7 +74,7 @@ type GetDevicesResponse struct {
 
 func (x *GetDevicesResponse) Reset() {
 	*x = GetDevicesResponse{}
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[1]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -86,7 +86,7 @@ func (x *GetDevicesResponse) String() string {
 func (*GetDevicesResponse) ProtoMessage() {}
 
 func (x *GetDevicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[1]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -99,7 +99,7 @@ func (x *GetDevicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDevicesResponse.ProtoReflect.Descriptor instead.
 func (*GetDevicesResponse) Descriptor() ([]byte, []int) {
-	return file_private_device_store_v1_device_store_proto_rawDescGZIP(), []int{1}
+	return file_device_store_v1_device_store_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetDevicesResponse) GetDevices() []*Device {
@@ -118,7 +118,7 @@ type GetChannelDevicesRequest struct {
 
 func (x *GetChannelDevicesRequest) Reset() {
 	*x = GetChannelDevicesRequest{}
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[2]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -130,7 +130,7 @@ func (x *GetChannelDevicesRequest) String() string {
 func (*GetChannelDevicesRequest) ProtoMessage() {}
 
 func (x *GetChannelDevicesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[2]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -143,7 +143,7 @@ func (x *GetChannelDevicesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChannelDevicesRequest.ProtoReflect.Descriptor instead.
 func (*GetChannelDevicesRequest) Descriptor() ([]byte, []int) {
-	return file_private_device_store_v1_device_store_proto_rawDescGZIP(), []int{2}
+	return file_device_store_v1_device_store_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *GetChannelDevicesRequest) GetChannelId() int64 {
@@ -162,7 +162,7 @@ type GetChannelDevicesResponse struct {
 
 func (x *GetChannelDevicesResponse) Reset() {
 	*x = GetChannelDevicesResponse{}
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[3]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -174,7 +174,7 @@ func (x *GetChannelDevicesResponse) String() string {
 func (*GetChannelDevicesResponse) ProtoMessage() {}
 
 func (x *GetChannelDevicesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[3]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -187,7 +187,7 @@ func (x *GetChannelDevicesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChannelDevicesResponse.ProtoReflect.Descriptor instead.
 func (*GetChannelDevicesResponse) Descriptor() ([]byte, []int) {
-	return file_private_device_store_v1_device_store_proto_rawDescGZIP(), []int{3}
+	return file_device_store_v1_device_store_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetChannelDevicesResponse) GetDevices() []*Device {
@@ -208,7 +208,7 @@ type Device struct {
 
 func (x *Device) Reset() {
 	*x = Device{}
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[4]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -220,7 +220,7 @@ func (x *Device) String() string {
 func (*Device) ProtoMessage() {}
 
 func (x *Device) ProtoReflect() protoreflect.Message {
-	mi := &file_private_device_store_v1_device_store_proto_msgTypes[4]
+	mi := &file_device_store_v1_device_store_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -233,7 +233,7 @@ func (x *Device) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Device.ProtoReflect.Descriptor instead.
 func (*Device) Descriptor() ([]byte, []int) {
-	return file_private_device_store_v1_device_store_proto_rawDescGZIP(), []int{4}
+	return file_device_store_v1_device_store_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *Device) GetUserId() int64 {
@@ -257,11 +257,11 @@ func (x *Device) GetFcmToken() string {
 	return ""
 }
 
-var File_private_device_store_v1_device_store_proto protoreflect.FileDescriptor
+var File_device_store_v1_device_store_proto protoreflect.FileDescriptor
 
-const file_private_device_store_v1_device_store_proto_rawDesc = "" +
+const file_device_store_v1_device_store_proto_rawDesc = "" +
 	"\n" +
-	"*private/device_store/v1/device_store.proto\x12\x0fdevice_store.v1\"2\n" +
+	"\"device_store/v1/device_store.proto\x12\x0fdevice_store.v1\"2\n" +
 	"\x11GetDevicesRequest\x12\x1d\n" +
 	"\n" +
 	"device_ids\x18\x01 \x03(\tR\tdeviceIds\"G\n" +
@@ -279,30 +279,30 @@ const file_private_device_store_v1_device_store_proto_rawDesc = "" +
 	"\x12DeviceStoreService\x12j\n" +
 	"\x11GetChannelDevices\x12).device_store.v1.GetChannelDevicesRequest\x1a*.device_store.v1.GetChannelDevicesResponse\x12U\n" +
 	"\n" +
-	"GetDevices\x12\".device_store.v1.GetDevicesRequest\x1a#.device_store.v1.GetDevicesResponseB\xa2\x01\n" +
-	"-com.danmalgi.backend.internal.device_store.v1B\x10DeviceStoreProtoZ_github.com/danmalgi-project/danmalgi-chat-server/pkg/gen/private/device_store/v1;device_storev1b\x06proto3"
+	"GetDevices\x12\".device_store.v1.GetDevicesRequest\x1a#.device_store.v1.GetDevicesResponseBA\n" +
+	"-com.danmalgi.backend.internal.device_store.v1B\x10DeviceStoreProtob\x06proto3"
 
 var (
-	file_private_device_store_v1_device_store_proto_rawDescOnce sync.Once
-	file_private_device_store_v1_device_store_proto_rawDescData []byte
+	file_device_store_v1_device_store_proto_rawDescOnce sync.Once
+	file_device_store_v1_device_store_proto_rawDescData []byte
 )
 
-func file_private_device_store_v1_device_store_proto_rawDescGZIP() []byte {
-	file_private_device_store_v1_device_store_proto_rawDescOnce.Do(func() {
-		file_private_device_store_v1_device_store_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_private_device_store_v1_device_store_proto_rawDesc), len(file_private_device_store_v1_device_store_proto_rawDesc)))
+func file_device_store_v1_device_store_proto_rawDescGZIP() []byte {
+	file_device_store_v1_device_store_proto_rawDescOnce.Do(func() {
+		file_device_store_v1_device_store_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_device_store_v1_device_store_proto_rawDesc), len(file_device_store_v1_device_store_proto_rawDesc)))
 	})
-	return file_private_device_store_v1_device_store_proto_rawDescData
+	return file_device_store_v1_device_store_proto_rawDescData
 }
 
-var file_private_device_store_v1_device_store_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
-var file_private_device_store_v1_device_store_proto_goTypes = []any{
+var file_device_store_v1_device_store_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_device_store_v1_device_store_proto_goTypes = []any{
 	(*GetDevicesRequest)(nil),         // 0: device_store.v1.GetDevicesRequest
 	(*GetDevicesResponse)(nil),        // 1: device_store.v1.GetDevicesResponse
 	(*GetChannelDevicesRequest)(nil),  // 2: device_store.v1.GetChannelDevicesRequest
 	(*GetChannelDevicesResponse)(nil), // 3: device_store.v1.GetChannelDevicesResponse
 	(*Device)(nil),                    // 4: device_store.v1.Device
 }
-var file_private_device_store_v1_device_store_proto_depIdxs = []int32{
+var file_device_store_v1_device_store_proto_depIdxs = []int32{
 	4, // 0: device_store.v1.GetDevicesResponse.devices:type_name -> device_store.v1.Device
 	4, // 1: device_store.v1.GetChannelDevicesResponse.devices:type_name -> device_store.v1.Device
 	2, // 2: device_store.v1.DeviceStoreService.GetChannelDevices:input_type -> device_store.v1.GetChannelDevicesRequest
@@ -316,26 +316,26 @@ var file_private_device_store_v1_device_store_proto_depIdxs = []int32{
 	0, // [0:2] is the sub-list for field type_name
 }
 
-func init() { file_private_device_store_v1_device_store_proto_init() }
-func file_private_device_store_v1_device_store_proto_init() {
-	if File_private_device_store_v1_device_store_proto != nil {
+func init() { file_device_store_v1_device_store_proto_init() }
+func file_device_store_v1_device_store_proto_init() {
+	if File_device_store_v1_device_store_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_private_device_store_v1_device_store_proto_rawDesc), len(file_private_device_store_v1_device_store_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_device_store_v1_device_store_proto_rawDesc), len(file_device_store_v1_device_store_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_private_device_store_v1_device_store_proto_goTypes,
-		DependencyIndexes: file_private_device_store_v1_device_store_proto_depIdxs,
-		MessageInfos:      file_private_device_store_v1_device_store_proto_msgTypes,
+		GoTypes:           file_device_store_v1_device_store_proto_goTypes,
+		DependencyIndexes: file_device_store_v1_device_store_proto_depIdxs,
+		MessageInfos:      file_device_store_v1_device_store_proto_msgTypes,
 	}.Build()
-	File_private_device_store_v1_device_store_proto = out.File
-	file_private_device_store_v1_device_store_proto_goTypes = nil
-	file_private_device_store_v1_device_store_proto_depIdxs = nil
+	File_device_store_v1_device_store_proto = out.File
+	file_device_store_v1_device_store_proto_goTypes = nil
+	file_device_store_v1_device_store_proto_depIdxs = nil
 }

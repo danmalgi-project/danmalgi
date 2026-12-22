@@ -1,7 +1,7 @@
 # danmalgi_api 도메인 문서
 
 `danmalgi_api` 를 처음 만지는 사람이 **코드만 봐서는 알 수 없는 것**을 모아둔 곳이다.
-API 레퍼런스가 아니다. RPC 시그니처는 `src/main/proto/` 가 정본이고,
+API 레퍼런스가 아니다. RPC 시그니처는 저장소 루트의 `proto/danmalgi`, `backend/proto/danmalgi` 가 정본이고,
 여기에는 *왜 그렇게 되어 있는지* 와 *무엇을 조심해야 하는지* 를 적는다.
 
 ---

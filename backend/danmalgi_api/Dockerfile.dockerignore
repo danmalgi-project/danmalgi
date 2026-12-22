@@ -1,0 +1,11 @@
+# Dockerfile 전용 ignore (BuildKit). 컨텍스트가 저장소 루트라 경로도 루트 기준이다.
+# 이미지에 필요한 것만 남기고 나머지는 컨텍스트에서 뺀다.
+**
+!proto/
+!backend/proto/
+!backend/danmalgi_api/gradlew
+!backend/danmalgi_api/gradle/
+!backend/danmalgi_api/build.gradle
+!backend/danmalgi_api/settings.gradle
+!backend/danmalgi_api/src/
+backend/danmalgi_api/src/main/resources/application.yaml

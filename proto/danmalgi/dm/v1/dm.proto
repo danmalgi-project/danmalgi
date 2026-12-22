@@ -30,10 +30,13 @@ message GetDirectMessageChannelListResponse {
     repeated DirectMessageChannelListItem items = 1;
 }
 
-// 채널 목록 아이템. last_message 는 목록 응답에서만 제공된다.
+// 채널 목록 아이템. last_message, unread_count 는 목록 응답에서만 제공된다.
 message DirectMessageChannelListItem {
-    DirectMessageChannel channel      = 1;
-    LastMessage          last_message = 2; // 채널의 마지막 메시지 (없으면 unset)
+    DirectMessageChannel channel                = 1;
+    LastMessage          last_message           = 2; // 채널의 마지막 메시지 (없으면 unset)
+    int32                unread_count           = 3; // 안 읽은 메시지 수 (본인 메시지 제외, 최대 100). 100 이면 "99+" 로 표시
+    reserved 4;
+    reserved "unread_count_truncated";
 }
 
 // GetDirectMessageChannel

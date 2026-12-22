@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.1
 // - protoc             v6.33.4
-// source: private/device_store/v1/device_store.proto
+// source: device_store/v1/device_store.proto
 
 package device_storev1
 
@@ -155,5 +155,5 @@ var DeviceStoreService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "private/device_store/v1/device_store.proto",
+	Metadata: "device_store/v1/device_store.proto",
 }

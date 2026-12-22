@@ -1,6 +1,0 @@
-[submodule "proto/public"]
-	path = proto/public
-	url = https://github.com/danmalgi-project/danmalgi_proto.git
-[submodule "proto/private"]
-	path = proto/private
-	url = https://github.com/danmalgi-project/danmalgi_internal_proto.git

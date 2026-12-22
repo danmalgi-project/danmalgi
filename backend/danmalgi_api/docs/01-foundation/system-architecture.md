@@ -150,7 +150,7 @@ infrastructure/ ← 외부 시스템 어댑터 (oauth, r2, redis, image)
 
 ## 7. 형상 관리
 
-- proto 는 **git submodule** 로 공유한다 (`.gitmodules`). 3개 서버가 같은 정의를 본다.
+- proto 는 모노레포의 `proto/danmalgi`(공개), `backend/proto/danmalgi`(내부)를 3개 서버가 함께 본다.
 - 스키마는 `ddl-auto: update` 로 운영한다. 컬럼 추가는 자동 반영되지만
   **제약(UNIQUE)·타입 변경·데이터 정리는 수동 SQL** 이 필요하다.
 - 설정 키는 `application.yaml` 참조. 값(시크릿)은 이 문서에 옮기지 않는다.

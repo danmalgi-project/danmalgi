@@ -356,7 +356,6 @@ func (x *SendMessageRequest) GetFile() []byte {
 // ReceiveMessage
 type ReceiveMessageRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	ChannelId     int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -389,13 +388,6 @@ func (x *ReceiveMessageRequest) ProtoReflect() protoreflect.Message {
 // Deprecated: Use ReceiveMessageRequest.ProtoReflect.Descriptor instead.
 func (*ReceiveMessageRequest) Descriptor() ([]byte, []int) {
 	return file_chat_v1_chat_proto_rawDescGZIP(), []int{5}
-}
-
-func (x *ReceiveMessageRequest) GetChannelId() int64 {
-	if x != nil {
-		return x.ChannelId
-	}
-	return 0
 }
 
 type ReceiveMessageResponse struct {
@@ -450,6 +442,61 @@ func (x *ReceiveMessageResponse) GetStatus() MessageStatus {
 	return MessageStatus_NONE
 }
 
+// MarkAsRead
+// 읽은 위치는 앞으로만 이동한다. 기존 위치 이하의 message_id 는 무시된다.
+// 방에 들어갔을 때, 보고 있는 방에서 새 메시지를 받았을 때 최신 메시지 ID 로 호출한다.
+type MarkAsReadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ChannelId     int64                  `protobuf:"varint,1,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
+	MessageId     int64                  `protobuf:"varint,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"` // 마지막으로 본 메시지 ID
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MarkAsReadRequest) Reset() {
+	*x = MarkAsReadRequest{}
+	mi := &file_chat_v1_chat_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MarkAsReadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MarkAsReadRequest) ProtoMessage() {}
+
+func (x *MarkAsReadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_chat_v1_chat_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MarkAsReadRequest.ProtoReflect.Descriptor instead.
+func (*MarkAsReadRequest) Descriptor() ([]byte, []int) {
+	return file_chat_v1_chat_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *MarkAsReadRequest) GetChannelId() int64 {
+	if x != nil {
+		return x.ChannelId
+	}
+	return 0
+}
+
+func (x *MarkAsReadRequest) GetMessageId() int64 {
+	if x != nil {
+		return x.MessageId
+	}
+	return 0
+}
+
 // model
 type Message struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -467,7 +514,7 @@ type Message struct {
 
 func (x *Message) Reset() {
 	*x = Message{}
-	mi := &file_chat_v1_chat_proto_msgTypes[7]
+	mi := &file_chat_v1_chat_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -479,7 +526,7 @@ func (x *Message) String() string {
 func (*Message) ProtoMessage() {}
 
 func (x *Message) ProtoReflect() protoreflect.Message {
-	mi := &file_chat_v1_chat_proto_msgTypes[7]
+	mi := &file_chat_v1_chat_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -492,7 +539,7 @@ func (x *Message) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Message.ProtoReflect.Descriptor instead.
 func (*Message) Descriptor() ([]byte, []int) {
-	return file_chat_v1_chat_proto_rawDescGZIP(), []int{7}
+	return file_chat_v1_chat_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Message) GetChannelId() int64 {
@@ -580,13 +627,17 @@ const file_chat_v1_chat_proto_rawDesc = "" +
 	"\n" +
 	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12\x12\n" +
-	"\x04file\x18\x03 \x01(\fR\x04file\"6\n" +
-	"\x15ReceiveMessageRequest\x12\x1d\n" +
-	"\n" +
-	"channel_id\x18\x01 \x01(\x03R\tchannelId\"t\n" +
+	"\x04file\x18\x03 \x01(\fR\x04file\")\n" +
+	"\x15ReceiveMessageRequestJ\x04\b\x01\x10\x02R\n" +
+	"channel_id\"t\n" +
 	"\x16ReceiveMessageResponse\x12*\n" +
 	"\amessage\x18\x01 \x01(\v2\x10.chat.v1.MessageR\amessage\x12.\n" +
-	"\x06status\x18\x02 \x01(\x0e2\x16.chat.v1.MessageStatusR\x06status\"\x9c\x02\n" +
+	"\x06status\x18\x02 \x01(\x0e2\x16.chat.v1.MessageStatusR\x06status\"Q\n" +
+	"\x11MarkAsReadRequest\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\"\x9c\x02\n" +
 	"\aMessage\x12\x1d\n" +
 	"\n" +
 	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x18\n" +
@@ -602,13 +653,15 @@ const file_chat_v1_chat_proto_rawDesc = "" +
 	"\rMessageStatus\x12\b\n" +
 	"\x04NONE\x10\x00\x12\f\n" +
 	"\bMODIFIED\x10\x01\x12\v\n" +
-	"\aDELETED\x10\x022\x98\x03\n" +
+	"\aDELETED\x10\x022\xda\x03\n" +
 	"\vChatService\x12`\n" +
 	"\x13GetPreviousMessages\x12#.chat.v1.GetPreviousMessagesRequest\x1a$.chat.v1.GetPreviousMessagesResponse\x12F\n" +
 	"\rModifyMessage\x12\x1d.chat.v1.ModifyMessageRequest\x1a\x16.google.protobuf.Empty\x12F\n" +
 	"\rDeleteMessage\x12\x1d.chat.v1.DeleteMessageRequest\x1a\x16.google.protobuf.Empty\x12B\n" +
 	"\vSendMessage\x12\x1b.chat.v1.SendMessageRequest\x1a\x16.google.protobuf.Empty\x12S\n" +
-	"\x0eReceiveMessage\x12\x1e.chat.v1.ReceiveMessageRequest\x1a\x1f.chat.v1.ReceiveMessageResponse0\x01BRZPgithub.com/danmalgi-project/danmalgi-chat-server/pkg/gen/external/chat/v1;chatv1b\x06proto3"
+	"\x0eReceiveMessage\x12\x1e.chat.v1.ReceiveMessageRequest\x1a\x1f.chat.v1.ReceiveMessageResponse0\x01\x12@\n" +
+	"\n" +
+	"MarkAsRead\x12\x1a.chat.v1.MarkAsReadRequest\x1a\x16.google.protobuf.Emptyb\x06proto3"
 
 var (
 	file_chat_v1_chat_proto_rawDescOnce sync.Once
@@ -623,7 +676,7 @@ func file_chat_v1_chat_proto_rawDescGZIP() []byte {
 }
 
 var file_chat_v1_chat_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_chat_v1_chat_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_chat_v1_chat_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_chat_v1_chat_proto_goTypes = []any{
 	(MessageStatus)(0),                  // 0: chat.v1.MessageStatus
 	(*GetPreviousMessagesRequest)(nil),  // 1: chat.v1.GetPreviousMessagesRequest
@@ -633,30 +686,33 @@ var file_chat_v1_chat_proto_goTypes = []any{
 	(*SendMessageRequest)(nil),          // 5: chat.v1.SendMessageRequest
 	(*ReceiveMessageRequest)(nil),       // 6: chat.v1.ReceiveMessageRequest
 	(*ReceiveMessageResponse)(nil),      // 7: chat.v1.ReceiveMessageResponse
-	(*Message)(nil),                     // 8: chat.v1.Message
-	(*v1.User)(nil),                     // 9: user.v1.User
-	(*timestamppb.Timestamp)(nil),       // 10: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),               // 11: google.protobuf.Empty
+	(*MarkAsReadRequest)(nil),           // 8: chat.v1.MarkAsReadRequest
+	(*Message)(nil),                     // 9: chat.v1.Message
+	(*v1.User)(nil),                     // 10: user.v1.User
+	(*timestamppb.Timestamp)(nil),       // 11: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),               // 12: google.protobuf.Empty
 }
 var file_chat_v1_chat_proto_depIdxs = []int32{
-	8,  // 0: chat.v1.GetPreviousMessagesResponse.messages:type_name -> chat.v1.Message
-	8,  // 1: chat.v1.ReceiveMessageResponse.message:type_name -> chat.v1.Message
+	9,  // 0: chat.v1.GetPreviousMessagesResponse.messages:type_name -> chat.v1.Message
+	9,  // 1: chat.v1.ReceiveMessageResponse.message:type_name -> chat.v1.Message
 	0,  // 2: chat.v1.ReceiveMessageResponse.status:type_name -> chat.v1.MessageStatus
-	9,  // 3: chat.v1.Message.user:type_name -> user.v1.User
-	10, // 4: chat.v1.Message.created_at:type_name -> google.protobuf.Timestamp
-	10, // 5: chat.v1.Message.updated_at:type_name -> google.protobuf.Timestamp
+	10, // 3: chat.v1.Message.user:type_name -> user.v1.User
+	11, // 4: chat.v1.Message.created_at:type_name -> google.protobuf.Timestamp
+	11, // 5: chat.v1.Message.updated_at:type_name -> google.protobuf.Timestamp
 	1,  // 6: chat.v1.ChatService.GetPreviousMessages:input_type -> chat.v1.GetPreviousMessagesRequest
 	3,  // 7: chat.v1.ChatService.ModifyMessage:input_type -> chat.v1.ModifyMessageRequest
 	4,  // 8: chat.v1.ChatService.DeleteMessage:input_type -> chat.v1.DeleteMessageRequest
 	5,  // 9: chat.v1.ChatService.SendMessage:input_type -> chat.v1.SendMessageRequest
 	6,  // 10: chat.v1.ChatService.ReceiveMessage:input_type -> chat.v1.ReceiveMessageRequest
-	2,  // 11: chat.v1.ChatService.GetPreviousMessages:output_type -> chat.v1.GetPreviousMessagesResponse
-	11, // 12: chat.v1.ChatService.ModifyMessage:output_type -> google.protobuf.Empty
-	11, // 13: chat.v1.ChatService.DeleteMessage:output_type -> google.protobuf.Empty
-	11, // 14: chat.v1.ChatService.SendMessage:output_type -> google.protobuf.Empty
-	7,  // 15: chat.v1.ChatService.ReceiveMessage:output_type -> chat.v1.ReceiveMessageResponse
-	11, // [11:16] is the sub-list for method output_type
-	6,  // [6:11] is the sub-list for method input_type
+	8,  // 11: chat.v1.ChatService.MarkAsRead:input_type -> chat.v1.MarkAsReadRequest
+	2,  // 12: chat.v1.ChatService.GetPreviousMessages:output_type -> chat.v1.GetPreviousMessagesResponse
+	12, // 13: chat.v1.ChatService.ModifyMessage:output_type -> google.protobuf.Empty
+	12, // 14: chat.v1.ChatService.DeleteMessage:output_type -> google.protobuf.Empty
+	12, // 15: chat.v1.ChatService.SendMessage:output_type -> google.protobuf.Empty
+	7,  // 16: chat.v1.ChatService.ReceiveMessage:output_type -> chat.v1.ReceiveMessageResponse
+	12, // 17: chat.v1.ChatService.MarkAsRead:output_type -> google.protobuf.Empty
+	12, // [12:18] is the sub-list for method output_type
+	6,  // [6:12] is the sub-list for method input_type
 	6,  // [6:6] is the sub-list for extension type_name
 	6,  // [6:6] is the sub-list for extension extendee
 	0,  // [0:6] is the sub-list for field type_name
@@ -674,7 +730,7 @@ func file_chat_v1_chat_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_chat_v1_chat_proto_rawDesc), len(file_chat_v1_chat_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

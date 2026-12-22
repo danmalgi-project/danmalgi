@@ -2,7 +2,7 @@
 // versions:
 // 	protoc-gen-go v1.36.11
 // 	protoc        v6.33.4
-// source: private/dm_store/v1/dm_store.proto
+// source: dm_store/v1/dm_store.proto
 
 package dm_storev1
 
@@ -31,7 +31,7 @@ type GetChannelNamesRequest struct {
 
 func (x *GetChannelNamesRequest) Reset() {
 	*x = GetChannelNamesRequest{}
-	mi := &file_private_dm_store_v1_dm_store_proto_msgTypes[0]
+	mi := &file_dm_store_v1_dm_store_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -43,7 +43,7 @@ func (x *GetChannelNamesRequest) String() string {
 func (*GetChannelNamesRequest) ProtoMessage() {}
 
 func (x *GetChannelNamesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_private_dm_store_v1_dm_store_proto_msgTypes[0]
+	mi := &file_dm_store_v1_dm_store_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -56,7 +56,7 @@ func (x *GetChannelNamesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChannelNamesRequest.ProtoReflect.Descriptor instead.
 func (*GetChannelNamesRequest) Descriptor() ([]byte, []int) {
-	return file_private_dm_store_v1_dm_store_proto_rawDescGZIP(), []int{0}
+	return file_dm_store_v1_dm_store_proto_rawDescGZIP(), []int{0}
 }
 
 func (x *GetChannelNamesRequest) GetChannelId() int64 {
@@ -82,7 +82,7 @@ type GetChannelNamesResponse struct {
 
 func (x *GetChannelNamesResponse) Reset() {
 	*x = GetChannelNamesResponse{}
-	mi := &file_private_dm_store_v1_dm_store_proto_msgTypes[1]
+	mi := &file_dm_store_v1_dm_store_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -94,7 +94,7 @@ func (x *GetChannelNamesResponse) String() string {
 func (*GetChannelNamesResponse) ProtoMessage() {}
 
 func (x *GetChannelNamesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_private_dm_store_v1_dm_store_proto_msgTypes[1]
+	mi := &file_dm_store_v1_dm_store_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -107,7 +107,7 @@ func (x *GetChannelNamesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetChannelNamesResponse.ProtoReflect.Descriptor instead.
 func (*GetChannelNamesResponse) Descriptor() ([]byte, []int) {
-	return file_private_dm_store_v1_dm_store_proto_rawDescGZIP(), []int{1}
+	return file_dm_store_v1_dm_store_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *GetChannelNamesResponse) GetChannelNames() []*ChannelName {
@@ -127,7 +127,7 @@ type ChannelName struct {
 
 func (x *ChannelName) Reset() {
 	*x = ChannelName{}
-	mi := &file_private_dm_store_v1_dm_store_proto_msgTypes[2]
+	mi := &file_dm_store_v1_dm_store_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -139,7 +139,7 @@ func (x *ChannelName) String() string {
 func (*ChannelName) ProtoMessage() {}
 
 func (x *ChannelName) ProtoReflect() protoreflect.Message {
-	mi := &file_private_dm_store_v1_dm_store_proto_msgTypes[2]
+	mi := &file_dm_store_v1_dm_store_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -152,7 +152,7 @@ func (x *ChannelName) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelName.ProtoReflect.Descriptor instead.
 func (*ChannelName) Descriptor() ([]byte, []int) {
-	return file_private_dm_store_v1_dm_store_proto_rawDescGZIP(), []int{2}
+	return file_dm_store_v1_dm_store_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *ChannelName) GetUserId() int64 {
@@ -169,11 +169,11 @@ func (x *ChannelName) GetChannelName() string {
 	return ""
 }
 
-var File_private_dm_store_v1_dm_store_proto protoreflect.FileDescriptor
+var File_dm_store_v1_dm_store_proto protoreflect.FileDescriptor
 
-const file_private_dm_store_v1_dm_store_proto_rawDesc = "" +
+const file_dm_store_v1_dm_store_proto_rawDesc = "" +
 	"\n" +
-	"\"private/dm_store/v1/dm_store.proto\x12\vdm_store.v1\"R\n" +
+	"\x1adm_store/v1/dm_store.proto\x12\vdm_store.v1\"R\n" +
 	"\x16GetChannelNamesRequest\x12\x1d\n" +
 	"\n" +
 	"channel_id\x18\x01 \x01(\x03R\tchannelId\x12\x19\n" +
@@ -184,28 +184,28 @@ const file_private_dm_store_v1_dm_store_proto_rawDesc = "" +
 	"\auser_id\x18\x01 \x01(\x03R\x06userId\x12!\n" +
 	"\fchannel_name\x18\x02 \x01(\tR\vchannelName2n\n" +
 	"\x0eDmStoreService\x12\\\n" +
-	"\x0fGetChannelNames\x12#.dm_store.v1.GetChannelNamesRequest\x1a$.dm_store.v1.GetChannelNamesResponseB\x92\x01\n" +
-	")com.danmalgi.backend.internal.dm_store.v1B\fDmStoreProtoZWgithub.com/danmalgi-project/danmalgi-chat-server/pkg/gen/private/dm_store/v1;dm_storev1b\x06proto3"
+	"\x0fGetChannelNames\x12#.dm_store.v1.GetChannelNamesRequest\x1a$.dm_store.v1.GetChannelNamesResponseB9\n" +
+	")com.danmalgi.backend.internal.dm_store.v1B\fDmStoreProtob\x06proto3"
 
 var (
-	file_private_dm_store_v1_dm_store_proto_rawDescOnce sync.Once
-	file_private_dm_store_v1_dm_store_proto_rawDescData []byte
+	file_dm_store_v1_dm_store_proto_rawDescOnce sync.Once
+	file_dm_store_v1_dm_store_proto_rawDescData []byte
 )
 
-func file_private_dm_store_v1_dm_store_proto_rawDescGZIP() []byte {
-	file_private_dm_store_v1_dm_store_proto_rawDescOnce.Do(func() {
-		file_private_dm_store_v1_dm_store_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_private_dm_store_v1_dm_store_proto_rawDesc), len(file_private_dm_store_v1_dm_store_proto_rawDesc)))
+func file_dm_store_v1_dm_store_proto_rawDescGZIP() []byte {
+	file_dm_store_v1_dm_store_proto_rawDescOnce.Do(func() {
+		file_dm_store_v1_dm_store_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_dm_store_v1_dm_store_proto_rawDesc), len(file_dm_store_v1_dm_store_proto_rawDesc)))
 	})
-	return file_private_dm_store_v1_dm_store_proto_rawDescData
+	return file_dm_store_v1_dm_store_proto_rawDescData
 }
 
-var file_private_dm_store_v1_dm_store_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
-var file_private_dm_store_v1_dm_store_proto_goTypes = []any{
+var file_dm_store_v1_dm_store_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_dm_store_v1_dm_store_proto_goTypes = []any{
 	(*GetChannelNamesRequest)(nil),  // 0: dm_store.v1.GetChannelNamesRequest
 	(*GetChannelNamesResponse)(nil), // 1: dm_store.v1.GetChannelNamesResponse
 	(*ChannelName)(nil),             // 2: dm_store.v1.ChannelName
 }
-var file_private_dm_store_v1_dm_store_proto_depIdxs = []int32{
+var file_dm_store_v1_dm_store_proto_depIdxs = []int32{
 	2, // 0: dm_store.v1.GetChannelNamesResponse.channel_names:type_name -> dm_store.v1.ChannelName
 	0, // 1: dm_store.v1.DmStoreService.GetChannelNames:input_type -> dm_store.v1.GetChannelNamesRequest
 	1, // 2: dm_store.v1.DmStoreService.GetChannelNames:output_type -> dm_store.v1.GetChannelNamesResponse
@@ -216,26 +216,26 @@ var file_private_dm_store_v1_dm_store_proto_depIdxs = []int32{
 	0, // [0:1] is the sub-list for field type_name
 }
 
-func init() { file_private_dm_store_v1_dm_store_proto_init() }
-func file_private_dm_store_v1_dm_store_proto_init() {
-	if File_private_dm_store_v1_dm_store_proto != nil {
+func init() { file_dm_store_v1_dm_store_proto_init() }
+func file_dm_store_v1_dm_store_proto_init() {
+	if File_dm_store_v1_dm_store_proto != nil {
 		return
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
-			RawDescriptor: unsafe.Slice(unsafe.StringData(file_private_dm_store_v1_dm_store_proto_rawDesc), len(file_private_dm_store_v1_dm_store_proto_rawDesc)),
+			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dm_store_v1_dm_store_proto_rawDesc), len(file_dm_store_v1_dm_store_proto_rawDesc)),
 			NumEnums:      0,
 			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
-		GoTypes:           file_private_dm_store_v1_dm_store_proto_goTypes,
-		DependencyIndexes: file_private_dm_store_v1_dm_store_proto_depIdxs,
-		MessageInfos:      file_private_dm_store_v1_dm_store_proto_msgTypes,
+		GoTypes:           file_dm_store_v1_dm_store_proto_goTypes,
+		DependencyIndexes: file_dm_store_v1_dm_store_proto_depIdxs,
+		MessageInfos:      file_dm_store_v1_dm_store_proto_msgTypes,
 	}.Build()
-	File_private_dm_store_v1_dm_store_proto = out.File
-	file_private_dm_store_v1_dm_store_proto_goTypes = nil
-	file_private_dm_store_v1_dm_store_proto_depIdxs = nil
+	File_dm_store_v1_dm_store_proto = out.File
+	file_dm_store_v1_dm_store_proto_goTypes = nil
+	file_dm_store_v1_dm_store_proto_depIdxs = nil
 }

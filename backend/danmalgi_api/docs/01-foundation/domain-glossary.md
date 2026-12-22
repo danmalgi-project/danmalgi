@@ -97,9 +97,9 @@ OAuth 인증은 끝났지만 **아직 `users` 행이 없는 사람**. Redis 에�
 ## 4. gRPC 계약 구분
 
 ### external / internal
-`src/main/proto/` 아래가 두 갈래로 갈린다. **이 구분이 인증 방식을 결정한다.**
+proto 가 두 갈래로 갈린다. **이 구분이 인증 방식을 결정한다.**
 
-| | `external/` | `internal/` |
+| | external (`proto/danmalgi`) | internal (`backend/proto/danmalgi`) |
 |---|---|---|
 | 호출자 | 앱 클라이언트 | chat-server, webrtc-server |
 | 인증 | 유저 JWT (`GrpcAuthInterceptor`) | `GrpcInternalAuthInterceptor` |

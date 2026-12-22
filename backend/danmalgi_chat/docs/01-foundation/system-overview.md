@@ -85,8 +85,8 @@ chatv1.RegisterChatServiceServer(server, chatHandler)
 chat_storev1.RegisterChatStoreServiceServer(server, chatStoreHandler)
 ```
 
-`proto/public` 에는 auth, user, dm, friend, relationship, signaling 도 들어 있지만 **이 서버는 구현하지 않는다.**
-서브모듈을 공유하기 때문에 파일만 같이 딸려올 뿐이다. 그래서 리플렉션으로 서버를 훑으면
+공개 proto(`proto/danmalgi`)에는 auth, user, dm, friend, relationship, signaling 도 들어 있지만 **이 서버는 구현하지 않는다.**
+공개 proto 전체를 생성하기 때문에 파일만 같이 딸려올 뿐이다. 그래서 리플렉션으로 서버를 훑으면
 "proto 에만 있고 서버에 없는" 서비스가 잔뜩 나온다 — 정상이다.
 
 ---

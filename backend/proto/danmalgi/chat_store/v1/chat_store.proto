@@ -2,7 +2,6 @@ syntax = "proto3";
 
 package chat_store.v1;
 
-option go_package = "github.com/danmalgi-project/danmalgi-chat-server/pkg/gen/private/chat_store/v1;chat_storev1";
 option java_package = "com.danmalgi.backend.internal.chat_store.v1";
 option java_outer_classname = "ChatStoreProto";
 
@@ -14,6 +13,9 @@ import "google/protobuf/timestamp.proto";
 service ChatStoreService {
     // GetLastMessages: 채널 ID 목록 → 각 채널의 마지막 메시지를 배치 조회한다.
     rpc GetLastMessages(GetLastMessagesRequest) returns (GetLastMessagesResponse);
+    // GetUnreadCounts: 유저와 채널 목록 → 각 채널의 안 읽은 메시지 수를 배치 조회한다.
+    // 읽은 위치는 chat-server 가 저장한다 (chat.v1.ChatService/MarkAsRead).
+    rpc GetUnreadCounts(GetUnreadCountsRequest) returns (GetUnreadCountsResponse);
 }
 
 message GetLastMessagesRequest {
@@ -31,4 +33,28 @@ message ChannelLastMessage {
     string                    content    = 3;
     int64                     sender_id  = 4; // chat-server erd.cql 의 user_id 에 해당
     google.protobuf.Timestamp created_at = 5;
+}
+
+// GetUnreadCounts
+message GetUnreadCountsRequest {
+    int64                     user_id  = 1;
+    repeated UnreadCountQuery channels = 2; // 최대 500
+}
+
+message UnreadCountQuery {
+    int64                     channel_id = 1;
+    // 선택. 이 시각 이전 메시지는 세지 않는다 (가입 전 메시지 제외, 재가입 시 이전 읽은 위치 무시).
+    google.protobuf.Timestamp joined_at  = 2;
+}
+
+message GetUnreadCountsResponse {
+    // 조회에 실패한 채널은 응답에서 생략한다. 생략된 채널은 0 으로 다룬다.
+    repeated ChannelUnreadCount unread_counts = 1;
+}
+
+message ChannelUnreadCount {
+    int64 channel_id = 1;
+    int32 count      = 2; // 본인이 보낸 메시지는 제외. 최대 100 (100 이면 99 초과, "99+" 로 표시)
+    reserved 3;
+    reserved "truncated";
 }

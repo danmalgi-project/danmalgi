@@ -39,7 +39,6 @@
 │   ├── gen/          #   proto에서 생성된 Go 코드 (public/private)
 │   ├── log/          #   로깅
 │   └── util/         #   공용 유틸 (ctxutil, rootdir, token)
-├── proto/            # proto 정의 (git submodule: public / private)
 ├── tools/
 │   └── webrtc-adapter/  # 로컬 브라우저 시그널링 테스트용 WS↔gRPC 브릿지 (독립 Go 모듈, 자세한 내용은 해당 README 참고)
 ├── Dockerfile        # 컨테이너 빌드 지침
@@ -56,14 +55,10 @@
 
 ### 설치
 
-1.  **리포지토리 복제 (submodule 포함):**
+1.  **리포지토리 복제:**
     ```sh
-    git clone --recurse-submodules https://github.com/danmalgi-project/danmalgi_webrtc_server.git
-    cd danmalgi_webrtc_server
-    ```
-    이미 복제한 경우 submodule을 초기화합니다.
-    ```sh
-    git submodule update --init --recursive
+    git clone https://github.com/danmalgi-project/danmalgi.git
+    cd danmalgi/backend/danmalgi_signaling
     ```
 
 2.  **종속성 설치:**
@@ -72,7 +67,7 @@
     ```
 
 3.  **gRPC 코드 생성:**
-    proto 정의는 submodule로 `proto/public/`, `proto/private/`에 있습니다. Claude Code에서 `/proto-build` 명령을 실행하면 `.proto` 정의로부터 `pkg/gen/`에 Go 코드를 생성합니다.
+    proto 정의는 저장소 루트의 `proto/danmalgi/`(공개), `backend/proto/danmalgi/`(내부)에 있습니다. 생성된 코드는 `pkg/gen/`에 커밋되어 있으므로 proto를 바꿨을 때만 저장소 루트에서 `backend/scripts/gen-proto.sh danmalgi_signaling`을 실행합니다.
 
 4.  **환경 설정:**
     루트 디렉토리에 `.env` 파일을 생성합니다. Redis 연결 세부 정보 및 서버 포트와 같은 환경 변수를 지정해야 합니다.
@@ -133,13 +128,13 @@ docker run -p [HOST_PORT]:[CONTAINER_PORT] --env-file .env danmalgi_webrtc_serve
 
 ## API
 
-서버의 API는 gRPC로 정의되며, proto 정의는 submodule로 관리됩니다. 생성된 Go 코드는 `pkg/gen/`에 있습니다.
+서버의 API는 gRPC로 정의되며, proto 정의는 모노레포 루트에서 관리됩니다. 생성된 Go 코드는 `pkg/gen/`에 있습니다.
 
-*   **`proto/public/`** — 클라이언트가 사용하는 공개 API
+*   **`proto/danmalgi/`** (저장소 루트) — 클라이언트가 사용하는 공개 API
     *   `signaling/v1/signaling.proto`: WebRTC 시그널링 서비스 (이 서버가 제공)
     *   `auth/v1/auth.proto`, `user/v1/user.proto`, `chat/v1/chat.proto`, `dm/v1/dm.proto`, `friend/v1/friend.proto`, `relationship/v1/relationship.proto`
-*   **`proto/private/`** — 내부 서비스 간 통신용 API (이 서버가 클라이언트로 호출)
-    *   `user_store/v1`, `device_store/v1`, `dm_store/v1`
+*   **`backend/proto/danmalgi/`** (저장소 루트) — 내부 서비스 간 통신용 API (이 서버가 클라이언트로 호출)
+    *   `user_store/v1`, `device_store/v1`, `dm_store/v1` (`chat_store/v1`도 생성되지만 이 서버는 쓰지 않음)
 
 이 서버가 직접 제공하는 gRPC 서비스는 `SignalingService`이며, 나머지 내부(`*_store`) 서비스는 `API_SERVER_HOST`의 내부 API 서버로 호출합니다.
 

@@ -69,11 +69,12 @@ func (x *GetDirectMessageChannelListResponse) GetItems() []*DirectMessageChannel
 	return nil
 }
 
-// 채널 목록 아이템. last_message 는 목록 응답에서만 제공된다.
+// 채널 목록 아이템. last_message, unread_count 는 목록 응답에서만 제공된다.
 type DirectMessageChannelListItem struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Channel       *DirectMessageChannel  `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`
-	LastMessage   *LastMessage           `protobuf:"bytes,2,opt,name=last_message,json=lastMessage,proto3" json:"last_message,omitempty"` // 채널의 마지막 메시지 (없으면 unset)
+	LastMessage   *LastMessage           `protobuf:"bytes,2,opt,name=last_message,json=lastMessage,proto3" json:"last_message,omitempty"`  // 채널의 마지막 메시지 (없으면 unset)
+	UnreadCount   int32                  `protobuf:"varint,3,opt,name=unread_count,json=unreadCount,proto3" json:"unread_count,omitempty"` // 안 읽은 메시지 수 (본인 메시지 제외, 최대 100). 100 이면 "99+" 로 표시
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -122,6 +123,104 @@ func (x *DirectMessageChannelListItem) GetLastMessage() *LastMessage {
 	return nil
 }
 
+func (x *DirectMessageChannelListItem) GetUnreadCount() int32 {
+	if x != nil {
+		return x.UnreadCount
+	}
+	return 0
+}
+
+// GetDirectMessageChannel
+// 호출자가 참여 중인 방만 조회된다. 참여하지 않은 방·없는 방은 NOT_FOUND.
+// last_message 는 주지 않는다 — 목록 응답에서만 제공한다.
+type GetDirectMessageChannelRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DmId          int64                  `protobuf:"varint,1,opt,name=dm_id,json=dmId,proto3" json:"dm_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDirectMessageChannelRequest) Reset() {
+	*x = GetDirectMessageChannelRequest{}
+	mi := &file_dm_v1_dm_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDirectMessageChannelRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDirectMessageChannelRequest) ProtoMessage() {}
+
+func (x *GetDirectMessageChannelRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_dm_v1_dm_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDirectMessageChannelRequest.ProtoReflect.Descriptor instead.
+func (*GetDirectMessageChannelRequest) Descriptor() ([]byte, []int) {
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *GetDirectMessageChannelRequest) GetDmId() int64 {
+	if x != nil {
+		return x.DmId
+	}
+	return 0
+}
+
+type GetDirectMessageChannelResponse struct {
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	DirectMessageChannel *DirectMessageChannel  `protobuf:"bytes,1,opt,name=direct_message_channel,json=directMessageChannel,proto3" json:"direct_message_channel,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *GetDirectMessageChannelResponse) Reset() {
+	*x = GetDirectMessageChannelResponse{}
+	mi := &file_dm_v1_dm_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDirectMessageChannelResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDirectMessageChannelResponse) ProtoMessage() {}
+
+func (x *GetDirectMessageChannelResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_dm_v1_dm_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDirectMessageChannelResponse.ProtoReflect.Descriptor instead.
+func (*GetDirectMessageChannelResponse) Descriptor() ([]byte, []int) {
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *GetDirectMessageChannelResponse) GetDirectMessageChannel() *DirectMessageChannel {
+	if x != nil {
+		return x.DirectMessageChannel
+	}
+	return nil
+}
+
 // CreateDirectMessage
 type CreateDirectMessageChannelRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -132,7 +231,7 @@ type CreateDirectMessageChannelRequest struct {
 
 func (x *CreateDirectMessageChannelRequest) Reset() {
 	*x = CreateDirectMessageChannelRequest{}
-	mi := &file_dm_v1_dm_proto_msgTypes[2]
+	mi := &file_dm_v1_dm_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -144,7 +243,7 @@ func (x *CreateDirectMessageChannelRequest) String() string {
 func (*CreateDirectMessageChannelRequest) ProtoMessage() {}
 
 func (x *CreateDirectMessageChannelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[2]
+	mi := &file_dm_v1_dm_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -157,7 +256,7 @@ func (x *CreateDirectMessageChannelRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use CreateDirectMessageChannelRequest.ProtoReflect.Descriptor instead.
 func (*CreateDirectMessageChannelRequest) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{2}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CreateDirectMessageChannelRequest) GetFriendIds() []int64 {
@@ -176,7 +275,7 @@ type CreateDirectMessageChannelResponse struct {
 
 func (x *CreateDirectMessageChannelResponse) Reset() {
 	*x = CreateDirectMessageChannelResponse{}
-	mi := &file_dm_v1_dm_proto_msgTypes[3]
+	mi := &file_dm_v1_dm_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -188,7 +287,7 @@ func (x *CreateDirectMessageChannelResponse) String() string {
 func (*CreateDirectMessageChannelResponse) ProtoMessage() {}
 
 func (x *CreateDirectMessageChannelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[3]
+	mi := &file_dm_v1_dm_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -201,7 +300,7 @@ func (x *CreateDirectMessageChannelResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CreateDirectMessageChannelResponse.ProtoReflect.Descriptor instead.
 func (*CreateDirectMessageChannelResponse) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{3}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreateDirectMessageChannelResponse) GetDirectMessageChannel() *DirectMessageChannel {
@@ -223,7 +322,7 @@ type UploadChannelImageRequest struct {
 
 func (x *UploadChannelImageRequest) Reset() {
 	*x = UploadChannelImageRequest{}
-	mi := &file_dm_v1_dm_proto_msgTypes[4]
+	mi := &file_dm_v1_dm_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -235,7 +334,7 @@ func (x *UploadChannelImageRequest) String() string {
 func (*UploadChannelImageRequest) ProtoMessage() {}
 
 func (x *UploadChannelImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[4]
+	mi := &file_dm_v1_dm_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -248,7 +347,7 @@ func (x *UploadChannelImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadChannelImageRequest.ProtoReflect.Descriptor instead.
 func (*UploadChannelImageRequest) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{4}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *UploadChannelImageRequest) GetDmId() int64 {
@@ -281,7 +380,7 @@ type UploadChannelImageResponse struct {
 
 func (x *UploadChannelImageResponse) Reset() {
 	*x = UploadChannelImageResponse{}
-	mi := &file_dm_v1_dm_proto_msgTypes[5]
+	mi := &file_dm_v1_dm_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -293,7 +392,7 @@ func (x *UploadChannelImageResponse) String() string {
 func (*UploadChannelImageResponse) ProtoMessage() {}
 
 func (x *UploadChannelImageResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[5]
+	mi := &file_dm_v1_dm_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -306,7 +405,7 @@ func (x *UploadChannelImageResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadChannelImageResponse.ProtoReflect.Descriptor instead.
 func (*UploadChannelImageResponse) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{5}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *UploadChannelImageResponse) GetDirectMessageChannel() *DirectMessageChannel {
@@ -329,7 +428,7 @@ type UpdateDirectMessageChannelRequest struct {
 
 func (x *UpdateDirectMessageChannelRequest) Reset() {
 	*x = UpdateDirectMessageChannelRequest{}
-	mi := &file_dm_v1_dm_proto_msgTypes[6]
+	mi := &file_dm_v1_dm_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -341,7 +440,7 @@ func (x *UpdateDirectMessageChannelRequest) String() string {
 func (*UpdateDirectMessageChannelRequest) ProtoMessage() {}
 
 func (x *UpdateDirectMessageChannelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[6]
+	mi := &file_dm_v1_dm_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -354,7 +453,7 @@ func (x *UpdateDirectMessageChannelRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use UpdateDirectMessageChannelRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDirectMessageChannelRequest) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{6}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *UpdateDirectMessageChannelRequest) GetDmId() int64 {
@@ -394,7 +493,7 @@ type UpdateDirectMessageChannelResponse struct {
 
 func (x *UpdateDirectMessageChannelResponse) Reset() {
 	*x = UpdateDirectMessageChannelResponse{}
-	mi := &file_dm_v1_dm_proto_msgTypes[7]
+	mi := &file_dm_v1_dm_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -406,7 +505,7 @@ func (x *UpdateDirectMessageChannelResponse) String() string {
 func (*UpdateDirectMessageChannelResponse) ProtoMessage() {}
 
 func (x *UpdateDirectMessageChannelResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[7]
+	mi := &file_dm_v1_dm_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -419,7 +518,7 @@ func (x *UpdateDirectMessageChannelResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use UpdateDirectMessageChannelResponse.ProtoReflect.Descriptor instead.
 func (*UpdateDirectMessageChannelResponse) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{7}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *UpdateDirectMessageChannelResponse) GetDirectMessageChannel() *DirectMessageChannel {
@@ -439,7 +538,7 @@ type LeaveDirectMessageChannelRequest struct {
 
 func (x *LeaveDirectMessageChannelRequest) Reset() {
 	*x = LeaveDirectMessageChannelRequest{}
-	mi := &file_dm_v1_dm_proto_msgTypes[8]
+	mi := &file_dm_v1_dm_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -451,7 +550,7 @@ func (x *LeaveDirectMessageChannelRequest) String() string {
 func (*LeaveDirectMessageChannelRequest) ProtoMessage() {}
 
 func (x *LeaveDirectMessageChannelRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[8]
+	mi := &file_dm_v1_dm_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -464,7 +563,7 @@ func (x *LeaveDirectMessageChannelRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaveDirectMessageChannelRequest.ProtoReflect.Descriptor instead.
 func (*LeaveDirectMessageChannelRequest) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{8}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *LeaveDirectMessageChannelRequest) GetDmId() int64 {
@@ -488,7 +587,7 @@ type DirectMessageChannel struct {
 
 func (x *DirectMessageChannel) Reset() {
 	*x = DirectMessageChannel{}
-	mi := &file_dm_v1_dm_proto_msgTypes[9]
+	mi := &file_dm_v1_dm_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -500,7 +599,7 @@ func (x *DirectMessageChannel) String() string {
 func (*DirectMessageChannel) ProtoMessage() {}
 
 func (x *DirectMessageChannel) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[9]
+	mi := &file_dm_v1_dm_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -513,7 +612,7 @@ func (x *DirectMessageChannel) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectMessageChannel.ProtoReflect.Descriptor instead.
 func (*DirectMessageChannel) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{9}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *DirectMessageChannel) GetDmId() int64 {
@@ -564,7 +663,7 @@ type LastMessage struct {
 
 func (x *LastMessage) Reset() {
 	*x = LastMessage{}
-	mi := &file_dm_v1_dm_proto_msgTypes[10]
+	mi := &file_dm_v1_dm_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -576,7 +675,7 @@ func (x *LastMessage) String() string {
 func (*LastMessage) ProtoMessage() {}
 
 func (x *LastMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_dm_v1_dm_proto_msgTypes[10]
+	mi := &file_dm_v1_dm_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -589,7 +688,7 @@ func (x *LastMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LastMessage.ProtoReflect.Descriptor instead.
 func (*LastMessage) Descriptor() ([]byte, []int) {
-	return file_dm_v1_dm_proto_rawDescGZIP(), []int{10}
+	return file_dm_v1_dm_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *LastMessage) GetMessageId() int64 {
@@ -626,10 +725,15 @@ const file_dm_v1_dm_proto_rawDesc = "" +
 	"\n" +
 	"\x0edm/v1/dm.proto\x12\x05dm.v1\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x12user/v1/user.proto\"`\n" +
 	"#GetDirectMessageChannelListResponse\x129\n" +
-	"\x05items\x18\x01 \x03(\v2#.dm.v1.DirectMessageChannelListItemR\x05items\"\x8c\x01\n" +
+	"\x05items\x18\x01 \x03(\v2#.dm.v1.DirectMessageChannelListItemR\x05items\"\xcd\x01\n" +
 	"\x1cDirectMessageChannelListItem\x125\n" +
 	"\achannel\x18\x01 \x01(\v2\x1b.dm.v1.DirectMessageChannelR\achannel\x125\n" +
-	"\flast_message\x18\x02 \x01(\v2\x12.dm.v1.LastMessageR\vlastMessage\"B\n" +
+	"\flast_message\x18\x02 \x01(\v2\x12.dm.v1.LastMessageR\vlastMessage\x12!\n" +
+	"\funread_count\x18\x03 \x01(\x05R\vunreadCountJ\x04\b\x04\x10\x05R\x16unread_count_truncated\"5\n" +
+	"\x1eGetDirectMessageChannelRequest\x12\x13\n" +
+	"\x05dm_id\x18\x01 \x01(\x03R\x04dmId\"t\n" +
+	"\x1fGetDirectMessageChannelResponse\x12Q\n" +
+	"\x16direct_message_channel\x18\x01 \x01(\v2\x1b.dm.v1.DirectMessageChannelR\x14directMessageChannel\"B\n" +
 	"!CreateDirectMessageChannelRequest\x12\x1d\n" +
 	"\n" +
 	"friend_ids\x18\x01 \x03(\x03R\tfriendIds\"w\n" +
@@ -662,9 +766,10 @@ const file_dm_v1_dm_proto_rawDesc = "" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12\x1b\n" +
 	"\tsender_id\x18\x03 \x01(\x03R\bsenderId\x129\n" +
 	"\n" +
-	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt2\x98\x04\n" +
+	"created_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt2\x82\x05\n" +
 	"\x14DirectMessageService\x12a\n" +
-	"\x1bGetDirectMessageChannelList\x12\x16.google.protobuf.Empty\x1a*.dm.v1.GetDirectMessageChannelListResponse\x12q\n" +
+	"\x1bGetDirectMessageChannelList\x12\x16.google.protobuf.Empty\x1a*.dm.v1.GetDirectMessageChannelListResponse\x12h\n" +
+	"\x17GetDirectMessageChannel\x12%.dm.v1.GetDirectMessageChannelRequest\x1a&.dm.v1.GetDirectMessageChannelResponse\x12q\n" +
 	"\x1aCreateDirectMessageChannel\x12(.dm.v1.CreateDirectMessageChannelRequest\x1a).dm.v1.CreateDirectMessageChannelResponse\x12Y\n" +
 	"\x12UploadChannelImage\x12 .dm.v1.UploadChannelImageRequest\x1a!.dm.v1.UploadChannelImageResponse\x12q\n" +
 	"\x1aUpdateDirectMessageChannel\x12(.dm.v1.UpdateDirectMessageChannelRequest\x1a).dm.v1.UpdateDirectMessageChannelResponse\x12\\\n" +
@@ -683,47 +788,52 @@ func file_dm_v1_dm_proto_rawDescGZIP() []byte {
 	return file_dm_v1_dm_proto_rawDescData
 }
 
-var file_dm_v1_dm_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_dm_v1_dm_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_dm_v1_dm_proto_goTypes = []any{
 	(*GetDirectMessageChannelListResponse)(nil), // 0: dm.v1.GetDirectMessageChannelListResponse
 	(*DirectMessageChannelListItem)(nil),        // 1: dm.v1.DirectMessageChannelListItem
-	(*CreateDirectMessageChannelRequest)(nil),   // 2: dm.v1.CreateDirectMessageChannelRequest
-	(*CreateDirectMessageChannelResponse)(nil),  // 3: dm.v1.CreateDirectMessageChannelResponse
-	(*UploadChannelImageRequest)(nil),           // 4: dm.v1.UploadChannelImageRequest
-	(*UploadChannelImageResponse)(nil),          // 5: dm.v1.UploadChannelImageResponse
-	(*UpdateDirectMessageChannelRequest)(nil),   // 6: dm.v1.UpdateDirectMessageChannelRequest
-	(*UpdateDirectMessageChannelResponse)(nil),  // 7: dm.v1.UpdateDirectMessageChannelResponse
-	(*LeaveDirectMessageChannelRequest)(nil),    // 8: dm.v1.LeaveDirectMessageChannelRequest
-	(*DirectMessageChannel)(nil),                // 9: dm.v1.DirectMessageChannel
-	(*LastMessage)(nil),                         // 10: dm.v1.LastMessage
-	(*v1.User)(nil),                             // 11: user.v1.User
-	(*timestamppb.Timestamp)(nil),               // 12: google.protobuf.Timestamp
-	(*emptypb.Empty)(nil),                       // 13: google.protobuf.Empty
+	(*GetDirectMessageChannelRequest)(nil),      // 2: dm.v1.GetDirectMessageChannelRequest
+	(*GetDirectMessageChannelResponse)(nil),     // 3: dm.v1.GetDirectMessageChannelResponse
+	(*CreateDirectMessageChannelRequest)(nil),   // 4: dm.v1.CreateDirectMessageChannelRequest
+	(*CreateDirectMessageChannelResponse)(nil),  // 5: dm.v1.CreateDirectMessageChannelResponse
+	(*UploadChannelImageRequest)(nil),           // 6: dm.v1.UploadChannelImageRequest
+	(*UploadChannelImageResponse)(nil),          // 7: dm.v1.UploadChannelImageResponse
+	(*UpdateDirectMessageChannelRequest)(nil),   // 8: dm.v1.UpdateDirectMessageChannelRequest
+	(*UpdateDirectMessageChannelResponse)(nil),  // 9: dm.v1.UpdateDirectMessageChannelResponse
+	(*LeaveDirectMessageChannelRequest)(nil),    // 10: dm.v1.LeaveDirectMessageChannelRequest
+	(*DirectMessageChannel)(nil),                // 11: dm.v1.DirectMessageChannel
+	(*LastMessage)(nil),                         // 12: dm.v1.LastMessage
+	(*v1.User)(nil),                             // 13: user.v1.User
+	(*timestamppb.Timestamp)(nil),               // 14: google.protobuf.Timestamp
+	(*emptypb.Empty)(nil),                       // 15: google.protobuf.Empty
 }
 var file_dm_v1_dm_proto_depIdxs = []int32{
 	1,  // 0: dm.v1.GetDirectMessageChannelListResponse.items:type_name -> dm.v1.DirectMessageChannelListItem
-	9,  // 1: dm.v1.DirectMessageChannelListItem.channel:type_name -> dm.v1.DirectMessageChannel
-	10, // 2: dm.v1.DirectMessageChannelListItem.last_message:type_name -> dm.v1.LastMessage
-	9,  // 3: dm.v1.CreateDirectMessageChannelResponse.direct_message_channel:type_name -> dm.v1.DirectMessageChannel
-	9,  // 4: dm.v1.UploadChannelImageResponse.direct_message_channel:type_name -> dm.v1.DirectMessageChannel
-	9,  // 5: dm.v1.UpdateDirectMessageChannelResponse.direct_message_channel:type_name -> dm.v1.DirectMessageChannel
-	11, // 6: dm.v1.DirectMessageChannel.users:type_name -> user.v1.User
-	12, // 7: dm.v1.LastMessage.created_at:type_name -> google.protobuf.Timestamp
-	13, // 8: dm.v1.DirectMessageService.GetDirectMessageChannelList:input_type -> google.protobuf.Empty
-	2,  // 9: dm.v1.DirectMessageService.CreateDirectMessageChannel:input_type -> dm.v1.CreateDirectMessageChannelRequest
-	4,  // 10: dm.v1.DirectMessageService.UploadChannelImage:input_type -> dm.v1.UploadChannelImageRequest
-	6,  // 11: dm.v1.DirectMessageService.UpdateDirectMessageChannel:input_type -> dm.v1.UpdateDirectMessageChannelRequest
-	8,  // 12: dm.v1.DirectMessageService.LeaveDirectMessageChannel:input_type -> dm.v1.LeaveDirectMessageChannelRequest
-	0,  // 13: dm.v1.DirectMessageService.GetDirectMessageChannelList:output_type -> dm.v1.GetDirectMessageChannelListResponse
-	3,  // 14: dm.v1.DirectMessageService.CreateDirectMessageChannel:output_type -> dm.v1.CreateDirectMessageChannelResponse
-	5,  // 15: dm.v1.DirectMessageService.UploadChannelImage:output_type -> dm.v1.UploadChannelImageResponse
-	7,  // 16: dm.v1.DirectMessageService.UpdateDirectMessageChannel:output_type -> dm.v1.UpdateDirectMessageChannelResponse
-	13, // 17: dm.v1.DirectMessageService.LeaveDirectMessageChannel:output_type -> google.protobuf.Empty
-	13, // [13:18] is the sub-list for method output_type
-	8,  // [8:13] is the sub-list for method input_type
-	8,  // [8:8] is the sub-list for extension type_name
-	8,  // [8:8] is the sub-list for extension extendee
-	0,  // [0:8] is the sub-list for field type_name
+	11, // 1: dm.v1.DirectMessageChannelListItem.channel:type_name -> dm.v1.DirectMessageChannel
+	12, // 2: dm.v1.DirectMessageChannelListItem.last_message:type_name -> dm.v1.LastMessage
+	11, // 3: dm.v1.GetDirectMessageChannelResponse.direct_message_channel:type_name -> dm.v1.DirectMessageChannel
+	11, // 4: dm.v1.CreateDirectMessageChannelResponse.direct_message_channel:type_name -> dm.v1.DirectMessageChannel
+	11, // 5: dm.v1.UploadChannelImageResponse.direct_message_channel:type_name -> dm.v1.DirectMessageChannel
+	11, // 6: dm.v1.UpdateDirectMessageChannelResponse.direct_message_channel:type_name -> dm.v1.DirectMessageChannel
+	13, // 7: dm.v1.DirectMessageChannel.users:type_name -> user.v1.User
+	14, // 8: dm.v1.LastMessage.created_at:type_name -> google.protobuf.Timestamp
+	15, // 9: dm.v1.DirectMessageService.GetDirectMessageChannelList:input_type -> google.protobuf.Empty
+	2,  // 10: dm.v1.DirectMessageService.GetDirectMessageChannel:input_type -> dm.v1.GetDirectMessageChannelRequest
+	4,  // 11: dm.v1.DirectMessageService.CreateDirectMessageChannel:input_type -> dm.v1.CreateDirectMessageChannelRequest
+	6,  // 12: dm.v1.DirectMessageService.UploadChannelImage:input_type -> dm.v1.UploadChannelImageRequest
+	8,  // 13: dm.v1.DirectMessageService.UpdateDirectMessageChannel:input_type -> dm.v1.UpdateDirectMessageChannelRequest
+	10, // 14: dm.v1.DirectMessageService.LeaveDirectMessageChannel:input_type -> dm.v1.LeaveDirectMessageChannelRequest
+	0,  // 15: dm.v1.DirectMessageService.GetDirectMessageChannelList:output_type -> dm.v1.GetDirectMessageChannelListResponse
+	3,  // 16: dm.v1.DirectMessageService.GetDirectMessageChannel:output_type -> dm.v1.GetDirectMessageChannelResponse
+	5,  // 17: dm.v1.DirectMessageService.CreateDirectMessageChannel:output_type -> dm.v1.CreateDirectMessageChannelResponse
+	7,  // 18: dm.v1.DirectMessageService.UploadChannelImage:output_type -> dm.v1.UploadChannelImageResponse
+	9,  // 19: dm.v1.DirectMessageService.UpdateDirectMessageChannel:output_type -> dm.v1.UpdateDirectMessageChannelResponse
+	15, // 20: dm.v1.DirectMessageService.LeaveDirectMessageChannel:output_type -> google.protobuf.Empty
+	15, // [15:21] is the sub-list for method output_type
+	9,  // [9:15] is the sub-list for method input_type
+	9,  // [9:9] is the sub-list for extension type_name
+	9,  // [9:9] is the sub-list for extension extendee
+	0,  // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_dm_v1_dm_proto_init() }
@@ -737,7 +847,7 @@ func file_dm_v1_dm_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_dm_v1_dm_proto_rawDesc), len(file_dm_v1_dm_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

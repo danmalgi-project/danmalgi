@@ -13,7 +13,7 @@
 
 | 담지 않는 것 | 대신 어디를 보나 |
 |---|---|
-| RPC 시그니처, 메시지 필드 | `proto/public`, `proto/private` (정본, 서브모듈) |
+| RPC 시그니처, 메시지 필드 | 저장소 루트의 `proto/danmalgi`, `backend/proto/danmalgi` (정본) |
 | 타입·메서드 목록, 필드 나열 | 코드 자체, `scripts/find-code.sh` |
 | 실행 환경, Docker, 설정 값 | 루트 `README.md`, `.env.example`, `scripts/run.sh -h` |
 | 다른 서버 내부 동작 | 각 리포의 `docs/` ([README 의 "다른 곳에 있는 문서"](../README.md#6-다른-곳에-있는-문서)) |

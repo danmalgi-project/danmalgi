@@ -47,7 +47,7 @@ docker run -d \
 ### Docker 이미지 빌드
 
 ```bash
-docker build -t danmalgi-backend:latest .
+docker build -f backend/danmalgi_api/Dockerfile -t danmalgi-backend:latest .   # 저장소 루트에서 실행
 ```
 
 ### Docker 컨테이너 실행

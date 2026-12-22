@@ -1,7 +1,7 @@
 # WebRTC 시그널링 흐름
 
 `SignalingService.Signaling` (gRPC 양방향 스트림) 위에서 일어나는 모든 일을 그림으로 정리한다.
-코드 기준: `proto/public/signaling/v1/signaling.proto`, `internal/{handler,usecase/service,signaling,manager,domain}`
+코드 기준: `proto/danmalgi/signaling/v1/signaling.proto` (저장소 루트), `internal/{handler,usecase/service,signaling,manager,domain}`
 
 ---
 

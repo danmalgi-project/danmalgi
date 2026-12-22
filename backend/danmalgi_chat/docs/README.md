@@ -120,5 +120,5 @@ API 시그니처나 메서드 목록은 여기 없다. `proto/` 와 코드, `scr
 | 실행 방법, 패키지 개요, Docker | 루트 [README.md](../README.md) |
 | 환경 변수 | `.env.example`, `scripts/run.sh -h` |
 | 빌드·검증·구조 탐색 명령 | `scripts/*.sh -h` |
-| proto 정본 | `proto/public`, `proto/private` (서브모듈) |
+| proto 정본 | 저장소 루트의 `proto/danmalgi`, `backend/proto/danmalgi` |
 | backend(Java) 내부 동작 | backend 리포의 `docs/` |

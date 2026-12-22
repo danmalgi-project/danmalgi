@@ -30,12 +30,12 @@ flowchart LR
 
 ## 2. proto 소유권
 
-`src/main/proto/external/signaling/v1/signaling.proto` 는 이 리포에도 있지만
-`java_package` 가 **없다** (`go_package` 만 있다). 즉:
+`proto/danmalgi/signaling/v1/signaling.proto` 는 이 서버의 proto 소스 경로에도 들어 있지만
+`java_package` 가 **없다**. 즉:
 
 - 이 서버는 `SignalingService` 를 **구현하지 않는다**
 - Java 코드도 생성되지 않는다
-- submodule 로 공유되기 때문에 파일만 함께 딸려 온다
+- 공개 proto 디렉터리를 통째로 읽기 때문에 파일만 함께 딸려 온다
 
 → [grpc-contract.md](../04-conventions/grpc-contract.md#2-누가-이-proto-의-주인인가)
 

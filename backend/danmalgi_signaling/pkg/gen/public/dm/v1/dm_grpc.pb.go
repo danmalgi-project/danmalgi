@@ -21,6 +21,7 @@ const _ = grpc.SupportPackageIsVersion9
 
 const (
 	DirectMessageService_GetDirectMessageChannelList_FullMethodName = "/dm.v1.DirectMessageService/GetDirectMessageChannelList"
+	DirectMessageService_GetDirectMessageChannel_FullMethodName     = "/dm.v1.DirectMessageService/GetDirectMessageChannel"
 	DirectMessageService_CreateDirectMessageChannel_FullMethodName  = "/dm.v1.DirectMessageService/CreateDirectMessageChannel"
 	DirectMessageService_UploadChannelImage_FullMethodName          = "/dm.v1.DirectMessageService/UploadChannelImage"
 	DirectMessageService_UpdateDirectMessageChannel_FullMethodName  = "/dm.v1.DirectMessageService/UpdateDirectMessageChannel"
@@ -35,6 +36,8 @@ const (
 type DirectMessageServiceClient interface {
 	// GetDirectMessageChannelList retrieves the list of direct message channels for the user.
 	GetDirectMessageChannelList(ctx context.Context, in *emptypb.Empty, opts ...grpc.CallOption) (*GetDirectMessageChannelListResponse, error)
+	// GetDirectMessageChannel retrieves a single direct message channel the caller belongs to.
+	GetDirectMessageChannel(ctx context.Context, in *GetDirectMessageChannelRequest, opts ...grpc.CallOption) (*GetDirectMessageChannelResponse, error)
 	// CreateDirectMessageChannel creates a new direct message channel with specified friends.
 	CreateDirectMessageChannel(ctx context.Context, in *CreateDirectMessageChannelRequest, opts ...grpc.CallOption) (*CreateDirectMessageChannelResponse, error)
 	// UploadChannelImage uploads an image for a group channel.
@@ -57,6 +60,16 @@ func (c *directMessageServiceClient) GetDirectMessageChannelList(ctx context.Con
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetDirectMessageChannelListResponse)
 	err := c.cc.Invoke(ctx, DirectMessageService_GetDirectMessageChannelList_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *directMessageServiceClient) GetDirectMessageChannel(ctx context.Context, in *GetDirectMessageChannelRequest, opts ...grpc.CallOption) (*GetDirectMessageChannelResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetDirectMessageChannelResponse)
+	err := c.cc.Invoke(ctx, DirectMessageService_GetDirectMessageChannel_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -111,6 +124,8 @@ func (c *directMessageServiceClient) LeaveDirectMessageChannel(ctx context.Conte
 type DirectMessageServiceServer interface {
 	// GetDirectMessageChannelList retrieves the list of direct message channels for the user.
 	GetDirectMessageChannelList(context.Context, *emptypb.Empty) (*GetDirectMessageChannelListResponse, error)
+	// GetDirectMessageChannel retrieves a single direct message channel the caller belongs to.
+	GetDirectMessageChannel(context.Context, *GetDirectMessageChannelRequest) (*GetDirectMessageChannelResponse, error)
 	// CreateDirectMessageChannel creates a new direct message channel with specified friends.
 	CreateDirectMessageChannel(context.Context, *CreateDirectMessageChannelRequest) (*CreateDirectMessageChannelResponse, error)
 	// UploadChannelImage uploads an image for a group channel.
@@ -131,6 +146,9 @@ type UnimplementedDirectMessageServiceServer struct{}
 
 func (UnimplementedDirectMessageServiceServer) GetDirectMessageChannelList(context.Context, *emptypb.Empty) (*GetDirectMessageChannelListResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetDirectMessageChannelList not implemented")
+}
+func (UnimplementedDirectMessageServiceServer) GetDirectMessageChannel(context.Context, *GetDirectMessageChannelRequest) (*GetDirectMessageChannelResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetDirectMessageChannel not implemented")
 }
 func (UnimplementedDirectMessageServiceServer) CreateDirectMessageChannel(context.Context, *CreateDirectMessageChannelRequest) (*CreateDirectMessageChannelResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method CreateDirectMessageChannel not implemented")
@@ -179,6 +197,24 @@ func _DirectMessageService_GetDirectMessageChannelList_Handler(srv interface{}, 
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
 		return srv.(DirectMessageServiceServer).GetDirectMessageChannelList(ctx, req.(*emptypb.Empty))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _DirectMessageService_GetDirectMessageChannel_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetDirectMessageChannelRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(DirectMessageServiceServer).GetDirectMessageChannel(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: DirectMessageService_GetDirectMessageChannel_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(DirectMessageServiceServer).GetDirectMessageChannel(ctx, req.(*GetDirectMessageChannelRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -265,6 +301,10 @@ var DirectMessageService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetDirectMessageChannelList",
 			Handler:    _DirectMessageService_GetDirectMessageChannelList_Handler,
+		},
+		{
+			MethodName: "GetDirectMessageChannel",
+			Handler:    _DirectMessageService_GetDirectMessageChannel_Handler,
 		},
 		{
 			MethodName: "CreateDirectMessageChannel",

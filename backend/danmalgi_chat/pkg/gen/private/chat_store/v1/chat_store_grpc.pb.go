@@ -2,7 +2,7 @@
 // versions:
 // - protoc-gen-go-grpc v1.6.1
 // - protoc             v6.33.4
-// source: private/chat_store/v1/chat_store.proto
+// source: chat_store/v1/chat_store.proto
 
 package chat_storev1
 
@@ -169,5 +169,5 @@ var ChatStoreService_ServiceDesc = grpc.ServiceDesc{
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
-	Metadata: "private/chat_store/v1/chat_store.proto",
+	Metadata: "chat_store/v1/chat_store.proto",
 }

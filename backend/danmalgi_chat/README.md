@@ -9,7 +9,7 @@ This is a chat server written in Go. It uses gRPC for communication and is built
 
 The project follows a clean architecture pattern, separating concerns into different layers:
 
--   **`api/proto`**: Defines the gRPC services and messages for the chat application using Protocol Buffers. This is the public API of the server.
+-   **`pkg/gen`**: Go code generated from the monorepo proto (`proto/danmalgi`, `backend/proto/danmalgi`) by `backend/scripts/gen-proto.sh`.
 -   **`cmd/chat/main.go`**: The entry point of the application. It initializes the `fx` application, registers all the dependencies, and starts the gRPC server.
 -   **`internal/client`**: Contains clients for calling other internal gRPC services.
 -   **`internal/handler`**: Contains the gRPC handlers. These handlers are responsible for receiving gRPC requests, validating them, calling the appropriate use cases, and sending back the responses.
@@ -53,7 +53,7 @@ go run cmd/chat/main.go
 ## Development Conventions
 
 -   The project uses the `fx` framework for dependency injection. Modules are used to organize dependencies.
--   gRPC services are defined in the `api/proto` directory.
+-   gRPC services are defined in the monorepo proto (`proto/danmalgi`, `backend/proto/danmalgi`).
 -   Handlers are responsible for handling gRPC requests and responses.
 -   Usecases contain the business logic.
 -   Repositories are used for database operations.
@@ -90,7 +90,7 @@ go run cmd/chat/main.go
 
 이 프로젝트는 클린 아키텍처 패턴을 따르며, 관심사를 여러 계층으로 분리합니다:
 
--   **`api/proto`**: Protocol Buffers를 사용하여 채팅 애플리케이션을 위한 gRPC 서비스와 메시지를 정의합니다. 이것은 서버의 공개 API입니다.
+-   **`pkg/gen`**: 모노레포 proto(`proto/danmalgi`, `backend/proto/danmalgi`)에서 `backend/scripts/gen-proto.sh`로 생성한 Go 코드입니다.
 -   **`cmd/chat/main.go`**: 애플리케이션의 진입점입니다. `fx` 애플리케이션을 초기화하고 모든 종속성을 등록하며 gRPC 서버를 시작합니다.
 -   **`internal/client`**: 다른 내부 gRPC 서비스를 호출하기 위한 클라이언트를 포함합니다.
 -   **`internal/handler`**: gRPC 핸들러를 포함합니다. 이 핸들러는 gRPC 요청을 수신하고, 유효성을 검사하며, 적절한 유스케이스를 호출하고, 응답을 다시 보내는 역할을 합니다.
@@ -134,7 +134,7 @@ go run cmd/chat/main.go
 ## 개발 컨벤션
 
 -   이 프로젝트는 의존성 주입을 위해 `fx` 프레임워크를 사용합니다. 모듈은 종속성을 구성하는 데 사용됩니다.
--   gRPC 서비스는 `api/proto` 디렉토리에 정의되어 있습니다.
+-   gRPC 서비스는 모노레포 proto(`proto/danmalgi`, `backend/proto/danmalgi`)에 정의되어 있습니다.
 -   핸들러는 gRPC 요청 및 응답 처리를 담당합니다.
 -   유스케이스에는 비즈니스 로직이 포함됩니다.
 -   리포지토리는 데이터베이스 작업에 사용됩니다.

@@ -6,7 +6,7 @@ import io.grpc.ServerCallHandler;
 import io.grpc.ServerInterceptor;
 
 /**
- * {@code src/main/proto/internal/} 아래 서비스 전용 인터셉터.
+ * 내부 proto({@code backend/proto/danmalgi}) 서비스 전용 인터셉터.
  *
  * <p>internal 서비스는 chat-server / webrtc-server 가 호출하는 서버 간 계약이라
  * 유저 JWT 가 존재하지 않는다. 따라서 {@link GrpcAuthInterceptor} 대신 이 인터셉터가

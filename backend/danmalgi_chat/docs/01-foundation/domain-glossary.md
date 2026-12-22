@@ -53,8 +53,8 @@ key 로 그때그때 발급하는 임시 접근 URL. 유효 기간이 있어 **�
 ## 서버 경계
 
 **public proto / private proto**
-`proto/public` 은 앱과 공유하는 외부 API, `proto/private` 은 서버 간 내부 API.
-둘 다 git 서브모듈이라 **이 리포에서 고칠 수 없다** ([proto-workflow.md](../04-conventions/proto-workflow.md)).
+저장소 루트의 `proto/danmalgi` 는 앱과 공유하는 외부 API, `backend/proto/danmalgi` 는 서버 간 내부 API.
+둘 다 다른 서버·클라이언트와의 계약이다 ([proto-workflow.md](../04-conventions/proto-workflow.md)).
 
 **사용자 JWT / 서비스 JWT**
 앱이 보내는 토큰과 backend 가 서버 간 호출에 싣는 토큰. 검증 경로도 다르고 결과도 다르다 —

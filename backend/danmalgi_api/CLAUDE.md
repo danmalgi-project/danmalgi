@@ -45,7 +45,6 @@ Spring Boot 4 + Spring gRPC 기반 백엔드 서버. Java 21 / PostgreSQL / Redi
 | `scripts/verify.sh` | 전체 게이트 |
 | `scripts/build.sh` | clean build (`-x test`) |
 | `scripts/test-unit.sh [패턴]` | 단위 테스트 |
-| `scripts/build-proto.sh` | proto 서브모듈 체크아웃 + 코드 생성 |
 | `scripts/run.sh` | 로컬 기동 (bootRun) |
 | `scripts/find-code.sh <slice\|rpc\|api\|who\|layers>` | 코드 구조 질의 |
 | `scripts/check-grpc.py` | 서버가 떠 있을 때 RPC 도달 확인 |
@@ -58,8 +57,8 @@ Spring Boot 4 + Spring gRPC 기반 백엔드 서버. Java 21 / PostgreSQL / Redi
 
 ## 손대면 안 되는 것
 
-- `src/main/proto/**` — **git 서브모듈**이다. 이 리포에서 수정할 수 없다.
-  스키마 변경이 필요하면 구현을 멈추고 사용자에게 알린다.
+- proto — 정본은 저장소 루트의 `proto/danmalgi`(공개)와 `backend/proto/danmalgi`(내부)다.
+  다른 서버·클라이언트와의 계약이므로, 스키마 변경이 필요하면 구현을 멈추고 사용자에게 알린다.
 - `build/generated/**` — proto 생성 코드.
 - `src/main/resources/application.yaml` — `.gitignore` 대상이고 **평문 시크릿**이 들어 있다.
   커밋하지 않는다. 설정 예시는 `application-example.yaml` 에 키 이름만 추가한다.

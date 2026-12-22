@@ -661,7 +661,7 @@ const file_chat_v1_chat_proto_rawDesc = "" +
 	"\vSendMessage\x12\x1b.chat.v1.SendMessageRequest\x1a\x16.google.protobuf.Empty\x12S\n" +
 	"\x0eReceiveMessage\x12\x1e.chat.v1.ReceiveMessageRequest\x1a\x1f.chat.v1.ReceiveMessageResponse0\x01\x12@\n" +
 	"\n" +
-	"MarkAsRead\x12\x1a.chat.v1.MarkAsReadRequest\x1a\x16.google.protobuf.EmptyBRZPgithub.com/danmalgi-project/danmalgi-chat-server/pkg/gen/external/chat/v1;chatv1b\x06proto3"
+	"MarkAsRead\x12\x1a.chat.v1.MarkAsReadRequest\x1a\x16.google.protobuf.Emptyb\x06proto3"
 
 var (
 	file_chat_v1_chat_proto_rawDescOnce sync.Once

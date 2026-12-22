@@ -1,6 +1,6 @@
 # gRPC 계약
 
-프로토콜 경계에서 지켜야 하는 규칙. proto 파일의 **정본은 `src/main/proto/`** 이고,
+프로토콜 경계에서 지켜야 하는 규칙. proto 파일의 **정본은 저장소 루트의 `proto/danmalgi`(external)와 `backend/proto/danmalgi`(internal)** 이고,
 이 문서는 그 구조가 왜 그렇게 나뉘어 있는지와 어기면 무엇이 깨지는지를 다룬다.
 
 ---
@@ -8,8 +8,7 @@
 ## 1. 디렉터리 구조가 곧 인증 정책이다
 
 ```
-src/main/proto/
-├── external/     ← 앱 클라이언트가 호출. 유저 JWT 필요
+proto/danmalgi/            ← external. 앱 클라이언트가 호출. 유저 JWT 필요
 │   ├── auth/v1/          auth.proto
 │   ├── user/v1/          user.proto
 │   ├── friend/v1/        friend.proto
@@ -18,19 +17,19 @@ src/main/proto/
 │   ├── chat/v1/          chat.proto        ← chat-server 소유
 │   ├── signaling/v1/     signaling.proto   ← webrtc-server 소유
 │   └── etc/              room.proto        ← 레거시
-└── internal/     ← 서버 간 호출. 유저 JWT 없음
+backend/proto/danmalgi/    ← internal. 서버 간 호출. 유저 JWT 없음
     ├── user_store/v1/
     ├── dm_store/v1/
     ├── device_store/v1/
     └── chat_store/v1/    ← chat-server 소유 (방향 반대)
 ```
 
-`build.gradle` 의 `srcDirs = ['src/main/proto/external', 'src/main/proto/internal']` 이
-**두 디렉터리를 각각 import 루트로** 삼는다. 그래서 import 경로에 `external/` 이 없다:
+`build.gradle` 의 `srcDirs = ['../../proto/danmalgi', '../proto/danmalgi']` 가
+**두 디렉터리를 각각 import 루트로** 삼는다. 그래서 import 경로에 디렉터리 접두어가 없다:
 
 ```protobuf
 import "user/v1/user.proto";   // ✅
-import "external/user/v1/user.proto";  // ❌ 컴파일 실패
+import "danmalgi/user/v1/user.proto";  // ❌ 컴파일 실패
 ```
 
 ---
@@ -44,14 +43,15 @@ import "external/user/v1/user.proto";  // ❌ 컴파일 실패
 | `auth`, `user`, `friend`, `relationship`, `dm` | ✅ | danmalgi_api | 서버 |
 | `user_store`, `dm_store`, `device_store` | ✅ | danmalgi_api | 서버 |
 | `chat_store` | ✅ | **chat-server** | **클라이언트** |
-| `chat` | ❌ (`go_package` 만) | chat-server | 없음 — 앱이 직접 호출 |
+| `chat` | ❌ | chat-server | 없음 — 앱이 직접 호출 |
 | `signaling` | ❌ | webrtc-server | 없음 |
 | `etc/room` | ❌ | — | **레거시. 사용처 없음** |
 
 > `chat_store` 만 `java_package` 가 있으면서 구현자가 아니다. 이 서버는 스텁만 쓴다
 > (`ChatClientConfig`). 다른 `*_store` 와 방향이 반대라는 점을 헷갈리기 쉽다.
 
-proto 는 **git submodule** 로 3개 리포가 공유한다. 계약을 바꾸면 submodule 을 함께 올려야 한다.
+proto 는 모노레포에서 3개 서버가 공유한다. 계약을 바꾸면 같은 PR 에서 영향받는 서버의 생성물
+(Go 서버는 `backend/scripts/gen-proto.sh`)과 코드를 함께 고친다.
 
 ---
 
