@@ -1,0 +1,80 @@
+# This workflow will build a golang project
+# For more information see: https://docs.github.com/en/actions/automating-builds-and-tests/building-and-testing-go
+
+name: Go
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+  workflow_dispatch:
+    inputs:
+      input_string:
+        description: 'This is a string input'
+        required: true
+        default: 'Manual'
+        type: string
+
+jobs:
+
+  build:
+    runs-on: [ self-hosted ]
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        token: ${{secrets.ACCESS_TOKEN}}
+        submodules: recursive
+
+    - name: Clean up duplicate containers
+      run: if [ ! -z "$(docker ps -a | grep chat:latest)" ]; then docker stop $(docker ps -a | grep chat:latest | awk '{print $1}'); docker rm -f $(docker ps -a | grep chat:latest | awk '{print $1}'); fi;
+
+    - name: Create Environment Variables
+      run: |
+        cat > .env << EOL
+        SERVER_PORT=${{ secrets.DANMALGI_PORT }}
+        SERVER_DEBUG=${{ secrets.SERVER_DEBUG }}
+
+        TLS=${{ secrets.TLS }}
+
+        HEALTH_PORT=${{ secrets.HEALTH_PORT }}
+
+        DATABASE_HOST=${{ secrets.DATABASE_HOST }}
+        DATABASE_PORT=${{ secrets.DATABASE_PORT }}
+        DATABASE_USER=${{ secrets.DATABASE_USERNAME }}
+        DATABASE_PASS=${{ secrets.DATABASE_PASSWORD }}
+        DATABASE_NAME=${{ secrets.DATABASE_NAME }}
+        DATABASE_DDL=${{ secrets.DATABASE_DDL }}
+
+        CASSANDRA_HOST=${{ secrets.CASSANDRA_HOST }}
+        CASSANDRA_PORT=${{ secrets.CASSANDRA_PORT }}
+        CASSANDRA_KEYSPACE=${{ secrets.CASSANDRA_KEYSPACE }}
+
+        REDIS_HOST=${{ secrets.REDIS_HOST }}
+        REDIS_PORT=${{ secrets.REDIS_PORT }}
+
+        TLS_CERT=${{ secrets.TLS_CERT }}
+        TLS_KEY=${{ secrets.TLS_KEY }}
+
+        JWT_SECRET=${{ secrets.JWT_SECRET }}
+        EOL
+
+    - name: Docker Image Build
+      run: docker build -t chat:latest .
+
+    - name: Start Application
+      run: docker run --env-file .env -v "${{ secrets.TLS_CERT }}":"${{ secrets.TLS_CERT }}" -v "${{ secrets.TLS_KEY }}":"${{ secrets.TLS_KEY }}" -p "${{ secrets.DANMALGI_PORT }}":"${{ secrets.DANMALGI_PORT }}" -p "${{ secrets.HEALTH_PORT }}":"${{ secrets.HEALTH_PORT }}" -d chat:latest
+    
+    - name: Health check
+      run: |
+        for i in {1..10}; do
+          response=$(curl -k -s https://danmalgi-chat.sequence.kr/health)
+          if [ "$response" = "success" ]; then
+            echo "Health check passed"
+            exit 0
+          fi
+          echo "Waiting for app to be ready... ($i) ($response)"
+          sleep 5
+        done
+        echo "Health check failed"
+        exit 1

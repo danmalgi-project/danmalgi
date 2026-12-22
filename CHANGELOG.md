@@ -1,0 +1,23 @@
+# Changelog
+
+이 저장소의 변경 기록. 버전은 [유의적 버전(SemVer)](https://semver.org/lang/ko/)을 따르고, 저장소 전체에 하나만 둔다.
+작성 규칙은 [`docs/git-flow.md`](docs/git-flow.md#변경-기록)에 있다.
+
+## Unreleased
+
+### 추가
+
+- 모노레포 구성: `backend/{api,chat,signaling}`, `mobile/`, `desktop/`, `docs/`
+
+### 변경
+
+- 버전을 `1.0.0`부터 시작한다. api `build.gradle`의 `version`도 `1.0.0`으로 맞춤
+- proto 단일 소스화: 공개 API는 `proto/danmalgi`, 서버 내부 API는 `backend/proto/danmalgi`
+- Go 서버 proto 생성 스크립트를 `backend/scripts/gen-proto.sh`로 통합
+- 서버 문서를 `docs/backend/<서버>/`로 이동
+- 서버 간 계약 문서를 `docs/backend/architect/`로, 클라이언트 스트림 계약을 `docs/architect/`로 이동 (api ↔ chat 계약은 한 문서로 통합)
+
+### 수정
+
+- Docker 이미지에 로컬 시크릿(`.env`, `firebase.json`, `application-local.yaml` 등)이 들어가지 않도록 제외
+- signaling Dockerfile이 단일 파일만 빌드하던 문제

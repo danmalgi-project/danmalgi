@@ -12,11 +12,13 @@ danmalgi/
 ├── proto/                      # 클라이언트 공개 API proto 정의
 ├── backend/
 │   ├── proto/                  # 서버 내부(private) proto 정의
-│   ├── danmalgi_signaling/     # WebRTC 시그널링 서버
-│   ├── (chat)                  # 채팅 서버 (예정)
-│   └── (api)                   # API 서버 (예정)
+│   ├── api/                    # API 서버 (Java 21, Spring Boot, Gradle)
+│   ├── chat/                   # 채팅 서버 (Go)
+│   ├── signaling/              # WebRTC 시그널링 서버 (Go)
+│   └── scripts/                # 백엔드 공용 스크립트 (gen-proto.sh: proto → Go 코드 생성)
 ├── mobile/                     # 모바일 앱 소스
-└── desktop/                    # 데스크톱 앱 소스
+├── desktop/                    # 데스크톱 앱 소스
+└── CHANGELOG.md                # 저장소 전체 변경 기록
 ```
 
 ## 담당

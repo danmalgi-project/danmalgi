@@ -2,8 +2,6 @@ syntax = "proto3";
 
 package signaling.v1;
 
-option go_package = "github.com/danmalgi-project/danmalgi-webrtc-server/pkg/gen/external/signaling/v1;signalingv1";
-
 import "google/protobuf/timestamp.proto";
 import "user/v1/user.proto";
 // import "google/protobuf/empty.proto";

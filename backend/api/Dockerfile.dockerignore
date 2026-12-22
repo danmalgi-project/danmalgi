@@ -1,0 +1,15 @@
+# Dockerfile 전용 ignore (BuildKit). 컨텍스트가 저장소 루트라 경로도 루트 기준이다.
+# 이미지에 필요한 것만 남기고 나머지는 컨텍스트에서 뺀다.
+**
+!proto/
+!backend/proto/
+!backend/api/gradlew
+!backend/api/gradle/
+!backend/api/build.gradle
+!backend/api/settings.gradle
+!backend/api/src/
+# 로컬 설정 (평문 시크릿). 운영은 환경 변수(SPRING_*, JWT_SECRET 등)로 설정한다.
+backend/api/src/main/resources/application.yaml
+backend/api/src/main/resources/application.yml
+backend/api/src/main/resources/application-local.yaml
+backend/api/src/main/resources/application-local.yml
