@@ -1,6 +1,6 @@
 # 시스템 아키텍처
 
-`danmalgi_api` 가 전체 시스템에서 어디에 있고, 무엇을 책임지며, 무엇을 **책임지지 않는지**.
+api 가 전체 시스템에서 어디에 있고, 무엇을 책임지며, 무엇을 **책임지지 않는지**.
 
 ---
 
@@ -11,9 +11,9 @@ flowchart TB
     App["앱 클라이언트"]
 
     subgraph BE["백엔드"]
-        API["<b>danmalgi_api</b><br/>Java 21 / Spring Boot 4 / Spring gRPC<br/>:8080"]
-        CHAT["<b>danmalgi_chat</b><br/>Go / fx<br/>메시지 송수신 · 푸시"]
-        RTC["<b>danmalgi_webrtc</b><br/>Go / SFU<br/>음성·영상 통화"]
+        API["<b>api</b><br/>Java 21 / Spring Boot 4 / Spring gRPC<br/>:8080"]
+        CHAT["<b>chat</b><br/>Go / fx<br/>메시지 송수신 · 푸시"]
+        RTC["<b>signaling</b><br/>Go / SFU<br/>음성·영상 통화"]
     end
 
     PG[("PostgreSQL<br/>유저 · 관계 · 채널")]
@@ -40,28 +40,28 @@ flowchart TB
 
 ## 2. 책임 경계
 
-| | danmalgi_api | danmalgi_chat | danmalgi_webrtc |
+| | api | chat | signaling |
 |---|---|---|---|
 | 언어 | Java 21 / Spring | Go | Go |
 | 담당 | **계정 · 관계 · 채널 메타** | **메시지 본문 · 푸시** | **통화 미디어 · 시그널링** |
 | 저장소 | PostgreSQL, Redis, R2 | Cassandra, Redis, FCM | (상태 인메모리) |
 | 토폴로지 | — | — | SFU (P2P 아님) |
 
-### danmalgi_api 가 **가진** 것
+### api 가 **가진** 것
 - 유저 계정과 프로필, OAuth 연동, **JWT 발급**
 - 친구 요청(Relation)과 친구 관계(Friendship)
 - 채팅 **채널의 존재와 참여자** (`direct_message_channels`, `user_direct_message_channels`)
 - 단말/FCM 토큰 등록
 - 이미지 업로드(R2)
 
-### danmalgi_api 가 **가지지 않은** 것
+### api 가 **가지지 않은** 것
 - **메시지 본문과 읽음 상태.** 채널 목록의 마지막 메시지와 안 읽은 수조차 `chat-server` 에 물어본다
   (`chat/client/ChatMessageGrpcClient.getLastMessages`, `getUnreadCounts`)
 - **접속 여부(온라인/오프라인).** chat-server 가 클라이언트 하트비트로 판정한다
-- **통화 세션 상태.** webrtc-server 소관
+- **통화 세션 상태.** signaling 소관
 
 > 판단 기준: *"이 데이터가 없어지면 계정이 깨지나?"* → api.
-> *"대화가 안 보이나?"* → chat. *"통화만 안 되나?"* → webrtc.
+> *"대화가 안 보이나?"* → chat. *"통화만 안 되나?"* → signaling.
 
 ---
 
@@ -76,12 +76,12 @@ flowchart TB
 | 읽은 위치 · 안 읽은 수 | chat / Cassandra | 앱이 `MarkAsRead` 로 기록, api 가 `chat_store.GetUnreadCounts` 로 조회 |
 
 ### Redis 는 캐시가 아니라 계약이다
-`user:{id}` 와 `device:{deviceId}` 는 **chat/webrtc 가 직접 읽는다.** 그래서:
+`user:{id}` 와 `device:{deviceId}` 는 **chat/signaling 가 직접 읽는다.** 그래서:
 
 - 캐시에 넣기 **전에** public URL 조립을 끝낸다 (`UserService.getUser` 의 `applyPublicProfileImageUrl`).
   캐시 히트와 미스가 다른 값을 내면 다른 서버가 R2 key 를 URL 로 오인한다.
 - 회원가입 직후 `@CachePut` 으로 곧바로 덮어쓴다 (`AuthService.registerUser`).
-  안 그러면 TTL 2분간 chat/webrtc 가 엉뚱한 값을 본다.
+  안 그러면 TTL 2분간 chat/signaling 가 엉뚱한 값을 본다.
 - **키 이름과 값 모양을 바꾸려면 3개 리포를 같이 봐야 한다.**
 
 ---
@@ -90,7 +90,7 @@ flowchart TB
 
 ```
 앱 → api        : external/*  (유저 JWT)
-chat/webrtc → api : internal/*_store  (서버 간)
+chat/signaling → api : internal/*_store  (서버 간)
 api → chat        : chat_store  (서버 간, 클라이언트 측)
 ```
 

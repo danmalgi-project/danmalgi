@@ -15,7 +15,7 @@ proto/danmalgi/            ← external. 앱 클라이언트가 호출. 유저 J
 │   ├── relationship/v1/  relationship.proto
 │   ├── dm/v1/            dm.proto
 │   ├── chat/v1/          chat.proto        ← chat-server 소유
-│   ├── signaling/v1/     signaling.proto   ← webrtc-server 소유
+│   ├── signaling/v1/     signaling.proto   ← signaling 소유
 │   └── etc/              room.proto        ← 레거시
 backend/proto/danmalgi/    ← internal. 서버 간 호출. 유저 JWT 없음
     ├── user_store/v1/
@@ -36,18 +36,18 @@ import "danmalgi/user/v1/user.proto";  // ❌ 컴파일 실패
 
 ## 2. 누가 이 proto 의 주인인가
 
-`java_package` 옵션이 **있으면 이 서버가 구현자**, 없으면 다른 서버의 계약이다.
+`java_package` 옵션이 **있으면 api 가 구현자**, 없으면 다른 서버의 계약이다.
 
-| proto | `java_package` | 구현자 | danmalgi_api 의 역할 |
+| proto | `java_package` | 구현자 | api 의 역할 |
 |---|---|---|---|
-| `auth`, `user`, `friend`, `relationship`, `dm` | ✅ | danmalgi_api | 서버 |
-| `user_store`, `dm_store`, `device_store` | ✅ | danmalgi_api | 서버 |
+| `auth`, `user`, `friend`, `relationship`, `dm` | ✅ | api | 서버 |
+| `user_store`, `dm_store`, `device_store` | ✅ | api | 서버 |
 | `chat_store` | ✅ | **chat-server** | **클라이언트** |
 | `chat` | ❌ | chat-server | 없음 — 앱이 직접 호출 |
-| `signaling` | ❌ | webrtc-server | 없음 |
+| `signaling` | ❌ | signaling | 없음 |
 | `etc/room` | ❌ | — | **레거시. 사용처 없음** |
 
-> `chat_store` 만 `java_package` 가 있으면서 구현자가 아니다. 이 서버는 스텁만 쓴다
+> `chat_store` 만 `java_package` 가 있으면서 구현자가 아니다. api 는 스텁만 쓴다
 > (`ChatClientConfig`). 다른 `*_store` 와 방향이 반대라는 점을 헷갈리기 쉽다.
 
 proto 는 모노레포에서 3개 서버가 공유한다. 계약을 바꾸면 같은 PR 에서 영향받는 서버의 생성물
@@ -102,7 +102,7 @@ allowlist 라 **fail-closed** 다 — 등록을 잊은 새 internal 서비스는
 | `AuthService/Register`, `UserService/VerifyNameAndTag` | 토큰은 필요. **pending 세션도 허용** |
 | 그 외 | 유효한 JWT + `users` 행 필요 |
 
-자세한 판정 순서는 [auth-and-identity.md](../02-domain/auth-and-identity.md#5-pending-상태에서-할-수-있는-일).
+자세한 판정 순서는 [auth-and-identity.md](../api/02-domain/auth-and-identity.md#5-pending-상태에서-할-수-있는-일).
 
 > `auth.interceptor.enable` 은 이름과 달리 인터셉터 자체를 끄지 않는다.
 > **reflection 허용 여부**만 바꾼다.
@@ -127,7 +127,7 @@ String deviceId = GrpcContext.DEVICE_ID.get();
 | `USER` | `UserService.getUser` | **예** — pending 토큰이면 없음 |
 
 > **요청 메시지에 `user_id` 를 넣지 않는다.** 호출자가 남의 id 를 보낼 수 있게 된다.
-> 이 서버의 external RPC 중 자기 id 를 인자로 받는 것은 하나도 없다.
+> api 의 external RPC 중 자기 id 를 인자로 받는 것은 하나도 없다.
 
 ### JWT 포워딩
 `JwtForwardingClientInterceptor` 가 `GrpcContext.JWT_TOKEN` 을 꺼내 chat-server 호출의
@@ -190,18 +190,18 @@ message User {
 
 ## 8. 스트리밍
 
-현재 이 서버가 구현하는 RPC 는 **전부 unary** 다.
+현재 api 가 구현하는 RPC 는 **전부 unary** 다.
 스트리밍은 다른 서버 소관이며 앱이 직접 연결한다.
 
 | 스트림 | 서버 |
 |---|---|
 | `ChatService/ReceiveMessage` (server stream) | chat-server |
-| `SignalingService/Signaling` (bidi stream) | webrtc-server |
+| `SignalingService/Signaling` (bidi stream) | signaling |
 
 ---
 
 ## 9. 함께 볼 문서
 
-- [system-architecture.md](../01-foundation/system-architecture.md) — 서버 간 호출 방향
-- [error-catalog.md](error-catalog.md) — 예외 → status 매핑
-- [auth-and-identity.md](../02-domain/auth-and-identity.md) — JWT 클레임과 pending 허용 목록
+- [system-architecture.md](../api/01-foundation/system-architecture.md) — 서버 간 호출 방향
+- [error-catalog.md](../api/04-conventions/error-catalog.md) — 예외 → status 매핑
+- [auth-and-identity.md](../api/02-domain/auth-and-identity.md) — JWT 클레임과 pending 허용 목록

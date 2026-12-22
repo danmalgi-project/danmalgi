@@ -1,6 +1,7 @@
 # proto 작업 규약
 
-proto 정본은 모노레포 루트에 있고, 이 서버에는 생성물(`pkg/gen`)만 들어온다. 그 생성물은 커밋된다.
+proto 정본은 모노레포 루트에 있고, Go 서버(chat, signaling)에는 생성물(`pkg/gen`)만 들어온다. 그 생성물은 커밋된다.
+api(Java)는 Gradle 빌드 때 생성하고 커밋하지 않는다.
 경로는 모두 저장소 루트 기준이다.
 
 ---
@@ -12,7 +13,7 @@ flowchart LR
     P1["공개 API<br/>(proto/danmalgi)"]
     P2["내부 API<br/>(backend/proto/danmalgi)"]
     G["protoc<br/>backend/scripts/gen-proto.sh"]
-    O["backend/chat/pkg/gen/**<br/>커밋된다"]
+    O["backend/{chat,signaling}/pkg/gen/**<br/>커밋된다"]
     C["코드"]
 
     P1 --> G
@@ -24,8 +25,8 @@ flowchart LR
 | 경로 | 무엇 | 고칠 수 있나 |
 |---|---|---|
 | `proto/danmalgi` | 앱과 공유하는 외부 API | 예 — 앱·다른 서버와의 계약이므로 `docs/architect/` 합의 후 |
-| `backend/proto/danmalgi` | 서버 간 내부 API (api, signaling 과 공유) | 예 — 영향받는 서버와 합의 후 |
-| `backend/chat/pkg/gen` | protoc 산출물 | 아니오 — 재생성으로만 |
+| `backend/proto/danmalgi` | 서버 간 내부 API (api, chat, signaling) | 예 — 영향받는 서버와 합의 후 |
+| `backend/{chat,signaling}/pkg/gen` | protoc 산출물 | 아니오 — 재생성으로만 |
 
 ---
 
@@ -82,7 +83,7 @@ private 이 public 의 메시지를 import 하기 때문에 두 번째에도 pub
 
 ## 5. 구현 누락이 빌드로 잡히지 않는다
 
-> ⚠ 핸들러가 생성된 `Unimplemented*Server` 를 임베드한다. proto 에 RPC 가 추가돼도 **컴파일은
+> ⚠ Go 서버의 핸들러가 생성된 `Unimplemented*Server` 를 임베드한다. proto 에 RPC 가 추가돼도 **컴파일은
 > 통과하고**, 그 RPC 는 런타임에 `UNIMPLEMENTED` 를 돌려준다. 즉 구현을 빠뜨려도 빌드는 초록이다.
 
 임베드를 뺄 수도 있지만 그러면 proto 가 바뀔 때마다 컴파일이 깨져서 단계적 반영이 불가능해진다.
@@ -96,12 +97,12 @@ private 이 public 의 메시지를 import 하기 때문에 두 번째에도 pub
 |---|---|
 | 생성물 신선도 검사 | **수동** — `backend/scripts/gen-proto.sh --check`. 버전 차이와 실제 누락을 구분하지 못한다 |
 | RPC 구현 누락 | **런타임에만** — `Unimplemented*Server` 임베드 |
-| protoc 버전 고정 | **없음** — 각자 설치한 버전으로 생성한다. 도구 버전을 고정하는 파일이 없다 |
+| protoc 버전 고정 (Go) | **없음** — 각자 설치한 protoc 와 `protoc-gen-go@latest` 로 생성한다. api(Java)는 Gradle 이 spring-grpc BOM 으로 고정한다 |
 
 ---
 
 ## 7. 함께 볼 문서
 
-- [backend-contract.md](../03-integration/backend-contract.md) — 이 proto 들이 정의하는 계약의 내용
-- [code-conventions.md](code-conventions.md) — 생성 코드를 다루는 일반 원칙
+- [api-chat.md](api-chat.md), [api-signaling.md](api-signaling.md), [grpc-contract.md](grpc-contract.md) — 이 proto 들이 정의하는 계약의 내용
+- [chat code-conventions.md](../chat/04-conventions/code-conventions.md) — 생성 코드를 다루는 일반 원칙
 - `backend/scripts/gen-proto.sh -h` — 옵션 전체

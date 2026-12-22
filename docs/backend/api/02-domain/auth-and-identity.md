@@ -55,7 +55,6 @@ sequenceDiagram
 `users` 에 들어가는 모든 행은 처음부터 `status = ACTIVE` 다.
 
 > 마이그레이션 메모: 레거시 `status=PENDING` 행 정리는 1회성 운영 SQL 로 처리한다.
-> 절차 문서는 `danmalgi_backend/docs/legacy-pending-user-cleanup.md` 에 있다.
 
 ---
 
@@ -104,7 +103,7 @@ PK 충돌로 인한 덮어쓰기 위험도 없다.
   이유가 없다. 버려진 세션은 TTL 로 자연 소멸한다.
 - Apple 신규 유저는 `encryptedRefreshToken` 과 `oauthClientId` 를 함께 담는다. 평문이 아니라
   `CredentialCipher` 암호문이라 Redis 덤프로 토큰이 새지 않는다.
-- prefix 가 `auth:` 라 chat/webrtc 와 공유하는 `user:{id}` / `device:{deviceId}` 계약과 겹치지 않는다.
+- prefix 가 `auth:` 라 chat/signaling 와 공유하는 `user:{id}` / `device:{deviceId}` 계약과 겹치지 않는다.
 
 같은 Redis 에 pending 이 아닌 auth 키가 하나 더 있다 (`auth/infrastructure/replay/OAuthNonceReplayStore.java`).
 
@@ -312,20 +311,10 @@ VerifyNameAndTag) 는 chat-server 를 호출하지 않으므로 필요가 없고
   revoke 되지 않은 채 남는다 (이슈 #3 의 3-4 에서 다룬다).
 - 기존 유저가 교환에 계속 실패하면 저장된 토큰이 오래된 채로 남는다. 주기적 유효성 검사는 범위 밖이다.
 
-### 로컬에서 Apple 로그인 돌려보기
+### 로컬 프로필의 Apple 요청 바꿔치기
 
-Apple Developer 계정이 없어도 Apple 로그인 RPC 를 끝까지 호출할 수 있다.
-막히는 지점은 서버가 Apple 로 보내는 HTTP 두 개뿐이고, id_token 의 클레임은 전부 만들 수 있다.
-
-```
-scripts/fake-apple.py                                      # 터미널 1 — 가짜 Apple
-export APPLE_PRIVATE_KEY="$(scripts/fake-apple.py --print-client-key)"
-scripts/run.sh --profile local                             # 터미널 2 — 서버
-scripts/apple-login.py                                     # 터미널 3 — Authorization + Register
-```
-
-`users` / `user_oauth_identities` 행은 **Register 에서** 생긴다. `Authorization` 만 호출하면
-Redis 의 pending 세션과 임시 토큰까지다 (§1).
+Apple Developer 계정이 없어도 가짜 Apple 서버를 띄우면 Apple 로그인 RPC 를 끝까지 호출할 수 있다.
+막히는 지점은 서버가 Apple 로 보내는 HTTP 두 개(JWKS, 토큰 교환)뿐이고, id_token 의 클레임은 전부 만들 수 있다.
 
 **JWKS URI 와 토큰 URI 는 설정으로 바꿀 수 없다.** `AppleIdTokenVerifier.JWK_SET_URI` 와
 `AppleAuthorizationCodeExchangeAdapter.TOKEN_URI` 는 상수로 고정돼 있다. JWKS URI 는 idToken
@@ -338,8 +327,8 @@ Redis 의 pending 세션과 임시 토큰까지다 (§1).
 의 포트가 둘이면 `IllegalStateException` 으로 기동을 막는다.
 
 **refresh token 이 필요 없어도 가짜 토큰 엔드포인트는 필요하다.** 신규 가입은 code 교환이
-실패하면 차단되기 때문이다(위 표). 그래서 `scripts/fake-apple.py` 는 `/auth/token` 도 흉내 내고,
-`code` 에 sub 를 담아 두어 교환 응답 id_token 의 sub 가 로그인 토큰과 일치하게 한다.
+실패하면 차단되기 때문이다(위 표). 그래서 가짜 Apple 서버는 `/auth/token` 도 흉내 내야 하고,
+교환 응답 id_token 의 sub 가 로그인 토큰의 sub 와 일치해야 한다.
 
 **빈틈**
 - `local` 프로필이 운영에서 켜지면 Apple 신뢰 기점이 통째로 가짜 서버로 넘어간다.
@@ -392,7 +381,7 @@ INSERT 를 메서드 안에서 터뜨려야 `uk_users_name_tag` 경합이 **pend
 
 ### `@CachePut` 인 이유
 반환값을 곧바로 `user:{id}` 에 덮어쓴다. 여기서 public URL 까지 조립해두지 않으면
-회원가입 직후 TTL 2분간 chat/webrtc 가 raw R2 key 를 본다.
+회원가입 직후 TTL 2분간 chat/signaling 가 raw R2 key 를 본다.
 
 ---
 

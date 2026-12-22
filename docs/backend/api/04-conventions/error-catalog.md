@@ -189,5 +189,5 @@ if (status == RelationshipProto.RelationshipStatus.UNRECOGNIZED) throw new Illeg
 
 ## 9. 함께 볼 문서
 
-- [grpc-contract.md](grpc-contract.md) — validator/mapper/service 레이어 규칙
+- [grpc-contract.md](../../architect/grpc-contract.md) — validator/mapper/service 레이어 규칙
 - [auth-and-identity.md](../02-domain/auth-and-identity.md) — pending 허용 목록과 판정 순서

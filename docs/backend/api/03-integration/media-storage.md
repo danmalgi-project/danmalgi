@@ -46,7 +46,7 @@ flowchart LR
 | 적용 시점 | 캐시 적재 **전** | 응답 조립 시 매번 |
 
 ### 왜 다른가
-프로필 이미지는 **chat/webrtc 가 Redis `user:{id}` 를 직접 읽어서** 쓴다.
+프로필 이미지는 **chat/signaling 가 Redis `user:{id}` 를 직접 읽어서** 쓴다.
 서명 URL 을 캐시에 넣으면 TTL 보다 먼저 만료되거나, 만료 시각이 서로 다른 값이 캐시에 남는다.
 그래서 프로필만 R2 를 public 노출시키고 **만료 없는 URL** 을 쓴다.
 
@@ -60,7 +60,7 @@ user.applyPublicProfileImageUrl(r2Uploader);
 캐시 히트와 미스가 **같은 값**을 내야 한다. 조립을 캐시 이후로 미루면
 미스일 때만 URL 이고 히트일 때는 raw key 가 나가는 버그가 된다.
 
-→ [messaging-flow.md](messaging-flow.md#5-접점-3---발신자-프로필), [data-model.md](../01-foundation/data-model.md#6-redis-키-전체)
+→ [api-chat.md](../../architect/api-chat.md#2-유저-조회--user_store-와-redis-userid), [data-model.md](../01-foundation/data-model.md#6-redis-키-전체)
 
 ### 레거시 절대 URL 처리가 서로 다르다 ⚠️
 `http` 로 시작하는 값(과거에 절대 URL 을 넣던 시절의 잔재)을 만났을 때:
@@ -128,7 +128,8 @@ r2:
 - 선행 인프라 작업이 필요하다 — R2 의 `profiles/` 를 public 노출하고 custom domain 을 연결해야
   `toPublicUrl` 이 실제로 열린다
 
-> ⚠️ 현재 `application.yaml` 에 R2 자격증명이 평문으로 들어 있다. 환경변수로 빼야 한다.
+> ⚠️ R2 자격증명(`r2.access-key-id`, `r2.secret-access-key`)은 아직 `application.yaml` 값으로 읽는다.
+> 파일 자체는 저장소와 Docker 이미지에서 빠졌지만(`.gitignore`, `Dockerfile.dockerignore`), 다른 설정처럼 환경변수로 받도록 바꿔야 한다.
 
 ---
 
@@ -141,7 +142,7 @@ r2:
 | gRPC 수신 한도 vs 5MB 검증 | 어긋남 — 4MB 초과분은 `RESOURCE_EXHAUSTED` |
 | 업로드 방식 | 본문 인라인. 대용량엔 presigned PUT 이 맞다 |
 | 레거시 `http` 값 처리 | 두 메서드의 동작이 다르다 |
-| R2 자격증명 | `application.yaml` 평문 |
+| R2 자격증명 | `application.yaml` 값 (환경변수 아님) |
 | 프로필 이미지 접근 제어 | 없음 — public URL 은 키를 아는 누구나 연다 |
 
 ---

@@ -1,6 +1,6 @@
 # 데이터 모델
 
-`danmalgi_api` 가 소유한 PostgreSQL 스키마와, 데이터가 다른 저장소로 갈라지는 경계.
+api 가 소유한 PostgreSQL 스키마와, 데이터가 다른 저장소로 갈라지는 경계.
 
 > 정본은 JPA 엔티티다. `ddl-auto: update` 로 운영하므로 **엔티티가 스키마를 만든다.**
 
@@ -126,7 +126,7 @@ UNIQUE uk_user_oauth_identities_user_provider    (user_id, provider)
 - 키가 `users.id` 가 아니라 **신원 id** 다. 토큰은 제공자 계정에 속하므로 해제 때 어느 토큰을 revoke 할지가 스키마에 드러나야 한다
 - 쓰기는 `INSERT … ON CONFLICT (identity_id)` 네이티브 upsert 로만 한다. 동시 로그인에서도 PK 충돌이 나지 않는다
 - `client_id` 를 같이 두는 이유: Apple revoke 는 code 를 발급받은 클라이언트로 해야 한다. Google 은 revoke 에 요구하지 않지만 교환에 쓴 값을 남긴다
-- ⚠️ **이름이 `user_apple_credentials` 에서 바뀌었다.** 이 리포엔 마이그레이션 도구가 없고
+- ⚠️ **이름이 `user_apple_credentials` 에서 바뀌었다.** api 엔 마이그레이션 도구가 없고
   `ddl-auto: update` 는 리네임을 못 한다. 배포 전 환경마다
   `ALTER TABLE user_apple_credentials RENAME TO user_oauth_credentials;` 를 **수동 실행**해야 한다.
   빠뜨려도 에러가 나지 않는다 — 빈 테이블이 새로 생기고 기존 Apple 토큰이 조용히 고아가 된다
@@ -144,7 +144,7 @@ UNIQUE (user_id, direct_message_channel_id)
 ```
 - 방의 참여자도 이름도 DMC 에 없다. 전부 UDMC 에 있다 → [dm-channel-model.md](../02-domain/dm-channel-model.md)
 - `channel_name` 은 **참여자별로 다르다** (32자 제한)
-- 나가면 UDMC 행만 삭제된다. DMC 행은 남아 고아 채널이 된다
+- 나가면 1:1 방은 모든 참여자의 UDMC 행과 DMC 행을 함께 지운다. 그룹 방은 내 UDMC 행만 지우고, 마지막 멤버가 나가면 DMC 행도 지운다
 - `joined_at` 은 참여 시각이고 chat-server 의 안 읽은 수 계산에 쓰인다. **nullable** 이다 —
   `ddl-auto: update` 가 행이 있는 테이블에 NOT NULL 컬럼을 추가하지 못하고, 추가 전 행은 null 로 남는다
   → [dm-channel-model.md](../02-domain/dm-channel-model.md#joined_at--왜-udmc-에-참여-시각을-두는가)
@@ -188,7 +188,6 @@ FK 컬럼에 자동 인덱스가 생기지 않는 PostgreSQL 특성상, 아래 �
 중복 데이터가 이미 있으면 제약 생성 자체가 실패한다.
 
 > 선례: 레거시 `status=PENDING` 행 정리는 1회성 운영 SQL 로 처리했다.
-> `danmalgi_backend/docs/legacy-pending-user-cleanup.md` 참고.
 
 ---
 
@@ -196,23 +195,24 @@ FK 컬럼에 자동 인덱스가 생기지 않는 PostgreSQL 특성상, 아래 �
 
 ```mermaid
 flowchart LR
-    subgraph PG["PostgreSQL — danmalgi_api 소유"]
+    subgraph PG["PostgreSQL — api 소유"]
         A["users · user_oauth_identities · user_oauth_credentials<br/>devices · relations · friends<br/>direct_message_channels<br/>user_direct_message_channels"]
     end
-    subgraph CS["Cassandra — danmalgi_chat 소유"]
+    subgraph CS["Cassandra — chat 소유"]
         B["메시지 본문 · 첨부"]
     end
     subgraph R2["Cloudflare R2"]
         C["profiles/{userId}/{UUID}.webp<br/>channels/{channelId}/{UUID}.webp"]
     end
     subgraph RD["Redis"]
-        D["user:{id} · device:{deviceId}<br/>auth:pending:*<br/>channel:*:online_users"]
+        D["user:{id} · device:{deviceId}<br/>auth:pending:*<br/>presence:user:*"]
     end
 ```
 
 ### 채널 id 가 두 저장소를 잇는다
 `direct_message_channels.id` 가 Cassandra 의 파티션 키로 쓰인다.
-**이 서버가 채널을 지우면 chat 쪽 메시지는 고아가 된다.** (현재 채널 삭제 기능은 없다)
+**이 서버가 채널을 지우면 chat 쪽 메시지는 고아가 된다.** 방을 나갈 때 채널이 지워지므로(1:1 은 바로, 그룹은 마지막 멤버가 나갈 때)
+이 경우가 실제로 생긴다. chat 에 메시지를 지우는 RPC 는 없다.
 
 ### 이미지는 key 만 저장한다
 `profile_image_url`, `channel_image_url` 컬럼에는 **R2 object key** 가 들어간다.
@@ -231,7 +231,7 @@ flowchart LR
 |---|---|
 | 이전 프로필/채널 이미지 | R2 에 계속 쌓인다 |
 | 나간 채널의 메시지 | Cassandra 에 남는다 |
-| 참여자 0인 채널 | `direct_message_channels` 에 남는다 |
+| 참여자 0인 채널 | 지금은 나갈 때 지운다. 그 전에 생긴 빈 채널은 `direct_message_channels` 에 남아 있다 |
 | `status=DELETE` 친구 | `friends` 행은 남는다 (soft delete) |
 | 종료된 `relations` | `ACCEPT`/`REJECT`/`CANCEL` 상태로 남는다 |
 
@@ -241,12 +241,12 @@ flowchart LR
 
 | 키 | 쓰기 주체 | TTL | 비고 |
 |---|---|---|---|
-| `user:{id}` | **danmalgi_api** | 2분 | chat/webrtc 가 직접 읽는 **계약** |
-| `device:{deviceId}` | danmalgi_api | 10분 (기본) | `@CachePut`, `DeviceService` |
-| `auth:pending:{sessionId}` | danmalgi_api | 30분 | pending 세션 본체. `sessionId` 는 UUID |
-| `auth:registered:{sessionId}` | danmalgi_api | 30분 | Register 완료 마커(값은 생성된 userId) |
-| `channel:{id}:online_users` | danmalgi_chat | 필드 30초 | 이 서버는 읽지도 쓰지도 않는다 |
-| `channel:{id}:all_users` | danmalgi_chat | 10분 | 미스 시 `device_store` 폴백 |
+| `user:{id}` | **api** | 2분 | chat/signaling 가 직접 읽는 **계약** |
+| `device:{deviceId}` | api | 10분 (기본) | `@CachePut`, `DeviceService` |
+| `auth:pending:{sessionId}` | api | 30분 | pending 세션 본체. `sessionId` 는 UUID |
+| `auth:registered:{sessionId}` | api | 30분 | Register 완료 마커(값은 생성된 userId) |
+| `presence:user:{id}` | chat | 60초 (20초마다 갱신) | 다른 chat 인스턴스 접속 판정. 이 서버는 읽지도 쓰지도 않는다 |
+| `channel:{id}:all_users` | chat | 10분 | 미스 시 `device_store` 폴백 |
 
 - 접두사는 `RedisConfig` 의 `computePrefixWith(cacheName -> cacheName + ":")` 로 정한다.
   Spring 기본값(`cacheName::key`)이 아니다 → 이걸 지우면 chat 의 캐시 히트가 0% 가 된다

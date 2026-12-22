@@ -36,10 +36,11 @@
 
 > ⚠ **새 생성자를 만들고 `module.go` 에 등록하지 않으면 컴파일은 통과하고 기동 때 조립이 실패한다.**
 > 빌드가 초록이어도 안심할 수 없는 유일한 부류다. 배선을 바꿨으면 실제로 한 번 띄워 봐야 한다
-> (`scripts/run.sh`).
+> (`go run ./cmd/...` 또는 Docker).
 
-전부 fx 로 주입하는 것은 아니다. 전달 큐처럼 **수명을 특정 usecase 에 묶고 싶은 것**은 생성자
-안에서 직접 만든다. 그 선택 자체가 "이건 공유되지 않는다" 는 뜻이라 바꿀 때 주의해야 한다.
+전달 큐(`MessageQueueManager`)는 **프로세스 전체에서 하나만** 있어야 해서 fx 싱글턴으로 주입한다
+(`internal/manager/module.go`). chat usecase, presence usecase, 서버 종료 훅이 같은 인스턴스를 공유하므로
+어느 한쪽에서 따로 만들면 전달과 접속 판정이 갈라진다.
 
 ---
 
@@ -56,7 +57,9 @@
 
 > ⚠ 도메인 에러 코드를 gRPC status 로 옮기는 미들웨어가 통째로 주석 처리돼 있다. 그래서 지금
 > `CustomError.StatusCode` 는 클라이언트에 전달되지 않고 `Unknown` 으로 나간다. 코드를 새로 쓸 때
-> "이 에러 코드가 클라이언트에 간다" 고 가정하면 안 된다 ([backend-contract.md](../03-integration/backend-contract.md#6-알려진-빈틈)).
+> "이 에러 코드가 클라이언트에 간다" 고 가정하면 안 된다 ([api-chat.md](../../architect/api-chat.md#8-알려진-빈틈)).
+> 주석만 풀어서는 살아나지 않는다 — 주석 속 코드가 쓰는 `chatv1.ErrorCode`/`ErrorDetail` 이 proto 에 없어서 컴파일되지 않는다.
+> 에러 코드를 proto 에 먼저 정해야 한다.
 
 ---
 
@@ -79,9 +82,7 @@ user, _ := middleware.GetUser(ctx)
 
 - 테스트는 대상 패키지의 `test/` 폴더에 **소스 파일과 같은 이름**으로 둔다.
   패키지 이름은 `test` 라서 exported 만 부를 수 있다 — 의도적으로 블랙박스로 쓴다.
-- 소스와 테스트의 어긋남은 `scripts/check-test-sync.sh` 가 검사한다.
-  파일이 없으면 `MISS`, 파일은 있는데 그 함수 이름이 테스트에 한 번도 안 나오면 `UNTESTED`.
-- 검증은 `scripts/verify.sh --changed` 하나로 돌린다.
+- 검증은 `go build ./...`, `go vet ./...`, `go test ./...` 로 돌린다 ([CLAUDE.md](../../../../backend/chat/CLAUDE.md)).
 
 ---
 
@@ -90,7 +91,7 @@ user, _ := middleware.GetUser(ctx)
 - 유저 ID 는 경로에 따라 타입이 바뀐다 — Cassandra 는 `text`, proto 와 Redis 값은 숫자.
   **변환은 경계에서 한 번만** 하고, 그 결과를 도메인 타입으로 확정해 넘긴다.
 - 캐시 키 같은 문자열 포맷은 **헬퍼 하나로 묶는다.** 유저 캐시 키가 그렇게 돼 있다.
-  채널 키는 아직 흩어져 있다 ([data-model.md](../01-foundation/data-model.md#5-알려진-빈틈)).
+  채널 키(`all_users`)는 아직 헬퍼 없이 문자열로 만든다 ([data-model.md](../01-foundation/data-model.md#5-알려진-빈틈)).
 - 기존 오타 이름(`ChatUseaseImpl` 등)은 그대로 둔다. 이름만 고치는 변경은 리뷰 비용에 비해 얻는 게 없고,
   고칠 거면 한 번에 고친다.
 
@@ -117,16 +118,15 @@ user, _ := middleware.GetUser(ctx)
 
 | 항목 | 현재 상태 |
 |---|---|
-| 검증 레이어 | **없음** — 입력 검증의 자리가 정해져 있지 않다 |
+| 검증 레이어 | **없음** — 레이어는 없고 일부 usecase(`MarkAsRead`, `chat_store`)가 입구에서 직접 검증한다. `limit`·채널 멤버십은 검증하지 않는다 |
 | 배선 누락 검출 | **런타임에만** — `module.go` 등록을 빠뜨려도 빌드는 통과한다 |
 | 에러 코드 전달 | **끊겨 있음** — 매핑 미들웨어가 주석 처리 |
-| 주석 처리된 죽은 코드 | **남아 있음** — 에러 미들웨어, 로깅 인터셉터 초안, 토큰 전파 인터셉터 배선 |
-| 린터 | **없음** — `go vet` 만 돈다. `golangci-lint` 설정이 없다 |
+| 주석 처리된 죽은 코드 | **남아 있음** — 에러 미들웨어, 로깅 인터셉터 초안, 토큰 전파 인터셉터 배선, keepalive 강제 정책(`server/grpc.go`), `token.Generate` |
+| 린터 | **없음** — `golangci-lint` 설정이 없고, `go vet` 도 CI 에서 돌지 않는다 (손으로만 돌린다) |
 
 ---
 
 ## 10. 함께 볼 문서
 
 - [CLAUDE.md](../../../../backend/chat/CLAUDE.md) — 레이어·테스트·mock 규약의 정본
-- [doc-conventions.md](doc-conventions.md) — 문서 규약 (같은 "왜를 적는다" 원칙)
-- [proto-workflow.md](proto-workflow.md) — 생성 코드를 다루는 법
+- [proto-workflow.md](../../architect/proto-workflow.md) — 생성 코드를 다루는 법

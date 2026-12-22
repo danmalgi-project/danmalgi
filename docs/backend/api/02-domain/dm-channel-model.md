@@ -248,7 +248,7 @@ if (participants.size() <= 1) { dmcJpaRepository.delete(channel); }
 
 상대가 그 방을 **열어 둔 상태**라면 chat-server 쪽 스트림은 그대로라 "메시지는
 보내지는데 목록엔 없는" 과도기가 생길 수 있다. chat-server 가 삭제된 채널로의 전송을
-거부하는지는 이 리포에서 확인하지 못했다. 클라이언트는 `NOT_FOUND` 를 "방이 사라졌습니다"
+거부하는지는 api 코드에서 확인하지 못했다. 클라이언트는 `NOT_FOUND` 를 "방이 사라졌습니다"
 로 처리해야 한다.
 
 ---
@@ -285,7 +285,7 @@ Map<Long, UnreadCount> unreadCounts = chatMessageClient.getUnreadCounts(userId, 
 - **반복문 안에서 원격 호출하지 않는다.** 채널 수와 무관하게 RPC 당 정확히 1콜, 두 RPC 를 순서대로
 - chat-server 실패는 예외가 아니라 **빈 맵으로 degrade** — 목록은 뜨고 마지막 메시지만 비거나 안 읽은 수만 0 이 된다
 - 안 읽은 수 조회에는 호출자 본인 UDMC 의 `joined_at` 을 채널별로 싣는다 (아래)
-- 자세한 것은 [messaging-flow.md](../03-integration/messaging-flow.md)
+- 자세한 것은 [api-chat.md](../../architect/api-chat.md)
 
 ### `joined_at` — 왜 UDMC 에 참여 시각을 두는가
 
@@ -363,7 +363,7 @@ chat-server 장애로 배치 조회 전체가 빈 맵으로 degrade 되면, 그 
 | 이름 변경과 나가기의 경쟁 | **열려 있음** — `updateChannelName` 은 UDMC 행도 DMC 행도 잠그지 않는다. 마지막 멤버가 나가는 것과 겹치면 `StaleStateException` 이 날 수 있다 |
 | 나간 뒤 메시지 정리 | **없음** — chat-server 에 삭제 RPC 가 없다 (`chat_store` 에는 `GetLastMessages`, `GetUnreadCounts` 뿐). 채널 삭제 후에도 메시지는 남는다 |
 | 기존 UDMC 의 `joined_at` | **null** — 컬럼 추가 전 행은 백필하지 않았다. 초대 기능이 없는 동안은 결과가 같아 미뤘다. 초대 기능을 만들 때 `direct_message_channels.created_at` 으로 백필한다 |
-| 채널 500 개 초과 | **열려 있음** — 목록의 마지막 메시지·안 읽은 수가 통째로 비어 나간다 ([messaging-flow.md](../03-integration/messaging-flow.md)) |
+| 채널 500 개 초과 | **열려 있음** — 목록의 마지막 메시지·안 읽은 수가 통째로 비어 나간다 ([api-chat.md](../../architect/api-chat.md)) |
 | 나간 뒤 채널 이미지 정리 | **없음** — `R2Uploader` 에 삭제 API 가 없다. 그룹 채널이 삭제돼도 R2 오브젝트는 남는다 |
 | 채널 이름 개명 반영 | **없음** — 생성 시점 스냅샷 |
 | 참여자 조회 N+1 | 있음 |
@@ -373,5 +373,5 @@ chat-server 장애로 배치 조회 전체가 빈 맵으로 degrade 되면, 그 
 ## 9. 함께 볼 문서
 
 - [domain-glossary.md](../01-foundation/domain-glossary.md) — DMC / UDMC
-- [messaging-flow.md](../03-integration/messaging-flow.md) — 마지막 메시지, 안 읽은 수, 푸시
+- [api-chat.md](../../architect/api-chat.md) — 마지막 메시지, 안 읽은 수, 푸시
 - [data-model.md](../01-foundation/data-model.md) — 테이블 정의

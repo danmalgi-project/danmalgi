@@ -1,6 +1,6 @@
 # 코드 컨벤션
 
-이 리포에서 이미 지켜지고 있는 규칙. 새 코드를 기존 코드처럼 보이게 하는 데 필요한 것만 적는다.
+api 에서 이미 지켜지고 있는 규칙. 새 코드를 기존 코드처럼 보이게 하는 데 필요한 것만 적는다.
 
 ---
 
@@ -90,7 +90,7 @@ public class FriendshipEntity {
 
 ### 이름이 다른 메서드는 주석으로 이유를 남긴다
 `UserEntity.isNew`, `@PostPersist markNotNew()` 처럼 프레임워크 사정으로 존재하는 코드에는
-**왜 필요한지**를 Javadoc 으로 붙인다. 이 리포는 그렇게 하고 있다.
+**왜 필요한지**를 Javadoc 으로 붙인다. api 는 그렇게 하고 있다.
 
 ---
 
@@ -190,7 +190,7 @@ void of_null이면_IllegalArgumentException() { ... }
 
 ## 8. 주석
 
-이 리포는 주석을 아끼지 않는다. 다만 **무엇을 하는지가 아니라 왜 그런지**를 적는다.
+api 는 주석을 아끼지 않는다. 다만 **무엇을 하는지가 아니라 왜 그런지**를 적는다.
 
 ```java
 // saveAndFlush: INSERT 를 이 메서드 안에서 터뜨려야 uk_users_name_tag 경합이
@@ -212,7 +212,7 @@ void of_null이면_IllegalArgumentException() { ... }
 | Java | 21 (toolchain) |
 | Spring Boot | 4.0.3 / Spring gRPC 1.0.2 |
 | Lombok | `@Getter`, `@RequiredArgsConstructor`, `@Builder`, `@Slf4j` 사용. `@Data` 는 쓰지 않는다 |
-| proto | `sourceSets.main.proto.srcDirs = ['.../external', '.../internal']` |
+| proto | `sourceSets.main.proto.srcDirs = ['../../proto/danmalgi', '../proto/danmalgi']` (저장소 루트의 공개·내부 proto) |
 | 테스트 | JUnit 5 (`useJUnitPlatform()`) |
 
 - proto 생성 코드에 `option '@generated=omit'` 이 붙어 있다
@@ -223,6 +223,6 @@ void of_null이면_IllegalArgumentException() { ... }
 
 ## 10. 함께 볼 문서
 
-- [grpc-contract.md](grpc-contract.md) — 레이어 규칙의 프로토콜 쪽 근거
+- [grpc-contract.md](../../architect/grpc-contract.md) — 레이어 규칙의 프로토콜 쪽 근거
 - [error-catalog.md](error-catalog.md) — 예외 → status 매핑
 - [system-architecture.md](../01-foundation/system-architecture.md) — 패키지 구조의 배경

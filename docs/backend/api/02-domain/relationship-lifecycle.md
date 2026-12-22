@@ -146,7 +146,7 @@ stateDiagram-v2
 ```mermaid
 sequenceDiagram
     participant A as A (요청자)
-    participant S as danmalgi_api
+    participant S as api
     participant B as B (수신자)
 
     A->>S: AddRelationship(name, tag)

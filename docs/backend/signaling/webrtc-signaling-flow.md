@@ -13,7 +13,7 @@ flowchart LR
     B["Client B<br/>user 2 / web-2"]
     C["Client C<br/>user 3 / web-3"]
 
-    S{{"danmalgi_webrtc_server<br/><b>SFU</b><br/>channel 42"}}
+    S{{"signaling<br/><b>SFU</b><br/>channel 42"}}
 
     A <==>|"gRPC stream<br/>+ SRTP"| S
     B <==>|"gRPC stream<br/>+ SRTP"| S
@@ -503,7 +503,7 @@ flowchart TB
     I2 --> R2["<b>deviceId는 연결별 유니크</b>"]
     I3 --> R3["<b>참가자별 userId 유니크</b>"]
 
-    R1 -.->|"위반"| V1["연결 거부<br/>(+ known-issues.md 패닉 이슈)"]
+    R1 -.->|"위반"| V1["연결 거부<br/>(+ docs/issue 패닉 이슈)"]
     R2 -.->|"위반"| V2["두 연결이 한 칸 공유<br/>→ 한쪽 종료가 상대 presence까지 삭제"]
     R3 -.->|"위반"| V3["서로의 트랙을<br/>자기 것으로 오인"]
 
@@ -590,7 +590,7 @@ stateDiagram-v2
 flowchart LR
     BR["브라우저<br/>index.html"] <-->|"WebSocket<br/>?userId=N"| AD["webrtc-adapter<br/>WS ↔ gRPC 브릿지"]
     AD -->|"userId로 JWT 서명"| AD
-    AD <-->|"gRPC stream<br/>md: authorization, channel_id"| SV["danmalgi_webrtc_server"]
+    AD <-->|"gRPC stream<br/>md: authorization, channel_id"| SV["signaling"]
     BR <-.->|"SRTP (직접)"| SV
 ```
 
@@ -601,5 +601,6 @@ flowchart LR
 ## 관련 문서
 
 - [`backend/signaling/README.md`](../../../backend/signaling/README.md) — 환경 변수, 실행 방법
-- [`docs/known-issues.md`](known-issues.md) — 존재하지 않는 userId로 인한 패닉 등 후속 과제
+- [이슈 기록](../../issue/2026-07-19-signaling-unknown-user-panic.md) — 존재하지 않는 userId로 인한 패닉 등 후속 과제
+- [api-signaling.md](../architect/api-signaling.md) — api와의 계약 (JWT 공유, `GetUsers` 응답 형태)
 - [`CLAUDE.md`](../../../backend/signaling/CLAUDE.md) — 채널 수명주기·식별 축 규칙 원본

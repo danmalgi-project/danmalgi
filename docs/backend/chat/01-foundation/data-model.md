@@ -14,7 +14,7 @@ flowchart TB
         RC[("Cassandra<br/>channel_read_cursors<br/>읽은 위치")]
         R2[("R2<br/>첨부 객체")]
     end
-    subgraph cache["캐시 — 정본은 backend"]
+    subgraph cache["캐시 — 정본은 api"]
         ALL[("Redis<br/>channel:*:all_users<br/>채널 디바이스")]
         USR[("Redis<br/>user:*<br/>유저 프로필")]
     end
@@ -24,7 +24,8 @@ flowchart TB
 ```
 
 정본이 이 서버에 있는 것은 **메시지, 첨부, 읽은 위치** 셋뿐이다. 나머지는 잃어도 다시 받아올 수 있다.
-접속 상태는 더 이상 별도 저장소가 없다 — **전달 큐에 들어 있다는 것 자체**가 접속 상태다
+접속 상태의 정본은 **전달 큐에 들어 있다는 것 자체**다. Redis `presence:user:<id>` 는 다른 인스턴스가
+이 기기의 접속을 알 수 있게 남기는 표식일 뿐이다 ([3절](#3-redis--api-쪽-캐시와-presence),
 ([presence-and-streaming.md](../02-domain/presence-and-streaming.md#2-온라인-은-전달-큐에-있느냐다)).
 
 ---
@@ -81,15 +82,15 @@ erDiagram
 
 ---
 
-## 3. Redis — backend 쪽 캐시와 presence
+## 3. Redis — api 쪽 캐시와 presence
 
 | 키 | 타입 | 값 | 만료 | 정본 |
 |---|---|---|---|---|
-| `channel:<id>:all_users` | Set | 디바이스 JSON | 키 단위 10분 | backend (`device_store`) |
-| `user:<id>` | String | 유저 JSON | backend 가 정한다 | backend |
+| `channel:<id>:all_users` | Set | 디바이스 JSON | 키 단위 10분 | api (`device_store`) |
+| `user:<id>` | String | 유저 JSON | api 가 정한다 | api |
 | `presence:user:<id>` | ZSET | 멤버 `<instanceID>:<subscriptionID>`, score 만료 시각(ms) | 멤버 60초(score), 키 60초 | **이 서버** |
 
-앞의 둘은 backend 데이터를 받아오는 읽기 캐시다. 이 서버가 쓰는 것은 `presence:user:<id>` 하나이고,
+앞의 둘은 api 데이터를 받아오는 읽기 캐시다. 이 서버가 쓰는 것은 `presence:user:<id>` 하나이고,
 **다른 인스턴스의 FCM 판정에만** 쓴다. 이 인스턴스의 판정과 전달은 여전히 전달 큐가 근거다
 ([presence-and-streaming.md #2](../02-domain/presence-and-streaming.md#다른-인스턴스는-redis-presence-로-본다)).
 접속 상태를 채널별 Redis 해시로 들고 있던 이전 구조(`channel:<id>:online_users`, 필드 TTL)와는 다르다 —
@@ -97,9 +98,9 @@ erDiagram
 
 ### 유저 캐시는 읽기 전용이다
 
-`user:<id>` 를 **쓰는 코드가 이 리포에 없다.** 채우는 것도 무효화하는 것도 backend 다.
+`user:<id>` 를 **쓰는 코드가 chat 에 없다.** 채우는 것도 무효화하는 것도 api 다.
 그래서 프로필 변경이 채팅 화면에 늦게 반영되는 문제는 이 서버에서 고칠 수 없고,
-캐시가 비어 있으면 매 요청이 backend 왕복으로 이어진다 ([backend-contract.md](../03-integration/backend-contract.md#2-무엇을-받아오나)).
+캐시가 비어 있으면 매 요청이 api 왕복으로 이어진다 ([api-chat.md](../../architect/api-chat.md#2-유저-조회--user_store-와-redis-userid)).
 
 ---
 
@@ -122,7 +123,7 @@ erDiagram
 |---|---|
 | 스키마 마이그레이션 | **없음** — `erd.cql` 을 사람이 적용한다. 컬럼 추가는 수동 반영 |
 | `status` 컬럼 | **죽은 필드** — 항상 `0`. 지울지 쓸지 결정되지 않았다 |
-| 키 포맷의 단일 소스 | **없음** — `channel:*` 키 문자열이 usecase 두 곳에 흩어져 있다. 유저 캐시 키만 헬퍼로 묶여 있다 |
+| 키 포맷의 단일 소스 | **부분적** — `channel:*` 키는 이제 `channel:<id>:all_users` 하나(`push_usecase.go`)뿐이지만 헬퍼 없이 문자열로 만든다. 유저 캐시 키만 헬퍼로 묶여 있다 |
 | 첨부-메시지 연결 | **단방향** — 메시지에서 key 는 알지만 key 에서 메시지를 못 찾는다 |
 
 ---

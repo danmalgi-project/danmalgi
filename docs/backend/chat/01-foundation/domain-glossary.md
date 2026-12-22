@@ -1,6 +1,6 @@
 # 용어 사전
 
-이 리포에서 쓰는 말들. **같은 단어가 코드 위치에 따라 다른 것을 가리키는 경우**가 있어서,
+chat 서버에서 쓰는 말들. **같은 단어가 코드 위치에 따라 다른 것을 가리키는 경우**가 있어서,
 헷갈리는 짝은 마지막 절에 따로 모았다.
 
 ---
@@ -9,7 +9,7 @@
 
 **채널 (channel)**
 대화가 오가는 단위. 이 서버는 `channel_id(int64)` 만 알고 **누가 속했는지는 모른다.**
-Cassandra 파티션 키이자 Redis 키의 단위이며, 채널을 만드는 것도 지우는 것도 backend 몫이다.
+Cassandra 파티션 키이자 Redis 키의 단위이며, 채널을 만드는 것도 지우는 것도 api 몫이다.
 
 **메시지 (message)**
 채널에 쌓이는 한 건. 본문(`content`)과 첨부(`file`) 중 하나만 있어도 되고 둘 다 있어도 된다.
@@ -24,7 +24,7 @@ DB 의 `status` 컬럼은 항상 `0` 이고, 수정·삭제는 행 자체를 바
 ## 사람과 기기
 
 **유저 (user)**
-backend 가 원본을 가진 계정. 이 서버는 사본만 들고 다닌다. 프로필을 바꾸는 경로도 없다.
+api 가 원본을 가진 계정. 이 서버는 사본만 들고 다닌다. 프로필을 바꾸는 경로도 없다.
 
 **디바이스 (device)**
 접속 단위. 같은 유저가 여러 기기로 붙을 수 있어서 **접속 상태는 디바이스 단위로 기록한다.**
@@ -54,11 +54,11 @@ key 로 그때그때 발급하는 임시 접근 URL. 유효 기간이 있어 **�
 
 **public proto / private proto**
 저장소 루트의 `proto/danmalgi` 는 앱과 공유하는 외부 API, `backend/proto/danmalgi` 는 서버 간 내부 API.
-둘 다 다른 서버·클라이언트와의 계약이다 ([proto-workflow.md](../04-conventions/proto-workflow.md)).
+둘 다 다른 서버·클라이언트와의 계약이다 ([proto-workflow.md](../../architect/proto-workflow.md)).
 
 **사용자 JWT / 서비스 JWT**
-앱이 보내는 토큰과 backend 가 서버 간 호출에 싣는 토큰. 검증 경로도 다르고 결과도 다르다 —
-사용자 토큰만 컨텍스트에 유저를 채운다 ([backend-contract.md](../03-integration/backend-contract.md#3-인증-경계)).
+앱이 보내는 토큰과 api 가 서버 간 호출에 싣는 토큰. 검증 경로도 다르고 결과도 다르다 —
+사용자 토큰만 컨텍스트에 유저를 채운다 ([api-chat.md](../../architect/api-chat.md#3-인증-경계)).
 
 **`*_store` 서비스**
 서버 간 배치 조회 API 의 이름 규칙. **이름만 보고 방향을 판단하면 안 된다** — `chat_store` 는

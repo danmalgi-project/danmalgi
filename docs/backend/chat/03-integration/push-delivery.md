@@ -11,7 +11,7 @@
 flowchart TB
     M["메시지 저장 완료"] --> ALL{"Redis: 채널 디바이스 캐시<br/>(all_users)"}
     ALL -- "있다" --> D["캐시 사용"]
-    ALL -- "없다" --> B["backend: GetChannelDevices"]
+    ALL -- "없다" --> B["api: GetChannelDevices"]
     B --> S["캐시에 저장 (10분)"]
     S --> D
     D --> Q["전달 큐(userID → deviceID)에<br/>한 기기라도 넣은 유저의 기기 전부 제외"]
@@ -33,12 +33,12 @@ Redis presence 조회도 동기 경로에서 한다(상한 300ms). 그 뒤 FCM �
 
 ### 왜 캐시하나
 
-메시지 한 건마다 backend 를 왕복하면 채팅량에 비례해 부하가 걸린다. 멤버십은 자주 바뀌지 않으므로
+메시지 한 건마다 api 를 왕복하면 채팅량에 비례해 부하가 걸린다. 멤버십은 자주 바뀌지 않으므로
 짧은 TTL 로 캐시한다.
 
 > ⚠ 대신 멤버십 변경이 최대 10분 늦게 반영된다. 새로 들어온 사람은 그동안 푸시를 못 받고,
-> 나간 사람에게는 계속 간다. 이 서버에는 캐시를 무효화하는 경로가 없어서, **멤버가 바뀔 때 backend 가
-> 키를 지우기로 했다** (적용 예정, [backend-contract.md](backend-contract.md#멤버십-변경-시-캐시-삭제-backend-담당-적용-예정)).
+> 나간 사람에게는 계속 간다. 이 서버에는 캐시를 무효화하는 경로가 없어서, **멤버가 바뀔 때 api 가
+> 키를 지우기로 했다** (적용 예정, [api-chat.md](../../architect/api-chat.md#멤버십-변경-시-캐시-삭제-api-담당-적용-예정)).
 
 ---
 
@@ -86,7 +86,7 @@ Redis presence 조회도 동기 경로에서 한다(상한 300ms). 그 뒤 FCM �
 
 채널 이름을 쓰지 않는 이유는 이 서버가 **채널 이름을 모르기** 때문이다. `dm_store` 에 물어보면
 알 수 있지만 클라이언트만 배선돼 있고 호출하지 않는다
-([backend-contract.md](backend-contract.md#1-큰-그림)).
+([api-chat.md](../../architect/api-chat.md#1-큰-그림)).
 
 첨부만 보낸 경우의 문구는 **전송 시점에 판정한 콘텐츠 타입**에 기댄다. 이 값은 저장되지 않으므로
 전송 경로에서만 정확하다.
@@ -98,17 +98,17 @@ Redis presence 조회도 동기 경로에서 한다(상한 300ms). 그 뒤 FCM �
 | 항목 | 현재 상태 |
 |---|---|
 | 발송 실패 | **무시** — 고루틴으로 띄우고 반환값을 버린다. 실패해도 아무 신호가 없다 |
-| 무효 토큰 | **정리 없음** — FCM 이 개별 토큰 실패를 돌려줘도 로그만 남고 backend 에 알리지 않는다. 죽은 토큰이 계속 쌓인다 |
-| 멤버십 캐시 무효화 | **backend 적용 예정** — 멤버가 바뀌면 backend 가 키를 지운다 ([backend-contract.md](backend-contract.md#멤버십-변경-시-캐시-삭제-backend-담당-적용-예정)). 그전까지는 10분 TTL 만료를 기다린다. 전달 큐 대상 조회도 같은 캐시를 쓰므로 스트림 전달 범위에도 영향을 준다 |
+| 무효 토큰 | **정리 없음** — FCM 이 개별 토큰 실패를 돌려줘도 로그만 남고 api 에 알리지 않는다. 죽은 토큰이 계속 쌓인다 |
+| 멤버십 캐시 무효화 | **api 적용 예정** — 멤버가 바뀌면 api 가 키를 지운다 ([api-chat.md](../../architect/api-chat.md#멤버십-변경-시-캐시-삭제-api-담당-적용-예정)). 그전까지는 10분 TTL 만료를 기다린다. 전달 큐 대상 조회도 같은 캐시를 쓰므로 스트림 전달 범위에도 영향을 준다 |
 | 채널 이름 | **못 쓴다** — 제목이 보낸 사람 이름으로 고정 |
 | 수정·삭제 알림 | **없다** — 푸시는 전송에만 붙어 있다 |
 | 발송 타임아웃 | **없다** — 비동기 컨텍스트에 데드라인이 없다 |
-| 자격증명 배포 | **파일 의존** — Firebase 서비스 계정 키를 리포 루트의 파일로 읽는다. 이미지에 없으면 기동 자체가 실패한다 |
+| 자격증명 배포 | **파일 의존** — Firebase 서비스 계정 키를 `FIREBASE_CREDENTIALS_FILE` 경로(없으면 서버 루트의 `firebase.json`)에서 읽는다. 이미지에는 넣지 않고 실행 시 마운트한다. 파일이 없으면 기동이 실패한다 |
 
 ---
 
 ## 6. 함께 볼 문서
 
 - [presence-and-streaming.md](../02-domain/presence-and-streaming.md#2-온라인-은-전달-큐에-있느냐다) — 온라인 판정의 근거
-- [backend-contract.md](backend-contract.md#2-무엇을-받아오나) — 디바이스 목록을 받아오는 계약
-- [data-model.md](../01-foundation/data-model.md#3-redis--backend-쪽-캐시) — 멤버십 조회에 쓰는 Redis 키
+- [api-chat.md](../../architect/api-chat.md#4-디바이스와-푸시-대상--device_store) — 디바이스 목록을 받아오는 계약
+- [data-model.md](../01-foundation/data-model.md#3-redis--api-쪽-캐시와-presence) — 멤버십 조회에 쓰는 Redis 키

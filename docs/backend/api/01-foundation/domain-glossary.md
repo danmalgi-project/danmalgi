@@ -1,6 +1,6 @@
 # 도메인 용어 사전
 
-`danmalgi_api` 코드에 등장하는 이름들이 무엇을 가리키는지 정리한다.
+api 코드에 등장하는 이름들이 무엇을 가리키는지 정리한다.
 **이름만 보고 오해하기 쉬운 것**을 우선으로 담았다.
 
 ---
@@ -83,7 +83,8 @@ OAuth 인증은 끝났지만 **아직 `users` 행이 없는 사람**. Redis 에�
 - 참여자 목록(membership)이자, **참여자별 채널 이름**의 보관소다.
 - 왜 이름이 여기 있나 — 1:1 방의 이름은 "상대방 이름"이라 **보는 사람마다 다르다.**
   `buildChannelName()` 이 자기 자신을 뺀 나머지 참여자 이름을 `,` 로 이어 붙인다.
-- 방을 나가면(`leaveChannel`) **UDMC 행만 지운다.** DMC 행은 남는다.
+- 방을 나가면(`leaveChannel`) 1:1 방은 **방 자체(DMC 와 UDMC 전부)를 지우고**, 그룹 방은 내 UDMC 행만 지운다.
+  그룹 방도 마지막 멤버가 나가면 DMC 를 지운다.
 
 > 약어 `udmc` 는 패키지명으로 그대로 쓰이므로 검색 키워드로 유용하다.
 
@@ -101,7 +102,7 @@ proto 가 두 갈래로 갈린다. **이 구분이 인증 방식을 결정한다
 
 | | external (`proto/danmalgi`) | internal (`backend/proto/danmalgi`) |
 |---|---|---|
-| 호출자 | 앱 클라이언트 | chat-server, webrtc-server |
+| 호출자 | 앱 클라이언트 | chat, signaling |
 | 인증 | 유저 JWT (`GrpcAuthInterceptor`) | `GrpcInternalAuthInterceptor` |
 | 예 | `auth`, `user`, `friend`, `relationship`, `dm`, `chat`, `signaling` | `user_store`, `dm_store`, `device_store`, `chat_store` |
 
@@ -123,7 +124,7 @@ proto 가 두 갈래로 갈린다. **이 구분이 인증 방식을 결정한다
 |---|---|
 | **R2** | Cloudflare R2. 프로필/채널 이미지 저장소. DB 에는 **key** 만 넣고 응답 시 public URL 로 조립한다 (`applyPublicProfileImageUrl`) |
 | **advisory lock** | PostgreSQL `pg_advisory_xact_lock`. 1:1 채널 중복 생성 방어용. 참여자 집합을 FNV-1a 64bit 해시한 값을 키로 쓴다 (`ParticipantsLockKey`) |
-| **`user:{id}` / `device:{deviceId}`** | Redis 공유 캐시 키. **chat/webrtc 서버가 직접 읽는 계약**이라 형식을 임의로 못 바꾼다. TTL 2분 |
+| **`user:{id}` / `device:{deviceId}`** | Redis 공유 캐시 키. **chat/signaling 서버가 직접 읽는 계약**이라 형식을 임의로 못 바꾼다. TTL 2분 |
 | **`auth:pending:*`** | pending 세션 전용 키. `auth:` prefix 로 위 공유 계약과 충돌을 피한다 |
 
 ---

@@ -14,7 +14,7 @@ Go 채팅 서버. 메시지 송수신, 읽음 위치, 푸시(FCM)를 맡는다.
 | `go vet ./...` | 정적 검사 |
 | `../scripts/gen-proto.sh chat` | proto → `pkg/gen` 재생성 (`--check` 로 어긋남만 확인) |
 
-`pkg/gen` 은 생성물이다. 직접 고치지 않는다. 절차는 [docs/backend/chat/04-conventions/proto-workflow.md](../../docs/backend/chat/04-conventions/proto-workflow.md).
+`pkg/gen` 은 생성물이다. 직접 고치지 않는다. 절차는 [docs/backend/architect/proto-workflow.md](../../docs/backend/architect/proto-workflow.md).
 
 ---
 

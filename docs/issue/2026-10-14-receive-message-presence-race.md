@@ -216,9 +216,9 @@ FCM goroutine 은 대상 목록을 인자로 받기만 하고 다시 판정하�
 | 재연결 사이에 온 메시지 | 큐가 없으니 FCM 으로 간다 | 의도 | 클라이언트가 재연결 후 `GetPreviousMessages` 로 메운다 |
 | 네트워크가 그냥 끊김 | keepalive 감지까지 **최대 약 90초** 큐에만 쌓이고 FCM 이 안 간다 | ⚠ 빈틈 | keepalive 주기 단축 검토 ([presence-and-streaming.md #5](../backend/chat/02-domain/presence-and-streaming.md#5-끊김-감지는-keepalive-에-맡긴다)) |
 | 큐 포화(100) | 그 기기를 evict, 그 메시지는 FCM 대상 | 의도 | 스트림 정상 종료 → 클라이언트 재연결·재동기화 |
-| 멤버십 변경 | `all_users` 캐시 때문에 **최대 10분** 새 방 메시지가 늦고, 나간 방 메시지가 계속 온다 | ⚠ 빈틈 | backend 가 멤버 변경 시 키를 지우기로 함 (적용 예정, [backend-contract.md](../backend/chat/03-integration/backend-contract.md#멤버십-변경-시-캐시-삭제-backend-담당-적용-예정)). 그전까지 클라이언트가 보완 |
+| 멤버십 변경 | `all_users` 캐시 때문에 **최대 10분** 새 방 메시지가 늦고, 나간 방 메시지가 계속 온다 | ⚠ 빈틈 | api 가 멤버 변경 시 키를 지우기로 함 (적용 예정, [api-chat.md](../backend/architect/api-chat.md#멤버십-변경-시-캐시-삭제-api-담당-적용-예정)). 그전까지 클라이언트가 보완 |
 | 동시 전송 간 순서 | 두 메시지가 동시에 `Deliver` 되면 큐 도착 순서가 메시지 ID 순서와 다를 수 있다 | 이전과 동일 | 클라이언트가 `message_id` 로 정렬 |
-| 다중 인스턴스 | 다른 인스턴스에 붙은 기기는 "연결 안 됨" → FCM | ⚠ 전제 | 단일 인스턴스 전제 ([presence-and-streaming.md #7](../backend/chat/02-domain/presence-and-streaming.md#7-단일-인스턴스-전제)) |
+| 다중 인스턴스 | (아래 후속 이후) 접속 판정은 Redis presence 로 하지만 메시지가 인스턴스를 넘어가지 않아, 다른 인스턴스에 붙은 기기는 스트림도 FCM 도 받지 못한다 | ⚠ 전제 | 단일 인스턴스 전제 ([presence-and-streaming.md #7](../backend/chat/02-domain/presence-and-streaming.md#7-단일-인스턴스-전제)) |
 
 > **후속 (2026-11-03):** 다른 인스턴스 접속분만 Redis presence(`presence:user:<id>` ZSET)로 판정하도록 바꿨다.
 > 이 인스턴스의 판정은 여전히 `Deliver` 결과만 보고 자기 instanceID 멤버는 무시하므로 3-2, 3-3 은 재발하지 않는다.
@@ -252,7 +252,7 @@ FCM goroutine 은 대상 목록을 인자로 받기만 하고 다시 판정하�
 - 정상 종료(status OK)로 끝나도 재연결 + 재동기화
 - 이미 교체된 이전 스트림의 종료로는 재연결하지 않는다 (서로 끊는 루프 방지)
 
-세부는 [client-stream-guide.md](../backend/chat/03-integration/client-stream-guide.md) 를 본다.
+세부는 [chat-message-delivery.md](../architect/chat-message-delivery.md) 를 본다.
 
 ---
 
@@ -260,4 +260,4 @@ FCM goroutine 은 대상 목록을 인자로 받기만 하고 다시 판정하�
 
 - [presence-and-streaming.md](../backend/chat/02-domain/presence-and-streaming.md) — 현재 온라인 판정·전달 규칙의 정본
 - [push-delivery.md](../backend/chat/03-integration/push-delivery.md) — FCM 대상이 정해지는 방식
-- [client-stream-guide.md](../backend/chat/03-integration/client-stream-guide.md) — 클라이언트 연결 규칙
+- [chat-message-delivery.md](../architect/chat-message-delivery.md) — 클라이언트 연결 규칙

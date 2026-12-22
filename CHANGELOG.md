@@ -14,6 +14,7 @@
 - proto 단일 소스화: 공개 API는 `proto/danmalgi`, 서버 내부 API는 `backend/proto/danmalgi`
 - Go 서버 proto 생성 스크립트를 `backend/scripts/gen-proto.sh`로 통합
 - 서버 문서를 `docs/backend/<서버>/`로 이동
+- 서버 간 계약 문서를 `docs/backend/architect/`로, 클라이언트 스트림 계약을 `docs/architect/`로 이동 (api ↔ chat 계약은 한 문서로 통합)
 
 ### 수정
 

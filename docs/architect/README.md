@@ -19,6 +19,12 @@ frontend와 backend는 이 디렉터리의 계약을 통해 협업한다.
   - 채팅, 시그널링 등 클라이언트가 따라야 하는 프로토콜 흐름
 - 양쪽에 영향을 주는 설계 결정과 그 이유
 
+## 문서
+
+| 문서 | 내용 |
+| --- | --- |
+| [chat-message-delivery.md](chat-message-delivery.md) | 앱이 chat `ReceiveMessage` 스트림을 여닫는 규칙, 이벤트·FCM 처리 |
+
 ## 여기에 두지 않는 것
 
 - 백엔드 내부에서만 쓰는 설계 → [`backend/architect/`](../backend/architect/)

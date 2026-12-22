@@ -29,18 +29,22 @@ API 시그니처나 메서드 목록은 여기 없다. proto(`proto/danmalgi`, `
 
 | 문서 | 답하는 질문 |
 |---|---|
-| [backend-contract.md](03-integration/backend-contract.md) | backend 와 주고받는 것, 서로 무엇에 기대고 있나 |
 | [push-delivery.md](03-integration/push-delivery.md) | 누구에게 푸시가 가고 누구에게 안 가나 |
 | [file-storage.md](03-integration/file-storage.md) | 첨부가 어떻게 올라가고 어떻게 내려가나 |
-| [client-stream-guide.md](03-integration/client-stream-guide.md) | 클라이언트는 스트림을 언제 열고 닫고, 이벤트와 FCM 을 어떻게 처리하나 |
 
 ### 04-conventions — 코드를 쓸 때 지키는 것
 
 | 문서 | 답하는 질문 |
 |---|---|
-| [code-conventions.md](04-conventions/code-conventions.md) | 이 리포에서 Go 코드를 어떤 모양으로 쓰나 |
-| [proto-workflow.md](04-conventions/proto-workflow.md) | proto 와 생성물을 어떻게 다루나 |
-| [doc-conventions.md](04-conventions/doc-conventions.md) | 이 문서들을 어떤 기준으로 쓰나 |
+| [code-conventions.md](04-conventions/code-conventions.md) | chat 에서 Go 코드를 어떤 모양으로 쓰나 |
+
+### 계약 — 다른 서버·클라이언트와 맞춘 것
+
+| 문서 | 답하는 질문 |
+|---|---|
+| [api-chat.md](../architect/api-chat.md) | api 와 주고받는 것, 서로 무엇에 기대고 있나 |
+| [chat-message-delivery.md](../../architect/chat-message-delivery.md) | 클라이언트는 스트림을 언제 열고 닫고, 이벤트와 FCM 을 어떻게 처리하나 |
+| [proto-workflow.md](../architect/proto-workflow.md) | proto 와 생성물을 어떻게 다루나 |
 
 ### issue — 큰 이슈의 원인과 해결 기록
 
@@ -59,10 +63,10 @@ API 시그니처나 메서드 목록은 여기 없다. proto(`proto/danmalgi`, `
 | 온라인 판정을 왜 Redis 가 아니라 전달 큐로 하나 | [presence-and-streaming.md #2](02-domain/presence-and-streaming.md#2-온라인-은-전달-큐에-있느냐다) |
 | Redis presence 는 무엇을 판정하나 (다른 인스턴스 접속분만) | [presence-and-streaming.md #2](02-domain/presence-and-streaming.md#다른-인스턴스는-redis-presence-로-본다) |
 | 푸시가 안 가는 경우 | [push-delivery.md #3](03-integration/push-delivery.md#3-누구에게-가지-않나) |
-| backend 호출에 토큰이 실리나 | [backend-contract.md #4](03-integration/backend-contract.md#4-토큰-전파) |
+| api 호출에 토큰이 실리나 | [api-chat.md #3](../architect/api-chat.md#chat--api-토큰이-실리지-않는다) |
 | 서버를 여러 대로 못 늘리는 이유 | [presence-and-streaming.md #7](02-domain/presence-and-streaming.md#7-단일-인스턴스-전제) |
 | 수정·삭제 권한은 누가 보나 | [message-lifecycle.md #4](02-domain/message-lifecycle.md#4-작성자-검증이-없다) |
-| proto 를 바꿔야 할 때 | [proto-workflow.md](04-conventions/proto-workflow.md) |
+| proto 를 바꿔야 할 때 | [proto-workflow.md](../architect/proto-workflow.md) |
 
 ---
 
@@ -72,10 +76,9 @@ API 시그니처나 메서드 목록은 여기 없다. proto(`proto/danmalgi`, `
 |---|---|---|
 | `01-foundation` | 용어, 구성, 데이터 — 이 서비스가 다루는 대상 자체 | 낮다 |
 | `02-domain` | 상태 전이, 불변식 — "이럴 땐 이렇게 동작한다" | 중간 |
-| `03-integration` | 다른 서버·외부 시스템과의 계약 | 중간 |
+| `03-integration` | 외부 시스템(FCM, 첨부 저장소)과의 경계. 다른 서버·클라이언트와의 계약은 `architect/` 에 둔다 | 중간 |
 | `04-conventions` | 코드·문서를 쓸 때 지키는 작업 규약 | 코드와 같이 |
 
-새 문서의 위치는 [doc-conventions.md 의 판단 흐름](04-conventions/doc-conventions.md#새-문서를-어디에-넣나) 을 따른다.
 02-domain 은 패키지가 아니라 **상태를 가진 개념** 단위로 한 편씩 쓴다.
 
 ---
@@ -93,15 +96,14 @@ API 시그니처나 메서드 목록은 여기 없다. proto(`proto/danmalgi`, `
 | 다중 인스턴스 | **불가** — 메시지가 인스턴스 간에 넘어가지 않아 다른 인스턴스 접속 유저는 스트림도 푸시도 못 받고, snowflake 노드 번호가 고정이다 | [presence-and-streaming.md](02-domain/presence-and-streaming.md#7-단일-인스턴스-전제) |
 | 비정상 종료 후 presence | **최대 60초 유실** — Redis 표식이 TTL 동안 남아 다른 인스턴스가 FCM 을 보내지 않는다 | [presence-and-streaming.md](02-domain/presence-and-streaming.md#8-알려진-빈틈) |
 | 끊긴 연결 감지 | **최대 약 90초** — gRPC keepalive 로만 감지한다. 그동안 큐에만 쌓이고 FCM 이 가지 않는다 | [presence-and-streaming.md](02-domain/presence-and-streaming.md#5-끊김-감지는-keepalive-에-맡긴다) |
-| 멤버십 캐시가 스트림 대상도 정한다 | **최대 10분 지연** — `all_users` 캐시가 늦게 반영되면 새 채널 메시지가 늦게 오거나 나간 채널 메시지가 계속 온다. backend 가 멤버 변경 시 키를 지우는 것으로 해소 예정 | [backend-contract.md](03-integration/backend-contract.md#멤버십-변경-시-캐시-삭제-backend-담당-적용-예정) |
-| backend 호출 토큰 전파 | **꺼져 있다** — 인터셉터가 주석 처리돼 있어 backend 호출에 토큰이 실리지 않는다 | [backend-contract.md](03-integration/backend-contract.md#4-토큰-전파) |
-| 도메인 에러 코드 | **전달되지 않는다** — 매핑 미들웨어가 주석 처리돼 있다 | [backend-contract.md](03-integration/backend-contract.md#6-알려진-빈틈) |
+| 멤버십 캐시가 스트림 대상도 정한다 | **최대 10분 지연** — `all_users` 캐시가 늦게 반영되면 새 채널 메시지가 늦게 오거나 나간 채널 메시지가 계속 온다. api 가 멤버 변경 시 키를 지우는 것으로 해소 예정 | [api-chat.md](../architect/api-chat.md#멤버십-변경-시-캐시-삭제-api-담당-적용-예정) |
+| api 호출 토큰 전파 | **꺼져 있다** — 인터셉터가 주석 처리돼 있어 api 호출에 토큰이 실리지 않는다 | [api-chat.md](../architect/api-chat.md#chat--api-토큰이-실리지-않는다) |
+| 도메인 에러 코드 | **전달되지 않는다** — 매핑 미들웨어가 주석 처리돼 있다 | [api-chat.md](../architect/api-chat.md#8-알려진-빈틈) |
 | 첨부 업로드 경로 | **gRPC 메시지에 통째로 싣는다** — 크기 제한이 파일 정책과 어긋난다 | [file-storage.md](03-integration/file-storage.md#4-업로드-경로의-한계) |
 | 첨부 삭제 | **없다** — 메시지를 지워도 객체가 남는다 | [file-storage.md](03-integration/file-storage.md#5-알려진-빈틈) |
-| 채널 미리보기 응답 | **누락과 빈 채널을 구분할 수 없다** | [backend-contract.md](03-integration/backend-contract.md#5-채널-미리보기-계약) |
-| 서비스 JWT 계약 | **미확정** — claim 이름·스킴이 backend 와 합의되지 않았다 | [backend-contract.md](03-integration/backend-contract.md#3-인증-경계) |
+| 채널 미리보기 응답 | **누락과 빈 채널을 구분할 수 없다** | [api-chat.md](../architect/api-chat.md#5-채널-미리보기--getlastmessages) |
+| 서비스 JWT 계약 | **어긋나 있다** — api 는 사용자 JWT 를 보내고 이쪽은 서비스 JWT 로 검증한다. 포맷도 합의되지 않았다 | [api-chat.md](../architect/api-chat.md#8-알려진-빈틈) |
 | 스키마 마이그레이션 | **없다** — `erd.cql` 을 사람이 적용한다 | [data-model.md](01-foundation/data-model.md#5-알려진-빈틈) |
-| 문서-코드 동기화 검사 | **없다** — `check-test-sync.sh` 는 테스트만 본다 | [doc-conventions.md](04-conventions/doc-conventions.md#9-알려진-빈틈) |
 
 ---
 
@@ -111,7 +113,6 @@ API 시그니처나 메서드 목록은 여기 없다. proto(`proto/danmalgi`, `
 - **코드를 열면 보이는 것은 쓰지 않는다.** 메서드 목록·필드 나열·줄 번호는 넣지 않는다.
 - **"왜" 를 쓴다.** 무엇을 하는지가 아니라 왜 그렇게 했고 바꾸면 무엇이 깨지는지를 적는다.
 - **⚠ 를 새로 붙이면 위 [빈틈 모음](#4-알려진-빈틈-모음) 에 한 줄 추가**하고, 고쳐지면 같이 지운다.
-- 문서 한 편의 골격·표현 도구·문체는 [doc-conventions.md](04-conventions/doc-conventions.md) 에 있다.
 
 ---
 

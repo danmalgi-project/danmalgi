@@ -15,7 +15,7 @@ Spring Boot 4 + Spring gRPC 기반 백엔드 서버. Java 21 / PostgreSQL / Redi
 |---|---|
 | 처음 이 리포를 만짐 | [docs/backend/api/README.md](../../docs/backend/api/README.md) — 읽는 순서가 적혀 있다 |
 | 코드를 쓰기 전 | [docs/backend/api/04-conventions/code-conventions.md](../../docs/backend/api/04-conventions/code-conventions.md) |
-| RPC 를 추가·수정 | [docs/backend/api/04-conventions/grpc-contract.md](../../docs/backend/api/04-conventions/grpc-contract.md) |
+| RPC 를 추가·수정 | [docs/backend/architect/grpc-contract.md](../../docs/backend/architect/grpc-contract.md) |
 | 예외를 던질 때 | [docs/backend/api/04-conventions/error-catalog.md](../../docs/backend/api/04-conventions/error-catalog.md) |
 
 용어(`Relation` vs `Friendship`, `DMC` vs `UDMC`)를 모르면
