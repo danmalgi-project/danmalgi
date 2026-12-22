@@ -11,6 +11,7 @@
 
 ### 변경
 
+- 버전을 `1.0.0`부터 시작한다. api `build.gradle`의 `version`도 `1.0.0`으로 맞춤
 - proto 단일 소스화: 공개 API는 `proto/danmalgi`, 서버 내부 API는 `backend/proto/danmalgi`
 - Go 서버 proto 생성 스크립트를 `backend/scripts/gen-proto.sh`로 통합
 - 서버 문서를 `docs/backend/<서버>/`로 이동
