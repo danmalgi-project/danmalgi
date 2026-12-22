@@ -1,6 +1,6 @@
-# danmalgi_webrtc_server
+# danmalgi-signaling-server
 
-`danmalgi_webrtc_server`는 Go로 구현된 고성능 WebRTC 서버입니다. 시그널링 및 기타 상호작용을 위해 gRPC를 사용하여 실시간 통신 기능을 제공합니다.
+`danmalgi-signaling-server`는 Go로 구현된 고성능 WebRTC 서버입니다. 시그널링 및 기타 상호작용을 위해 gRPC를 사용하여 실시간 통신 기능을 제공합니다.
 
 ## 기능
 
@@ -102,8 +102,8 @@ go run ./cmd/webrtc --standalone    # 또는 .env에 STANDALONE=true
 
 Docker를 사용하여 서버를 빌드하고 실행할 수도 있습니다.
 ```sh
-docker build -t danmalgi_webrtc_server .
-docker run -p [HOST_PORT]:[CONTAINER_PORT] --env-file .env danmalgi_webrtc_server
+docker build -t danmalgi-signaling-server .
+docker run -p [HOST_PORT]:[CONTAINER_PORT] --env-file .env danmalgi-signaling-server
 ```
 
 ## 구성
