@@ -24,7 +24,6 @@ jobs:
     - uses: actions/checkout@v4
       with:
         token: ${{secrets.ACCESS_TOKEN}}
-        submodules: recursive
 
     - name: Clean up duplicate containers
       run: if [ ! -z "$(docker ps -a | grep chat:latest)" ]; then docker stop $(docker ps -a | grep chat:latest | awk '{print $1}'); docker rm -f $(docker ps -a | grep chat:latest | awk '{print $1}'); fi;
