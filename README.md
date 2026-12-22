@@ -5,14 +5,25 @@
 ```
 danmalgi/
 ├── docs/                       # 프로젝트 문서
-│   ├── issue/                  # 이슈 기록 (문제 상황, 원인, 해결 과정)
-│   └── issue-template/         # 이슈 문서 작성용 템플릿
+│   ├── architect/              # 전체 설계, frontend ↔ backend 계약
+│   ├── backend/                # 백엔드 설계 (architect, api, chat, signaling)
+│   ├── frontend/               # 프론트엔드 설계 (architect, mobile, desktop)
+│   └── issue/                  # 이슈 기록, template/에 작성용 템플릿
 ├── proto/                      # 클라이언트 공개 API proto 정의
-├── server/
+├── backend/
 │   ├── proto/                  # 서버 내부(private) proto 정의
 │   ├── danmalgi_signaling/     # WebRTC 시그널링 서버
 │   ├── (chat)                  # 채팅 서버 (예정)
 │   └── (api)                   # API 서버 (예정)
-├── (mobile)                    # 모바일 앱 (예정)
-└── (desktop)                   # 데스크톱 앱 (예정)
+├── mobile/                     # 모바일 앱 소스
+└── desktop/                    # 데스크톱 앱 소스
 ```
+
+## 담당
+
+| 영역 | 담당 | 경로 |
+| --- | --- | --- |
+| backend (api, chat, signaling) | 오해수 [@haesuo566](https://github.com/haesuo566) | `backend/`, `docs/backend/` |
+| frontend/mobile, 디자인 | 김지훈 [@librehyangSu](https://github.com/librehyangSu) | `mobile/`, `docs/frontend/mobile/` |
+| frontend/desktop, 디자인 | 박영인 [@0in2](https://github.com/0in2) | `desktop/`, `docs/frontend/desktop/` |
+| proto | 공용 | `proto/` |
