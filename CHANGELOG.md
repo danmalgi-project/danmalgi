@@ -17,6 +17,8 @@
 - Go 서버 proto 생성 스크립트를 `backend/scripts/gen-proto.sh`로 통합
 - 서버 문서를 `docs/backend/<서버>/`로 이동
 - 서버 간 계약 문서를 `docs/backend/architect/`로, 클라이언트 스트림 계약을 `docs/architect/`로 이동 (api ↔ chat 계약은 한 문서로 통합)
+- 설계 문서를 제안 → 확인 → 수락 → 완료 절차로 진행 (`docs/architect/` 세 쪽, `docs/backend/architect/` 세 모듈). 템플릿 추가
+- `docs/frontend/architect/` 제거, 두 앱 공통 디자인 자리로 `docs/frontend/design/` 추가
 
 ### 수정
 
