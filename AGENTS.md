@@ -10,16 +10,18 @@ danmalgi/
 ├── proto/                      # 클라이언트 공개 API proto 정의
 ├── backend/
 │   ├── proto/                  # 서버 내부(private) proto 정의
-│   ├── scripts/                # 백엔드 공용 스크립트 (gen-proto.sh)
-│   └── danmalgi_signaling/     # WebRTC 시그널링 서버 (Go)
+│   ├── api/                    # API 서버 (Java 21, Spring Boot, Gradle)
+│   ├── chat/                   # 채팅 서버 (Go)
+│   ├── signaling/              # WebRTC 시그널링 서버 (Go)
+│   └── scripts/                # 백엔드 공용 스크립트 (gen-proto.sh)
 ├── mobile/                     # 모바일 앱 소스
 └── desktop/                    # 데스크톱 앱 소스
 ```
 
-chat, api 서버는 아직 없고, `mobile/`, `desktop/`은 비어 있다.
+`mobile/`, `desktop/`은 아직 비어 있다.
 앱 소스는 루트의 `mobile/`, `desktop/`에 둔다. `docs/frontend/` 아래에는 문서만 둔다.
 
-하위 프로젝트에 자체 지침 파일이 있으면 그쪽을 따른다. 예: `backend/danmalgi_signaling/CLAUDE.md`
+하위 프로젝트에 자체 지침 파일이 있으면 그쪽을 따른다. 예: `backend/signaling/CLAUDE.md`
 
 ## 담당
 
@@ -43,8 +45,25 @@ chat, api 서버는 아직 없고, `mobile/`, `desktop/`은 비어 있다.
 - 기능 추가는 `feature/<이름>`, 버그 수정은 `fix/<이름>`으로 `main`에서 따서 `main`으로 PR 한다.
 - 릴리즈 기간에 그 릴리즈에 들어갈 수정은 `release/<버전>`으로 PR 한다.
 - 버전은 `MAJOR.MINOR.PATCH`.
+- 커밋 메시지는 한국어로 쓰고, 타입 접두어만 conventional 형식(`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`)으로 붙인다. 제목은 무엇을 했는지 한 줄로, 본문에는 왜 그렇게 했는지를 쓴다.
+- 커밋과 push는 사용자가 요청할 때만 한다.
+
+## 작업 규칙
+
+- 기능을 추가·수정·제거하면 관련 테스트를 같은 작업 단위로 함께 고친다. 테스트 갱신을 빠뜨린 채 작업을 끝내지 않는다.
+- 테스트가 깨지면 원인을 고친다. 단언을 약화시키거나 검사를 끄지 않는다.
+- 돌리지 않은 검사를 돌렸다고 보고하지 않는다.
+- 시크릿 값은 문서·커밋·코드 어디에도 쓰지 않는다. 키 이름까지만 쓴다. 로컬 시크릿 파일(`.env`, `application.yaml`, `firebase.json` 등)은 커밋하지 않는다.
+- 서비스별 규칙은 각 서비스의 `CLAUDE.md`에 있다. 서비스 디렉터리에서 작업할 때는 그 파일을 먼저 읽는다.
+
+## Windows 개발 환경
+
+- 저장소가 `core.autocrlf=true`로 CRLF 체크아웃된다. 셸 스크립트(`.sh`)만 `.gitattributes`로 LF를 고정한다.
+- Go 포맷 판정은 CRLF를 걷어낸 뒤 한다. 변경한 파일을 `tr -d '\r'`로 LF 정규화한 임시 사본에 `gofmt -l`을 건다. CRLF 파일에 바로 `gofmt -l`/`-d`를 걸면 손대지 않은 파일까지 걸리고 실제 위반(예: import 정렬)이 가려진다. 이 노이즈 때문에 저장소 전체를 재포맷하지 않는다.
+- 한글 등 비ASCII 문자열이 든 PowerShell 스크립트(`.ps1`)는 UTF-8 BOM 포함으로 저장한다. BOM이 없으면 PowerShell 5.1이 시스템 코드페이지로 읽어 파싱에 실패한다.
 
 ## 문서
 
 - 문서는 한국어로 쓴다. 코드 식별자와 기술 용어는 원문 그대로 둔다.
+- 문서는 모두 루트 `docs/` 아래에 둔다. 서비스 디렉터리(`backend/api` 등)에는 `docs/`를 두지 않는다. 서버 문서는 `docs/backend/<서버>/`에 있다.
 - 이슈 기록은 `docs/issue/`에, 템플릿은 `docs/issue/template/`에 있다.

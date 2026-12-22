@@ -39,31 +39,31 @@ _workspace_prev/
 _workspace_*/
 .claude/workflow/
 
-### backend/danmalgi_api (Spring, Gradle) ###
-backend/danmalgi_api/HELP.md
-backend/danmalgi_api/.gradle
-backend/danmalgi_api/.gradle-local
-backend/danmalgi_api/bin/
-backend/danmalgi_api/out/
-backend/danmalgi_api/nbproject/private/
-backend/danmalgi_api/nbbuild/
-backend/danmalgi_api/dist/
-backend/danmalgi_api/nbdist/
-backend/danmalgi_api/.nb-gradle/
+### backend/api (Spring, Gradle) ###
+backend/api/HELP.md
+backend/api/.gradle
+backend/api/.gradle-local
+backend/api/bin/
+backend/api/out/
+backend/api/nbproject/private/
+backend/api/nbbuild/
+backend/api/dist/
+backend/api/nbdist/
+backend/api/.nb-gradle/
 # 로컬 설정 (민감 정보 포함). 예시는 application-example.yaml
-backend/danmalgi_api/src/main/resources/application.yaml
-backend/danmalgi_api/src/main/resources/application.yml
-backend/danmalgi_api/src/main/resources/application-local.yaml
-backend/danmalgi_api/src/main/resources/application-local.yml
+backend/api/src/main/resources/application.yaml
+backend/api/src/main/resources/application.yml
+backend/api/src/main/resources/application-local.yaml
+backend/api/src/main/resources/application-local.yml
 
-### backend/danmalgi_chat ###
-backend/danmalgi_chat/monitoring/
+### backend/chat ###
+backend/chat/monitoring/
 # Firebase 서비스 계정 키 (private key 포함)
-backend/danmalgi_chat/firebase.json
+backend/chat/firebase.json
 
-### backend/danmalgi_signaling ###
+### backend/signaling ###
 # 로컬에서 재발급하는 self-signed 인증서·개인키
-backend/danmalgi_signaling/tools/webrtc-adapter/*.key
-backend/danmalgi_signaling/tools/webrtc-adapter/*.crt
-backend/danmalgi_signaling/tools/webrtc-adapter/*.csr
-backend/danmalgi_signaling/tools/webrtc-adapter/*.pem
+backend/signaling/tools/webrtc-adapter/*.key
+backend/signaling/tools/webrtc-adapter/*.crt
+backend/signaling/tools/webrtc-adapter/*.csr
+backend/signaling/tools/webrtc-adapter/*.pem

@@ -1,5 +1,10 @@
 # backend/signaling
 
-WebRTC 시그널링 서버 문서. 코드는 [`backend/danmalgi_signaling/`](../../../backend/danmalgi_signaling/)에 있다.
+WebRTC 시그널링 서버 문서. 코드는 [`backend/signaling/`](../../../backend/signaling/)에 있다.
 
-서버 설계와 다른 서버와의 계약은 [`backend/architect/`](../architect/)에 둔다.
+| 문서 | 내용 |
+| --- | --- |
+| [webrtc-signaling-flow.md](webrtc-signaling-flow.md) | 시그널링 전체 흐름 (SFU 토폴로지, offer 주체, 재협상) |
+| [known-issues.md](known-issues.md) | 알려진 문제와 후속 과제 |
+
+서버 간 계약은 [`docs/backend/architect/`](../architect/), 클라이언트와의 계약은 [`docs/architect/`](../../architect/)에 둔다.

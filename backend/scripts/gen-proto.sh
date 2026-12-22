@@ -7,7 +7,7 @@
 #
 # 사용법 (어디서 실행해도 된다. 서비스는 backend/ 아래 디렉터리 이름):
 #   backend/scripts/gen-proto.sh                         Go 서비스 전체 생성
-#   backend/scripts/gen-proto.sh danmalgi_chat           지정한 서비스만 생성
+#   backend/scripts/gen-proto.sh chat                    지정한 서비스만 생성
 #   backend/scripts/gen-proto.sh --check [서비스...]      생성물이 proto 와 어긋났는지만 확인 (pkg/gen 은 건드리지 않음)
 #
 # 종료 코드: 0 정상 / 1 --check 에서 생성물이 낡음 / 2 환경 문제
@@ -18,7 +18,7 @@
 #     pkg/gen/public/<도메인>/v1, pkg/gen/private/<도메인>/v1 아래로 떨어진다.
 #   - go_package 는 proto 파일에 고정하지 않고 M 플래그로 서비스마다 지정한다.
 #     같은 proto 를 여러 Go 모듈이 각자 자기 import path 로 생성하기 때문이다.
-#   - Java(api)는 Gradle protobuf 플러그인이 같은 두 디렉터리를 직접 읽는다 (backend/danmalgi_api/build.gradle).
+#   - Java(api)는 Gradle protobuf 플러그인이 같은 두 디렉터리를 직접 읽는다 (backend/api/build.gradle).
 set -euo pipefail
 
 # 경로는 모두 저장소 루트 기준이다.
@@ -27,7 +27,7 @@ cd "$ROOT"
 
 PUBLIC_DIR=proto/danmalgi
 PRIVATE_DIR=backend/proto/danmalgi
-GO_SERVICES=(backend/danmalgi_chat backend/danmalgi_signaling)
+GO_SERVICES=(backend/chat backend/signaling)
 
 # 생성하지 않는 proto. 예전 proto-build 용이라 go_package 가 다른 모듈을 가리킨다.
 EXCLUDE=(etc/room.proto)
