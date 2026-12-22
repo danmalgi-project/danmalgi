@@ -8,6 +8,7 @@
 ### 추가
 
 - 모노레포 구성: `backend/{api,chat,signaling}`, `mobile/`, `desktop/`, `docs/`
+- 루트 README에 소개, 기능, 아키텍처, 기술 스택, 시작하기, 협업 규칙 추가
 
 ### 변경
 
@@ -21,3 +22,5 @@
 
 - Docker 이미지에 로컬 시크릿(`.env`, `firebase.json`, `application-local.yaml` 등)이 들어가지 않도록 제외
 - signaling Dockerfile이 단일 파일만 빌드하던 문제
+- chat CI workflow에 남아 있던 submodule checkout 설정 제거
+- signaling README의 옛 이름 `danmalgi_webrtc_server`를 `danmalgi-signaling-server`로 정리
