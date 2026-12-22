@@ -78,7 +78,7 @@ danmalgi/
 ├── docs/                       # 프로젝트 문서
 │   ├── architect/              # 전체 설계, frontend ↔ backend 계약
 │   ├── backend/                # 백엔드 설계 (architect, api, chat, signaling)
-│   ├── frontend/               # 프론트엔드 설계 (architect, mobile, desktop)
+│   ├── frontend/               # 프론트엔드 문서 (design, mobile, desktop)
 │   └── issue/                  # 이슈 기록, template/에 작성용 템플릿
 ├── proto/                      # 클라이언트 공개 API proto 정의
 ├── backend/
@@ -118,15 +118,15 @@ backend/scripts/gen-proto.sh
 | 문서 | 내용 |
 | --- | --- |
 | [`docs/`](docs/README.md) | 문서 전체 안내 |
-| [`docs/architect/`](docs/architect/README.md) | 전체 설계, frontend ↔ backend 계약 |
+| [`docs/architect/`](docs/architect/README.md) | backend·mobile·desktop이 함께 정하는 기능 설계와 계약 |
 | [`docs/backend/`](docs/backend/README.md) | 백엔드 설계와 서버별 문서 |
-| [`docs/frontend/`](docs/frontend/README.md) | 프론트엔드 설계와 앱별 문서 |
+| [`docs/frontend/`](docs/frontend/README.md) | 두 앱 공통 디자인과 앱별 문서 |
 | [`docs/git-flow.md`](docs/git-flow.md) | 브랜치, 버전, 변경 기록 규칙 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 변경 기록 |
 
 ## 협업 규칙
 
-- **계약이 먼저입니다.** frontend와 backend는 [`docs/architect/`](docs/architect/README.md)의 계약으로 협업합니다. 상대에게 영향을 주는 변경은 계약 문서부터 고칩니다.
+- **설계는 제안 → 확인 → 수락 순서로 정합니다.** 기능 설계는 backend, mobile, desktop 세 쪽이 [`docs/architect/`](docs/architect/README.md)에서, 서버 간 설계는 api, chat, signaling 세 모듈이 [`docs/backend/architect/`](docs/backend/architect/README.md)에서 진행합니다. 수락된 뒤에 구현하고, 상대에게 영향을 주는 변경은 설계 문서를 다시 제안하는 것부터 시작합니다.
 - **proto는 한 곳에만 둡니다.** 공개 API는 `proto/`, 서버 내부 API는 `backend/proto/`가 단일 소스입니다. 사본을 따로 두지 않습니다.
 - **브랜치는 `main`에서 땁니다.** 기능은 `feature/<이름>`, 버그 수정은 `fix/<이름>`으로 만들어 `main`에 PR 합니다. 자세한 규칙은 [`docs/git-flow.md`](docs/git-flow.md)에 있습니다.
 - **다른 영역을 건드리면 담당자에게 리뷰를 요청합니다.**
@@ -136,6 +136,6 @@ backend/scripts/gen-proto.sh
 | 영역 | 담당 | 경로 |
 | --- | --- | --- |
 | backend (api, chat, signaling) | 오해수 [@haesuo566](https://github.com/haesuo566) | `backend/`, `docs/backend/` |
-| frontend/mobile, 디자인 | 김지훈 [@librehyangSu](https://github.com/librehyangSu) | `mobile/`, `docs/frontend/mobile/` |
-| frontend/desktop, 디자인 | 박영인 [@0in2](https://github.com/0in2) | `desktop/`, `docs/frontend/desktop/` |
+| frontend/mobile, 디자인 | 김지훈 [@librehyangSu](https://github.com/librehyangSu) | `mobile/`, `docs/frontend/mobile/`, `docs/frontend/design/` |
+| frontend/desktop, 디자인 | 박영인 [@0in2](https://github.com/0in2) | `desktop/`, `docs/frontend/desktop/`, `docs/frontend/design/` |
 | proto | 공용 | `proto/` |

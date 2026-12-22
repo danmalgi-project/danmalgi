@@ -3,6 +3,12 @@
 **시그널링은 api 가 하지 않는다.** signaling 서버 소관이다.
 이 문서는 그 경계에서 api 가 무엇을 제공하고, 무엇을 깨뜨릴 수 있는지만 다룬다.
 
+| 항목 | 내용 |
+| --- | --- |
+| 상태 | **완료** — 이 절차 이전에 구현된 동작을 정리한 문서. 빈틈을 고치는 변경은 새 제안으로 한다 |
+| 확인 | api ✅ · chat 해당 없음 · signaling ✅ |
+
+
 > 시그널링 흐름 자체(SFU 토폴로지, offer 주체, 트랙 팬아웃, 재협상, 종료)는
 > **[`docs/backend/signaling/webrtc-signaling-flow.md`](../signaling/webrtc-signaling-flow.md)** 가 정본이다. 여기서 복제하지 않는다.
 

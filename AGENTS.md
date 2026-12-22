@@ -29,12 +29,13 @@ danmalgi/
 
 ## 계약과 설계
 
-- frontend와 backend는 `docs/architect/`의 계약을 통해 협업한다. 계약에 적히지 않은 동작에 기대지 않는다.
-- 상대 쪽에 영향을 주는 변경은 계약 문서를 먼저 고친다.
+- 기능 설계는 backend, mobile, desktop 세 쪽이 `docs/architect/`에서 제안 → 확인 → 수락 순서로 진행한다. 세 쪽 담당자가 모두 PR을 승인해야 수락이고, 수락된 뒤에 구현하며, 구현이 모두 끝나면 완료로 바꾼다. 절차는 `docs/architect/README.md`에 있다.
+- 서버 사이에 걸친 설계는 api, chat, signaling 세 모듈이 `docs/backend/architect/`에서 같은 절차로 진행한다. 확인은 모듈 단위로 문서의 확인 표에 남긴다. 절차는 `docs/backend/architect/README.md`에 있다.
+- 수락된 문서에 적히지 않은 동작에 기대지 않는다. 상대 쪽에 영향을 주는 변경은 설계 문서를 먼저 다시 제안한다.
 - 설계 문서는 범위에 맞는 `architect/`에 둔다.
   - frontend ↔ backend, 시스템 전체 → `docs/architect/`
   - 백엔드 서버(api, chat, signaling) 사이 → `docs/backend/architect/`
-  - 프론트엔드 앱(mobile, desktop) 사이 → `docs/frontend/architect/`
+  - 프론트엔드 앱(mobile, desktop)에 걸친 동작 → backend를 거치므로 `docs/architect/`. 두 앱이 함께 쓰는 디자인은 `docs/frontend/design/`
 - 공개 API는 `proto/danmalgi`, 서버 내부 API는 `backend/proto/danmalgi`가 단일 소스다. 서비스 안에 proto 사본이나 서브모듈을 두지 않는다.
 - proto를 바꾸면 같은 커밋에서 생성물도 갱신한다. Go 서버는 `backend/scripts/gen-proto.sh`로 각 서버의 `pkg/gen`을 다시 만들고(`--check`로 어긋남만 확인), api(Java)는 Gradle 빌드 때 생성된다.
 
