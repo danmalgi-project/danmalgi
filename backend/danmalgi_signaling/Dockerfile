@@ -8,7 +8,7 @@ COPY . .
 
 RUN go mod download
 
-RUN go build -o ./webrtc ./cmd/webrtc/main.go
+RUN go build -o ./webrtc ./cmd/webrtc
 
 FROM gcr.io/distroless/static
 

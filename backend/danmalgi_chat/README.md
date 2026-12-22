@@ -36,8 +36,11 @@ The easiest way to run the server is using Docker.
 # Build the docker image
 docker build -t danmalgi-chat-server .
 
-# Run the docker container
-docker run -p 8080:8080 -p 9090:9090 --env-file .env danmalgi-chat-server
+# Run the docker container (firebase.json is not in the image; mount it)
+docker run -p 8080:8080 -p 9090:9090 --env-file .env \
+  -v "$PWD/firebase.json:/secrets/firebase.json:ro" \
+  -e FIREBASE_CREDENTIALS_FILE=/secrets/firebase.json \
+  danmalgi-chat-server
 ```
 
 The gRPC server will be available on port `8080` (configurable via `SERVER_PORT`) and the health check/monitoring endpoint will be on port `9090` (configurable via `HEALTH_PORT`).
@@ -117,8 +120,11 @@ go run cmd/chat/main.go
 # 도커 이미지 빌드
 docker build -t danmalgi-chat-server .
 
-# 도커 컨테이너 실행
-docker run -p 8080:8080 -p 9090:9090 --env-file .env danmalgi-chat-server
+# 도커 컨테이너 실행 (firebase.json 은 이미지에 없으므로 마운트한다)
+docker run -p 8080:8080 -p 9090:9090 --env-file .env \
+  -v "$PWD/firebase.json:/secrets/firebase.json:ro" \
+  -e FIREBASE_CREDENTIALS_FILE=/secrets/firebase.json \
+  danmalgi-chat-server
 ```
 
 gRPC 서버는 `8080` 포트(`SERVER_PORT`로 설정 가능)에서, 상태 확인/모니터링 엔드포인트는 `9090` 포트(`HEALTH_PORT`로 설정 가능)에서 사용할 수 있습니다.

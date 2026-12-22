@@ -1,0 +1,10 @@
+# 로컬 시크릿과 산출물은 빌드 컨텍스트에서 뺀다.
+.env
+.env.*
+!.env.example
+logs/
+tools/webrtc-adapter/*.key
+tools/webrtc-adapter/*.crt
+tools/webrtc-adapter/*.csr
+tools/webrtc-adapter/*.pem
+tools/webrtc-adapter/.env

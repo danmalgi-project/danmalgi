@@ -8,4 +8,8 @@
 !backend/danmalgi_api/build.gradle
 !backend/danmalgi_api/settings.gradle
 !backend/danmalgi_api/src/
+# 로컬 설정 (평문 시크릿). 운영은 환경 변수(SPRING_*, JWT_SECRET 등)로 설정한다.
 backend/danmalgi_api/src/main/resources/application.yaml
+backend/danmalgi_api/src/main/resources/application.yml
+backend/danmalgi_api/src/main/resources/application-local.yaml
+backend/danmalgi_api/src/main/resources/application-local.yml

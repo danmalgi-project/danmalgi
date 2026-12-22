@@ -1,1 +1,5 @@
 .env
+# Firebase 서비스 계정 키. 이미지에 넣지 않고 실행 시 마운트한다.
+firebase.json
+logs/
+monitoring/
