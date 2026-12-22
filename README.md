@@ -17,7 +17,8 @@ danmalgi/
 │   ├── signaling/              # WebRTC 시그널링 서버 (Go)
 │   └── scripts/                # 백엔드 공용 스크립트 (gen-proto.sh: proto → Go 코드 생성)
 ├── mobile/                     # 모바일 앱 소스
-└── desktop/                    # 데스크톱 앱 소스
+├── desktop/                    # 데스크톱 앱 소스
+└── CHANGELOG.md                # 저장소 전체 변경 기록
 ```
 
 ## 담당

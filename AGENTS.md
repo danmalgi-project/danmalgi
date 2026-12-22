@@ -44,7 +44,8 @@ danmalgi/
 
 - 기능 추가는 `feature/<이름>`, 버그 수정은 `fix/<이름>`으로 `main`에서 따서 `main`으로 PR 한다.
 - 릴리즈 기간에 그 릴리즈에 들어갈 수정은 `release/<버전>`으로 PR 한다.
-- 버전은 `MAJOR.MINOR.PATCH`.
+- 버전은 SemVer(유의적 버전)를 따라 `MAJOR.MINOR.PATCH`로 쓰고, 저장소 전체에 하나만 둔다.
+- 변경 내역은 루트 `CHANGELOG.md`의 `## Unreleased`에 적는다. 서비스별 CHANGELOG를 두지 않는다.
 - 커밋 메시지는 한국어로 쓰고, 타입 접두어만 conventional 형식(`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`)으로 붙인다. 제목은 무엇을 했는지 한 줄로, 본문에는 왜 그렇게 했는지를 쓴다.
 - 커밋과 push는 사용자가 요청할 때만 한다.
 
