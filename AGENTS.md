@@ -18,7 +18,7 @@ danmalgi/
 └── desktop/                    # 데스크톱 앱 소스
 ```
 
-`mobile/`, `desktop/`은 아직 비어 있다.
+`desktop/`은 아직 비어 있다.
 앱 소스는 루트의 `mobile/`, `desktop/`에 둔다. `docs/frontend/` 아래에는 문서만 둔다.
 
 하위 프로젝트에 자체 지침 파일이 있으면 그쪽을 따른다. 예: `backend/signaling/CLAUDE.md`

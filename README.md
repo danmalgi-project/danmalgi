@@ -69,7 +69,8 @@ flowchart TB
 | chat | Go 1.24, uber-go/fx, Cassandra, Redis, R2, Firebase Cloud Messaging |
 | signaling | Go 1.24, uber-go/fx, pion/webrtc, Redis |
 | API 계약 | Protocol Buffers, gRPC |
-| mobile, desktop | 준비 중 |
+| mobile | Flutter(Dart), Riverpod, go_router, gRPC, flutter_webrtc, Firebase Cloud Messaging |
+| desktop | 준비 중 |
 
 ## 프로젝트 구조
 
