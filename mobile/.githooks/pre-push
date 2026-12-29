@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if ! command -v dart >/dev/null 2>&1; then
+  echo "dart not found in PATH. Add the Flutter SDK to your shell PATH, then restart your editor."
+  exit 1
+fi
+
+./scripts/check.sh
+
+if ! git diff --quiet; then
+  echo
+  echo "check.sh modified files. Review, commit, then push again."
+  git diff --stat
+  exit 1
+fi
