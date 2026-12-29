@@ -26,6 +26,7 @@ Thumbs.db
 !.env.example
 
 ### 빌드·실행 산출물 ###
+__pycache__/
 build/
 !**/src/main/**/build/
 !**/src/test/**/build/
@@ -67,3 +68,6 @@ backend/signaling/tools/webrtc-adapter/*.key
 backend/signaling/tools/webrtc-adapter/*.crt
 backend/signaling/tools/webrtc-adapter/*.csr
 backend/signaling/tools/webrtc-adapter/*.pem
+
+### Claude Code 개인 설정 ###
+.claude/settings.local.json

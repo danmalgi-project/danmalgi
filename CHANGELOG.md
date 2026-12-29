@@ -20,6 +20,8 @@
 - 서버 간 계약 문서를 `docs/backend/architect/`로, 클라이언트 스트림 계약을 `docs/architect/`로 이동 (api ↔ chat 계약은 한 문서로 통합)
 - 설계 문서를 제안 → 확인 → 수락 → 완료 절차로 진행 (`docs/architect/` 세 쪽, `docs/backend/architect/` 세 모듈). 템플릿 추가
 - `docs/frontend/architect/` 제거, 두 앱 공통 디자인 자리로 `docs/frontend/design/` 추가
+- 개발 환경 도구 `tool/devenv.py`: README 담당 표로 역할을 찾아 필요한 도구를 점검하고 winget·brew·apt로 설치
+- Codex·Claude Code 공용 skill `setup`(개발 환경 구성), `onboard`(새 팀원 안내: 환경 구성 → mobile·desktop 앱 이전 → 문서 작성)
 
 ### 수정
 
