@@ -15,7 +15,9 @@ danmalgi/
 │   ├── signaling/              # WebRTC 시그널링 서버 (Go)
 │   └── scripts/                # 백엔드 공용 스크립트 (gen-proto.sh)
 ├── mobile/                     # 모바일 앱 소스
-└── desktop/                    # 데스크톱 앱 소스
+├── desktop/                    # 데스크톱 앱 소스
+├── tool/                       # 개발 환경 점검·설치 도구 (devenv.py, requirements.toml)
+└── .agents/skills/             # Codex·Claude Code 공용 skill
 ```
 
 `mobile/`, `desktop/`은 아직 비어 있다.
@@ -49,6 +51,13 @@ danmalgi/
 - 변경 내역은 루트 `CHANGELOG.md`의 `## Unreleased`에 적는다. 서비스별 CHANGELOG를 두지 않는다.
 - 커밋 메시지는 한국어로 쓰고, 타입 접두어만 conventional 형식(`feat:`, `fix:`, `refactor:`, `test:`, `docs:`, `chore:`)으로 붙인다. 제목은 무엇을 했는지 한 줄로, 본문에는 왜 그렇게 했는지를 쓴다.
 - 커밋과 push는 사용자가 요청할 때만 한다.
+
+## 개발 환경과 skill
+
+- 필요한 도구와 버전은 `tool/requirements.toml` 한 곳에 둔다. 도구가 바뀌면 이 파일을 고치고, 버전은 가능하면 프로젝트 파일(`go.mod`, `build.gradle` 등)에서 읽게 한다. `python tool/devenv.py check`로 점검하고 `python -m unittest discover -s tool`로 도구 자체를 테스트한다.
+- skill 본문은 `.agents/skills/<이름>/SKILL.md`에 하나만 둔다. Codex는 이곳을 읽는다. Claude Code용 `.claude/skills/<이름>/SKILL.md`에는 같은 frontmatter와 본문을 가리키는 한 줄만 둔다. 두 곳의 frontmatter가 같은지는 `tool/test_skills.py`가 확인한다.
+  - `setup`: 역할별 개발 환경 점검·설치
+  - `onboard`: 처음 합류한 팀원 안내 (사용자 확인 → setup → 앱 이전 → 문서 → 설계 참여)
 
 ## 작업 규칙
 

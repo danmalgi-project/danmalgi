@@ -1,0 +1,144 @@
+# 역할별 개발 도구 목록. tool/devenv.py 가 읽는다.
+#
+# roles          이 도구가 필요한 역할. common 은 모든 역할.
+# os             이 OS 에서만 필요할 때 (windows, macos, linux)
+# command        설치 확인 명령. 실행 파일이 PATH 에 있으면 설치된 것으로 본다.
+# paths          command 대신 경로로 설치를 확인한다 (하나라도 있으면 설치됨)
+# version_regex  command 출력에서 버전을 뽑는 정규식
+# version        최소 버전
+# version_from   프로젝트 파일에서 버전을 읽는다. 파일이 없으면 version 을 쓴다.
+# exact          true 면 최소가 아니라 정확히 그 버전이어야 한다
+# install        winget(Windows), brew / brew_cask(macOS), apt(Linux), cmd(모든 OS).
+#                cmd 안의 {version} 은 요구 버전으로 바뀐다. 맞는 방법이 없으면 manual 을 안내한다.
+# requires       install.cmd 를 돌리기 전에 있어야 하는 도구
+# note           설치 뒤 사람이 해야 할 일
+
+# --- 공통 ---
+
+[tool.git]
+roles = ["common"]
+command = ["git", "--version"]
+version_regex = 'git version (\d+\.\d+\.\d+)'
+install = { winget = "Git.Git", brew = "git", apt = "git" }
+
+[tool.gh]
+roles = ["common"]
+command = ["gh", "--version"]
+version_regex = 'gh version (\d+\.\d+\.\d+)'
+install = { winget = "GitHub.cli", brew = "gh", apt = "gh" }
+note = "설치 뒤 `gh auth login` 으로 로그인한다."
+
+# --- backend ---
+
+[tool.jdk]
+roles = ["backend"]
+command = ["java", "-version"]
+version_regex = 'version "(\d+(?:\.\d+)*)'
+version_from = { file = "backend/api/build.gradle", regex = 'JavaLanguageVersion\.of\((\d+)\)' }
+install = { winget = "Microsoft.OpenJDK.21", brew_cask = "temurin@21", apt = "openjdk-21-jdk" }
+
+[tool.go]
+roles = ["backend"]
+command = ["go", "version"]
+version_regex = 'go(\d+\.\d+(?:\.\d+)?)'
+version_from = { file = "backend/chat/go.mod", regex = '^go (\S+)' }
+install = { winget = "GoLang.Go", brew = "go", apt = "golang-go" }
+
+[tool.protoc]
+roles = ["backend", "mobile"]
+command = ["protoc", "--version"]
+version_regex = 'libprotoc (\d+\.\d+(?:\.\d+)?)'
+version_from = { file = "backend/chat/pkg/gen/private/chat_store/v1/chat_store.pb.go", regex = 'protoc\s+v\d+\.(\d+\.\d+)' }
+install = { winget = "Google.Protobuf", brew = "protobuf", apt = "protobuf-compiler", manual = "https://github.com/protocolbuffers/protobuf/releases" }
+note = "버전이 커밋된 생성물과 다르면 gen-proto.sh --check 가 헤더 주석 차이로 실패할 수 있다."
+
+[tool.protoc-gen-go]
+roles = ["backend"]
+command = ["protoc-gen-go", "--version"]
+version_regex = 'v(\d+\.\d+\.\d+)'
+version_from = { file = "backend/chat/pkg/gen/private/chat_store/v1/chat_store.pb.go", regex = 'protoc-gen-go v(\d+\.\d+\.\d+)' }
+exact = true
+install = { cmd = ["go", "install", "google.golang.org/protobuf/cmd/protoc-gen-go@v{version}"] }
+requires = ["go"]
+note = "`go env GOPATH` 아래 bin 디렉터리가 PATH 에 있어야 한다."
+
+[tool.protoc-gen-go-grpc]
+roles = ["backend"]
+command = ["protoc-gen-go-grpc", "--version"]
+version_regex = '(\d+\.\d+\.\d+)'
+version_from = { file = "backend/chat/pkg/gen/private/chat_store/v1/chat_store_grpc.pb.go", regex = 'protoc-gen-go-grpc v(\d+\.\d+\.\d+)' }
+exact = true
+install = { cmd = ["go", "install", "google.golang.org/grpc/cmd/protoc-gen-go-grpc@v{version}"] }
+requires = ["go"]
+note = "`go env GOPATH` 아래 bin 디렉터리가 PATH 에 있어야 한다."
+
+[tool.docker]
+roles = ["backend"]
+command = ["docker", "--version"]
+version_regex = 'Docker version (\d+\.\d+\.\d+)'
+install = { winget = "Docker.DockerDesktop", brew_cask = "docker-desktop", apt = "docker.io" }
+
+# --- mobile ---
+
+[tool.flutter]
+roles = ["mobile"]
+command = ["flutter", "--version"]
+version_regex = 'Flutter (\d+\.\d+\.\d+)'
+install = { brew_cask = "flutter", manual = "https://docs.flutter.dev/get-started/install" }
+note = "설치 뒤 `flutter doctor` 로 Android·iOS 도구 체인을 확인한다."
+
+[tool.dart]
+roles = ["mobile"]
+command = ["dart", "--version"]
+version_regex = 'Dart SDK version: (\d+\.\d+\.\d+)'
+version_from = { file = "mobile/pubspec.yaml", regex = 'sdk:[^\d\n]*(\d+\.\d+\.\d+)' }
+install = { manual = "Flutter 에 포함되어 있다. Flutter 를 설치하거나 `flutter upgrade` 로 올린다." }
+
+[tool.protoc-gen-dart]
+roles = ["mobile"]
+command = ["protoc-gen-dart", "--version"]
+install = { cmd = ["dart", "pub", "global", "activate", "protoc_plugin"] }
+requires = ["dart"]
+note = "pub cache 의 bin 디렉터리(Windows: %LOCALAPPDATA%\\Pub\\Cache\\bin, 그 외: ~/.pub-cache/bin)가 PATH 에 있어야 한다."
+
+[tool.android-studio]
+roles = ["mobile"]
+paths = [
+  "%ProgramFiles%/Android/Android Studio",
+  "%LOCALAPPDATA%/Programs/Android Studio",
+  "/Applications/Android Studio.app",
+  "/opt/android-studio",
+  "~/android-studio",
+]
+install = { winget = "Google.AndroidStudio", brew_cask = "android-studio", manual = "https://developer.android.com/studio" }
+note = "처음 실행해서 Android SDK 를 받고 `flutter doctor --android-licenses` 로 라이선스를 수락한다."
+
+[tool.xcode]
+roles = ["mobile"]
+os = ["macos"]
+command = ["xcodebuild", "-version"]
+version_regex = 'Xcode (\d+\.\d+(?:\.\d+)?)'
+install = { manual = "App Store 에서 Xcode 를 설치하고 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 를 실행한다." }
+
+[tool.cocoapods]
+roles = ["mobile"]
+os = ["macos"]
+command = ["pod", "--version"]
+version_regex = '(\d+\.\d+\.\d+)'
+install = { brew = "cocoapods" }
+
+# --- desktop ---
+
+[tool.node]
+roles = ["desktop"]
+command = ["node", "--version"]
+version_regex = 'v(\d+\.\d+\.\d+)'
+version = "22.12"
+install = { winget = "OpenJS.NodeJS.LTS", brew = "node", apt = "nodejs" }
+
+[tool.yarn]
+roles = ["desktop"]
+command = ["yarn", "--version"]
+version_regex = '(\d+\.\d+\.\d+)'
+install = { cmd = ["npm", "install", "-g", "yarn"] }
+requires = ["node"]

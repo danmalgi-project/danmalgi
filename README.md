@@ -89,15 +89,54 @@ danmalgi/
 │   └── scripts/                # 백엔드 공용 스크립트 (gen-proto.sh: proto → Go 코드 생성)
 ├── mobile/                     # 모바일 앱 소스
 ├── desktop/                    # 데스크톱 앱 소스
+├── tool/                       # 개발 환경 점검·설치 도구 (devenv.py)
+├── .agents/skills/             # Codex·Claude Code 공용 skill (setup, onboard)
 └── CHANGELOG.md                # 저장소 전체 변경 기록
 ```
 
 ## 시작하기
 
+### 1. 저장소 받기
+
 ```sh
 git clone https://github.com/danmalgi-project/danmalgi.git
 cd danmalgi
 ```
+
+### 2. 커맨드로 시작하기
+
+저장소 루트에서 Claude Code나 Codex를 열고 아래 커맨드를 실행합니다. 두 도구가 같은 절차를 따릅니다.
+
+| 커맨드 | Claude Code | Codex | 하는 일 |
+| --- | --- | --- | --- |
+| onboard | `/onboard` | `$onboard` | 처음 합류했을 때. 역할 확인 → 개발 환경 구성 → 역할별 첫 작업 안내 |
+| setup | `/setup` | `$setup` | 개발 환경만 갖출 때. 새 PC, 도구 버전이 바뀌었을 때 |
+
+`/onboard`는 [담당](#담당) 표에서 GitHub 계정(없으면 git `user.name`)으로 역할을 찾고 맞는지 묻습니다. 그다음 저장소 상태를 보고 할 일을 고르므로, 중간에 멈춰도 다시 실행하면 이어집니다.
+
+| 역할 | 첫 작업 |
+| --- | --- |
+| mobile | 개발 환경(Flutter, Android Studio, protoc 등) → `danmalgi-mobile` 앱을 `mobile/`로 이전 → `docs/frontend/mobile/` 문서 작성 → 설계 확인 참여 |
+| desktop | 개발 환경(Node, yarn) → `danmalgi_win` 앱을 `desktop/`으로 이전 → `docs/frontend/desktop/` 문서 작성 → 설계 확인 참여 |
+| backend | 개발 환경(JDK 21, Go, protoc, Docker 등) → 백엔드 문서와 열린 이슈 안내 |
+
+설치는 계획을 먼저 보여 주고 승인을 받은 뒤에만 진행합니다. 관리자 권한이나 로그인이 필요한 명령(`sudo`, `gh auth login` 등)은 직접 실행하도록 안내합니다. 역할을 직접 정하려면 `/setup mobile`처럼 뒤에 붙입니다.
+
+### 3. 직접 점검하기
+
+에이전트 없이 같은 도구를 쓸 수 있습니다. Python 3.11 이상이 필요합니다.
+
+```sh
+python tool/devenv.py whoami                  # 담당 표에서 내 역할 찾기
+python tool/devenv.py check                   # 내 역할에 필요한 도구 점검
+python tool/devenv.py check --role mobile     # 역할 지정 (쉼표로 여러 개)
+python tool/devenv.py install                 # 설치 계획 보기 (실행하지 않음)
+python tool/devenv.py install --yes           # 설치
+```
+
+필요한 도구와 버전은 [`tool/requirements.toml`](tool/requirements.toml)에 있습니다.
+
+### 4. 서버 실행
 
 서버마다 실행 방법이 다릅니다. 각 서버의 README를 따르세요.
 
