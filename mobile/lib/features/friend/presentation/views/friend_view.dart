@@ -1,3 +1,5 @@
+import 'package:danmalgi_mobile/core/error/app_exception.dart';
+import 'package:danmalgi_mobile/core/error/app_message_notifier.dart';
 import 'package:danmalgi_mobile/core/extensions/date_time_extensions.dart';
 import 'package:danmalgi_mobile/core/generated/friend/v1/friend.pb.dart';
 import 'package:danmalgi_mobile/core/generated/relationship/v1/relationship.pbgrpc.dart';
@@ -42,10 +44,16 @@ class FriendView extends ConsumerWidget {
         ),
       ],
       body: RefreshIndicator(
-        onRefresh: () => Future.wait([
-          ref.refresh(friendViewModelProvider.future),
-          ref.refresh(relationshipViewModelProvider.future),
-        ]),
+        onRefresh: () async {
+          try {
+            await Future.wait([
+              ref.refresh(friendViewModelProvider.future),
+              ref.refresh(relationshipViewModelProvider.future),
+            ]);
+          } on AppException catch (e) {
+            ref.read(appMessageProvider.notifier).show(e.message);
+          }
+        },
         child: const CustomScrollView(
           physics: AlwaysScrollableScrollPhysics(),
           slivers: [
@@ -73,6 +81,7 @@ class _FriendSection extends ConsumerWidget {
         bottom: AppSpacing.s24,
       ),
       sliver: friends.when(
+        skipError: true,
         data: (state) => state.isEmpty
             ? SliverFillRemaining(
                 hasScrollBody: false,
@@ -128,7 +137,9 @@ class _FriendSection extends ConsumerWidget {
             message: '잠시 후 다시 시도해주세요.',
             actions: [
               TextButton(
-                onPressed: () => ref.invalidate(friendViewModelProvider),
+                onPressed: () => context
+                    .findAncestorStateOfType<RefreshIndicatorState>()
+                    ?.show(),
                 child: const Text('다시 시도'),
               ),
             ],

@@ -1,15 +1,14 @@
 import 'dart:async';
 
 import 'package:danmalgi_mobile/core/error/app_exception.dart';
+import 'package:danmalgi_mobile/core/error/app_message_notifier.dart';
+import 'package:danmalgi_mobile/core/extensions/ref_extensions.dart';
 import 'package:danmalgi_mobile/core/generated/dm/v1/dm.pb.dart';
-import 'package:danmalgi_mobile/core/providers/app_message_notifier.dart';
 import 'package:danmalgi_mobile/core/providers/app_user_provider.dart';
 import 'package:danmalgi_mobile/core/providers/notification_provider.dart';
 import 'package:danmalgi_mobile/features/directmessage/data/providers/direct_message_channel_repository_provider.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:fixnum/fixnum.dart';
-import 'package:flutter/widgets.dart';
-import 'package:logging/logging.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'direct_message_channel_list_view_model.g.dart';
@@ -17,14 +16,12 @@ part 'direct_message_channel_list_view_model.g.dart';
 @Riverpod()
 class DirectMessageChannelListViewModel
     extends _$DirectMessageChannelListViewModel {
-  static final _log = Logger('dm.DirectMessageChannelListViewModel');
-
   Timer? debounce;
   bool _creating = false;
 
   @override
   Future<List<DirectMessageChannelListItem>> build() async {
-    ref.watch(currentUserProvider); // Bind lifecycle to auth state
+    ref.watch(currentUserIdProvider); // Bind lifecycle to auth state
 
     ref.onDispose(() => debounce?.cancel());
 
@@ -34,17 +31,7 @@ class DirectMessageChannelListViewModel
       scheduleRefresh();
     });
 
-    AppLifecycleState? last;
-    final lifecycle = AppLifecycleListener(
-      onStateChange: (next) {
-        if (last == AppLifecycleState.paused &&
-            next == AppLifecycleState.resumed) {
-          scheduleRefresh();
-        }
-        last = next;
-      },
-    );
-    ref.onDispose(lifecycle.dispose);
+    ref.onAppRestart(scheduleRefresh);
 
     return ref
         .read(directMessageChannelRepositoryProvider)
@@ -61,13 +48,13 @@ class DirectMessageChannelListViewModel
           .read(directMessageChannelRepositoryProvider)
           .createDirectMessageChannel(friendIds: friendIds);
 
-      unawaited(refresh());
+      ref.invalidateSelf();
       return newChannel;
     } on AppException catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show(e.message);
+      ref.read(appMessageProvider.notifier).show(e.message);
       return null;
     } catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
+      ref.read(appMessageProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
       return null;
     } finally {
       _creating = false;
@@ -90,13 +77,13 @@ class DirectMessageChannelListViewModel
             extension: extension,
           );
 
-      unawaited(refresh());
+      ref.invalidateSelf();
       return newChannel;
     } on AppException catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show(e.message);
+      ref.read(appMessageProvider.notifier).show(e.message);
       return null;
     } catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
+      ref.read(appMessageProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
       return null;
     }
   }
@@ -107,30 +94,18 @@ class DirectMessageChannelListViewModel
           .read(directMessageChannelRepositoryProvider)
           .leaveDirectMessageChannel(id: id);
 
-      unawaited(refresh());
+      ref.invalidateSelf();
     } on AppException catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show(e.message);
+      ref.read(appMessageProvider.notifier).show(e.message);
     } catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
+      ref.read(appMessageProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
     }
   }
 
   void scheduleRefresh() {
     debounce?.cancel();
     debounce = Timer(const Duration(milliseconds: 800), () {
-      if (state.hasValue) refresh();
+      if (state.hasValue) ref.invalidateSelf();
     });
-  }
-
-  Future<void> refresh() async {
-    try {
-      state = AsyncData(
-        await ref
-            .read(directMessageChannelRepositoryProvider)
-            .getDirectMessageChannelList(),
-      );
-    } catch (e, st) {
-      _log.warning('Failed to refresh DM channel list', e, st);
-    }
   }
 }

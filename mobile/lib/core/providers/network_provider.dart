@@ -96,7 +96,6 @@ final directMessageServiceClientProvider = Provider<DirectMessageServiceClient>(
     return DirectMessageServiceClient(
       channel,
       interceptors: [authInterceptor, errorInterceptor, _grpcLogging],
-      options: CallOptions(timeout: Duration(seconds: 5)),
     );
   },
 );

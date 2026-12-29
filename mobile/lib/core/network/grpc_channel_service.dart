@@ -17,7 +17,7 @@ class GrpcChannelService {
       options: ChannelOptions(
         // credentials: ChannelCredentials.insecure(),
         credentials: const ChannelCredentials.secure(),
-        connectionTimeout: const Duration(seconds: 5),
+        connectTimeout: const Duration(seconds: 5),
         keepAlive: keepAlive ?? const ClientKeepAliveOptions(),
       ),
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io' show Platform;
 import 'dart:ui';
 
+import 'package:danmalgi_mobile/core/error/app_retry.dart';
 import 'package:danmalgi_mobile/core/logging/app_logging.dart';
 import 'package:danmalgi_mobile/core/logging/provider_logger.dart';
 import 'package:danmalgi_mobile/core/router/router.dart';
@@ -56,6 +57,7 @@ Future<void> main() async {
 
   runApp(
     ProviderScope(
+      retry: appRetry,
       observers: [ProviderLogger()],
       overrides: [
         sharedPreferencesProvider.overrideWith((ref) => prefs),

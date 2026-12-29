@@ -1,7 +1,7 @@
 import 'package:danmalgi_mobile/core/error/app_exception.dart';
+import 'package:danmalgi_mobile/core/error/app_message_notifier.dart';
 import 'package:danmalgi_mobile/core/extensions/date_time_extensions.dart';
 import 'package:danmalgi_mobile/core/generated/dm/v1/dm.pb.dart';
-import 'package:danmalgi_mobile/core/providers/app_message_notifier.dart';
 import 'package:danmalgi_mobile/core/providers/app_user_provider.dart';
 import 'package:danmalgi_mobile/core/router/route_paths.dart';
 import 'package:danmalgi_mobile/core/theme/app_colors.dart';
@@ -51,8 +51,15 @@ class DirectMessageChannelListView extends ConsumerWidget {
         ),
       ],
       body: RefreshIndicator(
-        onRefresh: () =>
-            ref.refresh(directMessageChannelListViewModelProvider.future),
+        onRefresh: () async {
+          try {
+            final _ = await ref.refresh(
+              directMessageChannelListViewModelProvider.future,
+            );
+          } on AppException catch (e) {
+            ref.read(appMessageProvider.notifier).show(e.message);
+          }
+        },
         child: const CustomScrollView(
           physics: AlwaysScrollableScrollPhysics(),
           slivers: [_DirectMessageSection()],
@@ -67,10 +74,11 @@ class _DirectMessageSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentUser = ref.watch(currentUserProvider);
+    final myId = ref.watch(currentUserIdProvider);
     final directMessages = ref.watch(directMessageChannelListViewModelProvider);
 
     return directMessages.when(
+      skipError: true,
       data: (items) => items.isEmpty
           ? SliverFillRemaining(
               hasScrollBody: false,
@@ -140,7 +148,7 @@ class _DirectMessageSection extends ConsumerWidget {
                       ),
                       leading: DirectMessageChannelAvatar(
                         channel: channel,
-                        myId: currentUser?.id,
+                        myId: myId,
                         radius: AppAvatarSize.md,
                       ),
                       title: Text(
@@ -242,8 +250,9 @@ class _DirectMessageSection extends ConsumerWidget {
           message: '잠시 후 다시 시도해주세요.',
           actions: [
             TextButton(
-              onPressed: () =>
-                  ref.invalidate(directMessageChannelListViewModelProvider),
+              onPressed: () => context
+                  .findAncestorStateOfType<RefreshIndicatorState>()
+                  ?.show(),
               child: const Text('다시 시도'),
             ),
           ],
@@ -280,7 +289,7 @@ Future<void> _leave(
         .read(directMessageChannelListViewModelProvider.notifier)
         .leaveDirectMessageChannel(id: channel.dmId);
   } on AppException catch (e) {
-    ref.read(appMessageNotifierProvider.notifier).show(e.message);
+    ref.read(appMessageProvider.notifier).show(e.message);
   }
 }
 
@@ -338,6 +347,7 @@ class _CreateChannelSheetState extends ConsumerState<_CreateChannelSheet> {
     final friends = ref.watch(friendViewModelProvider);
 
     return friends.when(
+      skipError: true,
       data: (state) => Column(
         mainAxisSize: MainAxisSize.min,
         children: [

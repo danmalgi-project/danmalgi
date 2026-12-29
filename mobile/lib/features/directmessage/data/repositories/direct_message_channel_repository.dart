@@ -1,5 +1,6 @@
 import 'package:danmalgi_mobile/core/generated/dm/v1/dm.pbgrpc.dart';
 import 'package:fixnum/fixnum.dart';
+import 'package:grpc/grpc_or_grpcweb.dart';
 import 'package:protobuf/well_known_types/google/protobuf/empty.pb.dart';
 
 class DirectMessageChannelRepository {
@@ -44,7 +45,12 @@ class DirectMessageChannelRepository {
       extension_4: extension,
     );
 
-    final response = await client.updateDirectMessageChannel(request);
+    final response = await client.updateDirectMessageChannel(
+      request,
+      options: imageBytes == null
+          ? null
+          : CallOptions(timeout: const Duration(seconds: 30)),
+    );
 
     return response.directMessageChannel;
   }

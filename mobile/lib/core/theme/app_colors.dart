@@ -37,6 +37,7 @@ abstract final class AppColors {
   static const surfacePrimary = _P.gray1C1C1E; // 카드 배경, 컨테이너
   static const surfaceSecondary = _P.gray272729; // 미팅 카드, 소스 필
   static const surfaceInput = _P.gray2C2C2E; // 입력 필드, 첨부 버튼
+  static const surfaceToast = _P.gray2C2C2E; // 토스트
 
   // ── Overlay ────────────────────────────────────
   static const scrim = _P.black50; // 일반 딤
