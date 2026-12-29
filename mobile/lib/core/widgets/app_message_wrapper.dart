@@ -1,4 +1,4 @@
-import 'package:danmalgi_mobile/core/providers/app_message_notifier.dart';
+import 'package:danmalgi_mobile/core/error/app_message_notifier.dart';
 import 'package:danmalgi_mobile/core/providers/app_user_provider.dart';
 import 'package:danmalgi_mobile/core/providers/notification_provider.dart';
 import 'package:danmalgi_mobile/core/theme/app_dimens.dart';
@@ -20,7 +20,7 @@ class AppMessageWrapper extends ConsumerWidget {
       ref.watch(notificationPermissionProvider);
     }
 
-    ref.listen(appMessageNotifierProvider, (previous, next) {
+    ref.listen(appMessageProvider, (previous, next) {
       if (next != null) {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -28,7 +28,7 @@ class AppMessageWrapper extends ConsumerWidget {
             content: Text(next),
             padding: const EdgeInsets.symmetric(
               horizontal: AppSpacing.s20,
-              vertical: AppSpacing.s2,
+              vertical: AppSpacing.s16,
             ),
           ),
         );

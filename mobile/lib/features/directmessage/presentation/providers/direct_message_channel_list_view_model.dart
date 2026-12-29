@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:danmalgi_mobile/core/error/app_exception.dart';
+import 'package:danmalgi_mobile/core/error/app_message_notifier.dart';
 import 'package:danmalgi_mobile/core/extensions/ref_extensions.dart';
 import 'package:danmalgi_mobile/core/generated/dm/v1/dm.pb.dart';
-import 'package:danmalgi_mobile/core/providers/app_message_notifier.dart';
 import 'package:danmalgi_mobile/core/providers/app_user_provider.dart';
 import 'package:danmalgi_mobile/core/providers/notification_provider.dart';
 import 'package:danmalgi_mobile/features/directmessage/data/providers/direct_message_channel_repository_provider.dart';
@@ -51,10 +51,10 @@ class DirectMessageChannelListViewModel
       ref.invalidateSelf();
       return newChannel;
     } on AppException catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show(e.message);
+      ref.read(appMessageProvider.notifier).show(e.message);
       return null;
     } catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
+      ref.read(appMessageProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
       return null;
     } finally {
       _creating = false;
@@ -80,10 +80,10 @@ class DirectMessageChannelListViewModel
       ref.invalidateSelf();
       return newChannel;
     } on AppException catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show(e.message);
+      ref.read(appMessageProvider.notifier).show(e.message);
       return null;
     } catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
+      ref.read(appMessageProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
       return null;
     }
   }
@@ -96,9 +96,9 @@ class DirectMessageChannelListViewModel
 
       ref.invalidateSelf();
     } on AppException catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show(e.message);
+      ref.read(appMessageProvider.notifier).show(e.message);
     } catch (e) {
-      ref.read(appMessageNotifierProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
+      ref.read(appMessageProvider.notifier).show("알 수 없는 오류가 발생했습니다.");
     }
   }
 

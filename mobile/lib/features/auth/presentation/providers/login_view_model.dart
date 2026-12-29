@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:danmalgi_mobile/core/error/app_exception.dart';
-import 'package:danmalgi_mobile/core/providers/app_message_notifier.dart';
+import 'package:danmalgi_mobile/core/error/app_message_notifier.dart';
 import 'package:danmalgi_mobile/core/session/device_id.dart';
 import 'package:danmalgi_mobile/core/session/session_notifier.dart';
 import 'package:danmalgi_mobile/features/auth/data/providers/auth_provider.dart';
@@ -36,7 +36,7 @@ class LoginViewModel extends _$LoginViewModel {
     if (!ref.mounted) return;
     if (result case AsyncError(:final error)) {
       ref
-          .read(appMessageNotifierProvider.notifier)
+          .read(appMessageProvider.notifier)
           .show(error is AppException ? error.message : '로그인에 실패했습니다.');
     }
     state = result;
