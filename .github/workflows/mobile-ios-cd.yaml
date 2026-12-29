@@ -2,12 +2,13 @@ name: TestFlight (iOS)
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'v*'
 
 permissions:
   contents: read
+
+defaults:
+  run:
+    working-directory: mobile
 
 concurrency:
   group: ios-cd
@@ -27,7 +28,7 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-          working-directory: ios
+          working-directory: mobile/ios
 
       - uses: subosito/flutter-action@v2
         with:
@@ -51,11 +52,11 @@ jobs:
         run: dart run build_runner build --delete-conflicting-outputs
 
       - name: Install CocoaPods dependencies
-        working-directory: ios
+        working-directory: mobile/ios
         run: bundle exec pod install --repo-update
 
       - name: Install signing assets (fastlane match)
-        working-directory: ios
+        working-directory: mobile/ios
         env:
           MATCH_GIT_URL:                 ${{ secrets.MATCH_GIT_URL }}
           MATCH_GIT_BASIC_AUTHORIZATION: ${{ secrets.MATCH_GIT_BASIC_AUTHORIZATION }}
@@ -68,18 +69,18 @@ jobs:
       - name: Build IPA
         run: |
           flutter build ipa --release \
-            --build-number=${{ github.run_number }} \
+            --build-number=$((${{ github.run_number }} + 100)) \
             --export-options-plist=ios/ExportOptions.plist
 
       - name: Upload to TestFlight
-        working-directory: ios
+        working-directory: mobile/ios
         env:
           ASC_KEY_ID:    ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8:    ${{ secrets.ASC_KEY_P8 }}
           CHANGELOG:     ${{ github.event.head_commit.message || github.sha }}
         run: |
-          IPA=$(ls "$GITHUB_WORKSPACE"/build/ios/ipa/*.ipa | head -n1)
+          IPA=$(ls "$GITHUB_WORKSPACE"/mobile/build/ios/ipa/*.ipa | head -n1)
           echo "Uploading: $IPA"
           bundle exec fastlane ios upload ipa:"$IPA"
 
@@ -88,7 +89,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: podfile-lock
-          path: ios/Podfile.lock
+          path: mobile/ios/Podfile.lock
 
       - name: Upload logs on failure
         if: failure()
@@ -97,5 +98,5 @@ jobs:
           name: ios-build-logs
           path: |
             ~/Library/Logs/gym
-            build/ios/logs
+            mobile/build/ios/logs
           if-no-files-found: ignore

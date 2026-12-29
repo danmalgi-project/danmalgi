@@ -10,16 +10,17 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           bundler-cache: true
-          working-directory: ios
+          working-directory: mobile/ios
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.47.0'
           cache: true
       - run: flutter pub get
+        working-directory: mobile
       - name: Update pods
-        working-directory: ios
+        working-directory: mobile/ios
         run: bundle exec pod update --repo-update
       - uses: actions/upload-artifact@v4
         with:
           name: Podfile.lock
-          path: ios/Podfile.lock
+          path: mobile/ios/Podfile.lock

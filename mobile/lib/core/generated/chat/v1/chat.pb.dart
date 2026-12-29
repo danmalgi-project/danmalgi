@@ -385,13 +385,7 @@ class SendMessageRequest extends $pb.GeneratedMessage {
 
 /// ReceiveMessage
 class ReceiveMessageRequest extends $pb.GeneratedMessage {
-  factory ReceiveMessageRequest({
-    $fixnum.Int64? channelId,
-  }) {
-    final result = create();
-    if (channelId != null) result.channelId = channelId;
-    return result;
-  }
+  factory ReceiveMessageRequest() => create();
 
   ReceiveMessageRequest._();
 
@@ -406,7 +400,6 @@ class ReceiveMessageRequest extends $pb.GeneratedMessage {
       _omitMessageNames ? '' : 'ReceiveMessageRequest',
       package: const $pb.PackageName(_omitMessageNames ? '' : 'chat.v1'),
       createEmptyInstance: create)
-    ..aInt64(1, _omitFieldNames ? '' : 'channelId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -428,15 +421,6 @@ class ReceiveMessageRequest extends $pb.GeneratedMessage {
   static ReceiveMessageRequest getDefault() => _defaultInstance ??=
       $pb.GeneratedMessage.$_defaultFor<ReceiveMessageRequest>(create);
   static ReceiveMessageRequest? _defaultInstance;
-
-  @$pb.TagNumber(1)
-  $fixnum.Int64 get channelId => $_getI64(0);
-  @$pb.TagNumber(1)
-  set channelId($fixnum.Int64 value) => $_setInt64(0, value);
-  @$pb.TagNumber(1)
-  $core.bool hasChannelId() => $_has(0);
-  @$pb.TagNumber(1)
-  void clearChannelId() => $_clearField(1);
 }
 
 class ReceiveMessageResponse extends $pb.GeneratedMessage {
@@ -508,6 +492,75 @@ class ReceiveMessageResponse extends $pb.GeneratedMessage {
   $core.bool hasStatus() => $_has(1);
   @$pb.TagNumber(2)
   void clearStatus() => $_clearField(2);
+}
+
+/// MarkAsRead
+/// 읽은 위치는 앞으로만 이동한다. 기존 위치 이하의 message_id 는 무시된다.
+/// 방에 들어갔을 때, 보고 있는 방에서 새 메시지를 받았을 때 최신 메시지 ID 로 호출한다.
+class MarkAsReadRequest extends $pb.GeneratedMessage {
+  factory MarkAsReadRequest({
+    $fixnum.Int64? channelId,
+    $fixnum.Int64? messageId,
+  }) {
+    final result = create();
+    if (channelId != null) result.channelId = channelId;
+    if (messageId != null) result.messageId = messageId;
+    return result;
+  }
+
+  MarkAsReadRequest._();
+
+  factory MarkAsReadRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromBuffer(data, registry);
+  factory MarkAsReadRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      create()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'MarkAsReadRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'chat.v1'),
+      createEmptyInstance: create)
+    ..aInt64(1, _omitFieldNames ? '' : 'channelId')
+    ..aInt64(2, _omitFieldNames ? '' : 'messageId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkAsReadRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkAsReadRequest copyWith(void Function(MarkAsReadRequest) updates) =>
+      super.copyWith((message) => updates(message as MarkAsReadRequest))
+          as MarkAsReadRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  static MarkAsReadRequest create() => MarkAsReadRequest._();
+  @$core.override
+  MarkAsReadRequest createEmptyInstance() => create();
+  @$core.pragma('dart2js:noInline')
+  static MarkAsReadRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MarkAsReadRequest>(create);
+  static MarkAsReadRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get channelId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set channelId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasChannelId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearChannelId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get messageId => $_getI64(1);
+  @$pb.TagNumber(2)
+  set messageId($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMessageId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMessageId() => $_clearField(2);
 }
 
 /// model

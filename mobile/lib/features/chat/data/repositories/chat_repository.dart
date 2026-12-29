@@ -70,7 +70,7 @@ class ChatRepository {
   }
 
   Stream<Message> receiveMessage({required int channelId}) {
-    final request = pb.ReceiveMessageRequest(channelId: Int64(channelId));
+    final request = pb.ReceiveMessageRequest();
 
     return client
         .receiveMessage(request)

@@ -76,15 +76,17 @@ class GetDirectMessageChannelListResponse extends $pb.GeneratedMessage {
   $pb.PbList<DirectMessageChannelListItem> get items => $_getList(0);
 }
 
-/// 채널 목록 아이템. last_message 는 목록 응답에서만 제공된다.
+/// 채널 목록 아이템. last_message, unread_count 는 목록 응답에서만 제공된다.
 class DirectMessageChannelListItem extends $pb.GeneratedMessage {
   factory DirectMessageChannelListItem({
     DirectMessageChannel? channel,
     LastMessage? lastMessage,
+    $core.int? unreadCount,
   }) {
     final result = create();
     if (channel != null) result.channel = channel;
     if (lastMessage != null) result.lastMessage = lastMessage;
+    if (unreadCount != null) result.unreadCount = unreadCount;
     return result;
   }
 
@@ -105,6 +107,7 @@ class DirectMessageChannelListItem extends $pb.GeneratedMessage {
         subBuilder: DirectMessageChannel.create)
     ..aOM<LastMessage>(2, _omitFieldNames ? '' : 'lastMessage',
         subBuilder: LastMessage.create)
+    ..aI(3, _omitFieldNames ? '' : 'unreadCount')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -150,6 +153,15 @@ class DirectMessageChannelListItem extends $pb.GeneratedMessage {
   void clearLastMessage() => $_clearField(2);
   @$pb.TagNumber(2)
   LastMessage ensureLastMessage() => $_ensure(1);
+
+  @$pb.TagNumber(3)
+  $core.int get unreadCount => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set unreadCount($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasUnreadCount() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearUnreadCount() => $_clearField(3);
 }
 
 /// GetDirectMessageChannel

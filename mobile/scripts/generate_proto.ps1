@@ -3,7 +3,7 @@
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $RootDir = Split-Path -Parent $ScriptDir
 
-$ProtoDir = "$RootDir\proto"
+$ProtoDir = (Resolve-Path "$RootDir\..\proto\danmalgi").Path
 $OutDir = "$RootDir\lib\core\generated"
 
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null

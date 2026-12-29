@@ -1,17 +1,27 @@
-name: PR Check
+name: Mobile PR Check
 
 on:
   pull_request:
     branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-pr-check.yaml"
   push:
     branches: [main]
+    paths:
+      - "mobile/**"
+      - ".github/workflows/mobile-pr-check.yaml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: mobile
+
 concurrency:
-  group: pr-check-${{ github.ref }}
+  group: mobile-pr-check-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

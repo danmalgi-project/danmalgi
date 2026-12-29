@@ -76,6 +76,14 @@ class ChatServiceClient extends $grpc.Client {
         options: options);
   }
 
+  /// MarkAsRead marks messages in a channel as read up to the given message.
+  $grpc.ResponseFuture<$1.Empty> markAsRead(
+    $0.MarkAsReadRequest request, {
+    $grpc.CallOptions? options,
+  }) {
+    return $createUnaryCall(_$markAsRead, request, options: options);
+  }
+
   // method descriptors
 
   static final _$getPreviousMessages = $grpc.ClientMethod<
@@ -103,6 +111,11 @@ class ChatServiceClient extends $grpc.Client {
           '/chat.v1.ChatService/ReceiveMessage',
           ($0.ReceiveMessageRequest value) => value.writeToBuffer(),
           $0.ReceiveMessageResponse.fromBuffer);
+  static final _$markAsRead =
+      $grpc.ClientMethod<$0.MarkAsReadRequest, $1.Empty>(
+          '/chat.v1.ChatService/MarkAsRead',
+          ($0.MarkAsReadRequest value) => value.writeToBuffer(),
+          $1.Empty.fromBuffer);
 }
 
 @$pb.GrpcServiceName('chat.v1.ChatService')
@@ -152,6 +165,13 @@ abstract class ChatServiceBase extends $grpc.Service {
         ($core.List<$core.int> value) =>
             $0.ReceiveMessageRequest.fromBuffer(value),
         ($0.ReceiveMessageResponse value) => value.writeToBuffer()));
+    $addMethod($grpc.ServiceMethod<$0.MarkAsReadRequest, $1.Empty>(
+        'MarkAsRead',
+        markAsRead_Pre,
+        false,
+        false,
+        ($core.List<$core.int> value) => $0.MarkAsReadRequest.fromBuffer(value),
+        ($1.Empty value) => value.writeToBuffer()));
   }
 
   $async.Future<$0.GetPreviousMessagesResponse> getPreviousMessages_Pre(
@@ -195,4 +215,12 @@ abstract class ChatServiceBase extends $grpc.Service {
 
   $async.Stream<$0.ReceiveMessageResponse> receiveMessage(
       $grpc.ServiceCall call, $0.ReceiveMessageRequest request);
+
+  $async.Future<$1.Empty> markAsRead_Pre($grpc.ServiceCall $call,
+      $async.Future<$0.MarkAsReadRequest> $request) async {
+    return markAsRead($call, await $request);
+  }
+
+  $async.Future<$1.Empty> markAsRead(
+      $grpc.ServiceCall call, $0.MarkAsReadRequest request);
 }

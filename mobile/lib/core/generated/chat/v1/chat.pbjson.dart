@@ -125,14 +125,15 @@ final $typed_data.Uint8List sendMessageRequestDescriptor = $convert.base64Decode
 @$core.Deprecated('Use receiveMessageRequestDescriptor instead')
 const ReceiveMessageRequest$json = {
   '1': 'ReceiveMessageRequest',
-  '2': [
-    {'1': 'channel_id', '3': 1, '4': 1, '5': 3, '10': 'channelId'},
+  '9': [
+    {'1': 1, '2': 2},
   ],
+  '10': ['channel_id'],
 };
 
 /// Descriptor for `ReceiveMessageRequest`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List receiveMessageRequestDescriptor = $convert.base64Decode(
-    'ChVSZWNlaXZlTWVzc2FnZVJlcXVlc3QSHQoKY2hhbm5lbF9pZBgBIAEoA1IJY2hhbm5lbElk');
+final $typed_data.Uint8List receiveMessageRequestDescriptor = $convert
+    .base64Decode('ChVSZWNlaXZlTWVzc2FnZVJlcXVlc3RKBAgBEAJSCmNoYW5uZWxfaWQ=');
 
 @$core.Deprecated('Use receiveMessageResponseDescriptor instead')
 const ReceiveMessageResponse$json = {
@@ -162,6 +163,20 @@ final $typed_data.Uint8List receiveMessageResponseDescriptor = $convert.base64De
     'ChZSZWNlaXZlTWVzc2FnZVJlc3BvbnNlEioKB21lc3NhZ2UYASABKAsyEC5jaGF0LnYxLk1lc3'
     'NhZ2VSB21lc3NhZ2USLgoGc3RhdHVzGAIgASgOMhYuY2hhdC52MS5NZXNzYWdlU3RhdHVzUgZz'
     'dGF0dXM=');
+
+@$core.Deprecated('Use markAsReadRequestDescriptor instead')
+const MarkAsReadRequest$json = {
+  '1': 'MarkAsReadRequest',
+  '2': [
+    {'1': 'channel_id', '3': 1, '4': 1, '5': 3, '10': 'channelId'},
+    {'1': 'message_id', '3': 2, '4': 1, '5': 3, '10': 'messageId'},
+  ],
+};
+
+/// Descriptor for `MarkAsReadRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List markAsReadRequestDescriptor = $convert.base64Decode(
+    'ChFNYXJrQXNSZWFkUmVxdWVzdBIdCgpjaGFubmVsX2lkGAEgASgDUgljaGFubmVsSWQSHQoKbW'
+    'Vzc2FnZV9pZBgCIAEoA1IJbWVzc2FnZUlk');
 
 @$core.Deprecated('Use messageDescriptor instead')
 const Message$json = {

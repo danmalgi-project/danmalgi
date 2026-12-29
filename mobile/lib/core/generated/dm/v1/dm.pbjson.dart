@@ -56,15 +56,20 @@ const DirectMessageChannelListItem$json = {
       '6': '.dm.v1.LastMessage',
       '10': 'lastMessage'
     },
+    {'1': 'unread_count', '3': 3, '4': 1, '5': 5, '10': 'unreadCount'},
   ],
+  '9': [
+    {'1': 4, '2': 5},
+  ],
+  '10': ['unread_count_truncated'],
 };
 
 /// Descriptor for `DirectMessageChannelListItem`. Decode as a `google.protobuf.DescriptorProto`.
-final $typed_data.Uint8List directMessageChannelListItemDescriptor =
-    $convert.base64Decode(
-        'ChxEaXJlY3RNZXNzYWdlQ2hhbm5lbExpc3RJdGVtEjUKB2NoYW5uZWwYASABKAsyGy5kbS52MS'
-        '5EaXJlY3RNZXNzYWdlQ2hhbm5lbFIHY2hhbm5lbBI1CgxsYXN0X21lc3NhZ2UYAiABKAsyEi5k'
-        'bS52MS5MYXN0TWVzc2FnZVILbGFzdE1lc3NhZ2U=');
+final $typed_data.Uint8List directMessageChannelListItemDescriptor = $convert.base64Decode(
+    'ChxEaXJlY3RNZXNzYWdlQ2hhbm5lbExpc3RJdGVtEjUKB2NoYW5uZWwYASABKAsyGy5kbS52MS'
+    '5EaXJlY3RNZXNzYWdlQ2hhbm5lbFIHY2hhbm5lbBI1CgxsYXN0X21lc3NhZ2UYAiABKAsyEi5k'
+    'bS52MS5MYXN0TWVzc2FnZVILbGFzdE1lc3NhZ2USIQoMdW5yZWFkX2NvdW50GAMgASgFUgt1bn'
+    'JlYWRDb3VudEoECAQQBVIWdW5yZWFkX2NvdW50X3RydW5jYXRlZA==');
 
 @$core.Deprecated('Use getDirectMessageChannelRequestDescriptor instead')
 const GetDirectMessageChannelRequest$json = {
