@@ -9,6 +9,7 @@
 
 - 모노레포 구성: `backend/{api,chat,signaling}`, `mobile/`, `desktop/`, `docs/`
 - 루트 README에 소개, 기능, 아키텍처, 기술 스택, 시작하기, 협업 규칙 추가
+- 모바일 앱을 `danmalgi-mobile` 저장소에서 커밋 이력과 함께 `mobile/`로 이전
 
 ### 변경
 

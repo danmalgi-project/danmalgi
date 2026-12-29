@@ -9,7 +9,7 @@ Windows 또는 macOS에서 Android/iOS 앱을 실행하기 위해 필요한 초�
 | --- | --- |
 | Dart SDK | `^3.9.2` |
 | 지원하는 모바일 플랫폼 | Android, iOS |
-| Proto 원본 | `proto/` Git 서브모듈 |
+| Proto 원본 | 저장소 루트의 `proto/danmalgi/` |
 | gRPC 생성 결과 | `lib/core/generated/` |
 | Freezed 생성 결과 | 각 모델 옆의 `*.freezed.dart` |
 | Firebase 프로젝트 ID | `danmalgi` |
@@ -33,21 +33,19 @@ Windows 또는 macOS에서 Android/iOS 앱을 실행하기 위해 필요한 초�
 
 ## 저장소 받기
 
-`proto/`가 Git 서브모듈이므로 가능하면 처음부터 서브모듈을 함께 clone합니다.
+앱은 모노레포의 `mobile/`에 있습니다. 이 문서에서 프로젝트 루트는 `mobile/`을 뜻하며,
+이후 명령은 모두 `mobile/`에서 실행합니다.
 
 ```bash
-git clone --recurse-submodules <repository-url>
-cd danmalgi-mobile
+git clone https://github.com/danmalgi-project/danmalgi.git
+cd danmalgi/mobile
 ```
 
-이미 clone한 저장소라면 프로젝트 루트에서 다음 명령을 실행합니다.
+푸시 전에 검사를 자동으로 실행하도록 Git hook을 등록합니다.
 
 ```bash
-git submodule update --init --recursive
+git config core.hooksPath mobile/.githooks
 ```
-
-`proto/` 아래에 `auth`, `chat`, `dm`, `friend`, `relationship`, `signaling`,
-`user` 등의 디렉터리가 생성되었는지 확인합니다.
 
 ---
 
@@ -82,7 +80,6 @@ flutter doctor --android-licenses
 프로젝트 루트에서 실행합니다.
 
 ```powershell
-git submodule update --init --recursive
 flutter pub get
 ```
 
@@ -157,7 +154,7 @@ Get-Command protoc-gen-dart
 
 ### 5. gRPC 코드 생성
 
-프로젝트에 포함된 PowerShell 스크립트는 모든 `proto/**/*.proto` 파일을 읽어
+프로젝트에 포함된 PowerShell 스크립트는 저장소 루트의 `proto/danmalgi/`에 있는 모든 proto 파일을 읽어
 `lib/core/generated/`에 Dart 메시지와 gRPC 클라이언트를 생성합니다.
 
 ```powershell
@@ -172,8 +169,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\generate_proto.ps1
 - `*.pbjson.dart`
 
 이 저장소는 gRPC 생성 결과를 Git으로 추적합니다. Proto가 변경되어 생성 결과가
-달라졌다면 `proto` 서브모듈 커밋과 `lib/core/generated/`의 변경 내용을 함께
-커밋합니다.
+달라졌다면 proto 변경과 `lib/core/generated/`의 변경 내용을 같은 커밋에
+담습니다.
 
 ### 6. Freezed 코드 생성
 
@@ -301,7 +298,6 @@ sudo softwareupdate --install-rosetta --agree-to-license
 프로젝트 루트에서 실행합니다.
 
 ```bash
-git submodule update --init --recursive
 flutter pub get
 ```
 
@@ -367,8 +363,8 @@ chmod +x scripts/generate_proto.sh
 ./scripts/generate_proto.sh
 ```
 
-스크립트는 `proto/`의 모든 proto 파일을 읽어 `lib/core/generated/`에 생성합니다.
-Proto가 변경되었다면 `proto` 서브모듈 커밋과 생성 결과를 함께 커밋합니다.
+스크립트는 저장소 루트의 `proto/danmalgi/`에 있는 모든 proto 파일을 읽어 `lib/core/generated/`에 생성합니다.
+Proto가 변경되었다면 proto 변경과 생성 결과를 같은 커밋에 담습니다.
 
 ### 6. Freezed 코드 생성
 
