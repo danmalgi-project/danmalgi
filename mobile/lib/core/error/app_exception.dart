@@ -4,6 +4,10 @@ part 'app_exception.freezed.dart';
 
 @freezed
 sealed class AppException with _$AppException implements Exception {
+  const AppException._();
+
+  bool get isTransient => this is _Network || this is _Timeout;
+
   // 네트워크 단절 (개발 서버 다운 등)
   const factory AppException.network({
     @Default('네트워크 연결이 끊겼습니다.') String message,
