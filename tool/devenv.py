@@ -13,6 +13,7 @@ ROLE 은 backend, mobile, desktop 중 하나 이상(쉼표로 구분). 생략하
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import os
 import re
 import shutil
@@ -117,22 +118,67 @@ class Tool:
     note: str | None = None
 
     def required_version(self) -> str | None:
+        """version_from 의 file(glob)에 맞는 파일들에서 읽은 버전 중 가장 높은 것. 없으면 version."""
         src = self.version_from
         if src:
-            path = ROOT / src["file"]
-            if path.exists():
-                m = re.search(src["regex"], path.read_text(encoding="utf-8"), re.M)
-                if m:
-                    return m.group(1)
+            found = [m.group(1) for path in ROOT.glob(src["file"]) if path.is_file()
+                     if (m := re.search(src["regex"], path.read_text(encoding="utf-8"), re.M))]
+            if found:
+                return max(found, key=version_key)
         return self.version
 
 
-def load_tools(roles: list[str]) -> list[Tool]:
+def load_requirements() -> tuple[list[Tool], dict[str, list[str]]]:
     data = tomllib.loads((ROOT / "tool" / "requirements.toml").read_text(encoding="utf-8"))
-    tools = [Tool(name=name, **spec) for name, spec in data["tool"].items()]
+    return [Tool(name=name, **spec) for name, spec in data["tool"].items()], data.get("markers", {})
+
+
+def load_tools(roles: list[str]) -> list[Tool]:
     wanted = {"common", *roles}
-    return [t for t in tools
+    return [t for t in load_requirements()[0]
             if wanted & set(t.roles) and (t.os is None or current_os() in t.os)]
+
+
+# --- 프로젝트 표지 -----------------------------------------------------------
+
+# 프로젝트가 있다는 표시가 되는 파일. 이 이름의 파일이 생기면 requirements.toml 의 [markers] 로 필요한 도구를 찾는다.
+MARKER = re.compile(
+    r"(^|/)(go\.mod|build\.gradle(\.kts)?|pom\.xml|pubspec\.yaml|package\.json|deno\.json|"
+    r"Cargo\.toml|pyproject\.toml|requirements\.txt|Pipfile|Gemfile|Podfile|Package\.swift|"
+    r"CMakeLists\.txt|[^/]+\.csproj|Makefile|Dockerfile|(docker-)?compose\.ya?ml|\.nvmrc|\.tool-versions)$")
+
+
+def project_files() -> list[str]:
+    """추적 중이거나 새로 추가된(ignore 되지 않은) 파일 목록. 복사만 하고 아직 커밋하지 않은 앱도 잡는다."""
+    out = run_text(["git", "-C", str(ROOT), "ls-files", "--cached", "--others", "--exclude-standard"])
+    return out.splitlines() if out else []
+
+
+def role_of(path: str) -> str:
+    top = path.split("/", 1)[0]
+    return top if top in ROLES else "common"
+
+
+def coverage_gaps(roles: list[str] | None = None) -> list[str]:
+    """requirements.toml 에 반영되지 않은 프로젝트. roles 를 주면 그 역할(과 common)의 프로젝트만 본다."""
+    tools, markers = load_requirements()
+    by_name = {t.name: t for t in tools}
+    gaps = []
+    for path in project_files():
+        role = role_of(path)
+        if not MARKER.search(path) or (roles and role not in {"common", *roles}):
+            continue
+        pattern = next((p for p in markers if fnmatch.fnmatchcase(path, p)), None)
+        if pattern is None:
+            gaps.append(f"{path}: [markers] 에 이 프로젝트에 필요한 도구가 없다")
+            continue
+        for name in markers[pattern]:
+            tool = by_name.get(name)
+            if tool is None:
+                gaps.append(f"{path}: [tool.{name}] 이 없다")
+            elif role not in tool.roles and "common" not in tool.roles:
+                gaps.append(f"{path}: [tool.{name}] 의 roles 에 {role} 역할이 없다")
+    return gaps
 
 
 def version_key(v: str) -> tuple[int, ...]:
@@ -231,7 +277,12 @@ def cmd_check(args) -> int:
         print(describe(tool, st))
         bad += st.state != "ok"
     print("모두 준비됨" if not bad else f"준비 안 된 도구 {bad}개. `python tool/devenv.py install` 로 설치 계획을 본다.")
-    return 1 if bad else 0
+    gaps = coverage_gaps(roles)
+    if gaps:
+        print("\ntool/requirements.toml 에 반영되지 않은 프로젝트")
+        for gap in gaps:
+            print(f"  - {gap}")
+    return 1 if bad or gaps else 0
 
 
 def cmd_install(args) -> int:

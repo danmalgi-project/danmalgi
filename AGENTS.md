@@ -54,7 +54,8 @@ danmalgi/
 
 ## 개발 환경과 skill
 
-- 필요한 도구와 버전은 `tool/requirements.toml` 한 곳에 둔다. 도구가 바뀌면 이 파일을 고치고, 버전은 가능하면 프로젝트 파일(`go.mod`, `build.gradle` 등)에서 읽게 한다. `python tool/devenv.py check`로 점검하고 `python -m unittest discover -s tool`로 도구 자체를 테스트한다.
+- 필요한 도구와 버전은 `tool/requirements.toml` 한 곳에 둔다. 버전은 가능하면 프로젝트 파일(`go.mod`, `build.gradle` 등)에서 읽게 해서, 그 파일이 바뀌면 요구 버전도 따라가게 한다.
+- 프로젝트를 추가하거나 빌드 도구를 바꾸는 PR은 `tool/requirements.toml`도 함께 고친다. 빠뜨리면 `python tool/devenv.py check`가 "반영되지 않은 프로젝트"로 알리고 `python -m unittest discover -s tool`이 실패한다.
 - skill 본문은 `.agents/skills/<이름>/SKILL.md`에 하나만 둔다. Codex는 이곳을 읽는다. Claude Code용 `.claude/skills/<이름>/SKILL.md`에는 같은 frontmatter와 본문을 가리키는 한 줄만 둔다. 두 곳의 frontmatter가 같은지는 `tool/test_skills.py`가 확인한다.
   - `setup`: 역할별 개발 환경 점검·설치
   - `onboard`: 처음 합류한 팀원 안내 (사용자 확인 → setup → 앱 이전 → 문서 → 설계 참여)

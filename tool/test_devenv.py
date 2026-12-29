@@ -2,6 +2,7 @@
 
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -34,8 +35,23 @@ class RequirementsTest(unittest.TestCase):
         for tool in devenv.load_tools(list(devenv.ROLES)):
             src = tool.version_from
             if src and src["file"].startswith("backend/"):
-                text = (devenv.ROOT / src["file"]).read_text(encoding="utf-8")
-                self.assertRegex(text, re.compile(src["regex"], re.M), tool.name)
+                files = list(devenv.ROOT.glob(src["file"]))
+                self.assertTrue(files, tool.name)
+                for path in files:
+                    self.assertRegex(path.read_text(encoding="utf-8"), re.compile(src["regex"], re.M), path)
+
+    def test_highest_version_among_matching_files_is_required(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, version in (("a", "1.24.3"), ("b", "1.25.0"), ("c/d", "1.9")):
+                (Path(tmp) / name).mkdir(parents=True)
+                (Path(tmp) / name / "go.mod").write_text(f"module x\n\ngo {version}\n", encoding="utf-8")
+            tool = devenv.Tool(name="go", roles=["backend"], version="1.0",
+                               version_from={"file": "**/go.mod", "regex": r"^go (\S+)"})
+            with mock.patch.object(devenv, "ROOT", Path(tmp)):
+                self.assertEqual(tool.required_version(), "1.25.0")
+            tool.version_from["file"] = "none/**/go.mod"
+            with mock.patch.object(devenv, "ROOT", Path(tmp)):
+                self.assertEqual(tool.required_version(), "1.0")
 
     def test_every_tool_has_an_install_path_on_every_os(self):
         for osname in ("windows", "macos", "linux"):
@@ -44,6 +60,34 @@ class RequirementsTest(unittest.TestCase):
                     st = devenv.Status("missing", None, tool.required_version())
                     has_cmd = devenv.install_command(tool, st) is not None
                     self.assertTrue(has_cmd or "manual" in tool.install, f"{osname}: {tool.name}")
+
+
+class CoverageTest(unittest.TestCase):
+    def gaps(self, files, roles=None):
+        with mock.patch.object(devenv, "project_files", return_value=files):
+            return devenv.coverage_gaps(roles)
+
+    def test_every_project_in_the_repository_is_covered(self):
+        self.assertEqual(devenv.coverage_gaps(), [])
+
+    def test_known_projects_are_covered(self):
+        self.assertEqual(self.gaps(["backend/new/go.mod", "backend/new/Dockerfile", "mobile/pubspec.yaml",
+                                    "mobile/android/app/build.gradle.kts", "mobile/ios/Podfile",
+                                    "desktop/package.json", "README.md", "mobile/lib/main.dart"]), [])
+
+    def test_new_kind_of_project_is_reported(self):
+        gaps = self.gaps(["desktop/src-tauri/Cargo.toml"])
+        self.assertEqual(len(gaps), 1)
+        self.assertIn("desktop/src-tauri/Cargo.toml", gaps[0])
+
+    def test_tool_missing_from_the_project_role_is_reported(self):
+        gaps = self.gaps(["mobile/tools/go.mod"])
+        self.assertEqual(len(gaps), 1)
+        self.assertIn("[tool.go]", gaps[0])
+
+    def test_only_selected_roles_are_checked(self):
+        self.assertEqual(self.gaps(["desktop/Cargo.toml"], roles=["backend"]), [])
+        self.assertEqual(len(self.gaps(["desktop/Cargo.toml"], roles=["desktop"])), 1)
 
 
 class StatusTest(unittest.TestCase):

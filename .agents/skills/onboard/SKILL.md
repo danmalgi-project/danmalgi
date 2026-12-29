@@ -59,15 +59,16 @@ backend는 이미 모노레포로 옮겨져 있다. `docs/backend/README.md`와 
 8. **문서와 지침.**
    - 앱 안의 문서는 `docs/frontend/<앱>/`으로 옮긴다. 앱 디렉터리에는 `docs/`를 두지 않는다. 앱 루트의 README는 실행 방법을 짧게 쓰고 `docs/frontend/<앱>/`을 가리키게 한다.
    - 원본의 에이전트 지침(CLAUDE.md, AGENTS.md 등)은 앱에만 해당하는 규칙만 남겨 `<앱>/CLAUDE.md`로 둔다.
-9. **검증.** 담당자 앞에서 실제로 돌리고 결과를 보여 준다. 실패하면 원인을 고친다.
+9. **개발 도구 목록.** `python tool/devenv.py check --role <앱>`에 반영되지 않은 프로젝트가 나오면, setup의 "도구 목록 갱신" 단계대로 `tool/requirements.toml`을 고쳐 같은 브랜치에 넣는다. 원본의 CI 설정과 README에 적힌 도구도 빠지지 않았는지 본다.
+10. **검증.** 담당자 앞에서 실제로 돌리고 결과를 보여 준다. 실패하면 원인을 고친다.
    - mobile: `flutter pub get`, `flutter analyze`, `flutter test`
    - desktop: `yarn install`, `yarn typecheck`, `yarn lint`, `yarn build`
    - 두 앱 공통: `git status --ignored`로 시크릿과 빌드 산출물이 추적되지 않는지 확인한다.
-10. **저장소 문서 갱신.**
+11. **저장소 문서 갱신.**
     - `AGENTS.md`의 "`mobile/`, `desktop/`은 아직 비어 있다" 줄
     - `README.md`의 구조와 시작하기
     - `CHANGELOG.md`의 Unreleased
-11. **마무리.** 바뀐 내용을 요약한다. 사용자가 요청하면 커밋하고 `main`으로 PR을 연다. 루트 파일을 바꿨으므로 다른 담당자에게도 리뷰를 요청한다.
+12. **마무리.** 바뀐 내용을 요약한다. 사용자가 요청하면 커밋하고 `main`으로 PR을 연다. 루트 파일을 바꿨으므로 다른 담당자에게도 리뷰를 요청한다.
 
 ## 6. 앱 문서
 
