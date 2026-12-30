@@ -117,8 +117,8 @@ cd danmalgi
 
 | 역할 | 첫 작업 |
 | --- | --- |
-| mobile | 개발 환경(Flutter, Android Studio, protoc 등) → `danmalgi-mobile` 앱을 `mobile/`로 이전 → `docs/frontend/mobile/` 문서 작성 → 설계 확인 참여 |
-| desktop | 개발 환경(Node, yarn) → `danmalgi_win` 앱을 `desktop/`으로 이전 → `docs/frontend/desktop/` 문서 작성 → 설계 확인 참여 |
+| mobile | 개발 환경(Flutter, Android Studio, protoc 등) → `danmalgi-mobile` 앱을 `mobile/`로 이전 → 문서 작성(앱 README·AGENTS.md, `docs/frontend/mobile/`, 루트 README·AGENTS.md) → 설계 확인 참여 |
+| desktop | 개발 환경(Node, yarn) → `danmalgi_win` 앱을 `desktop/`으로 이전 → 문서 작성(앱 README·AGENTS.md, `docs/frontend/desktop/`, 루트 README·AGENTS.md) → 설계 확인 참여 |
 | backend | 개발 환경(JDK 21, Go, protoc, Docker 등) → 백엔드 문서와 열린 이슈 안내 |
 
 설치는 계획을 먼저 보여 주고 승인을 받은 뒤에만 진행합니다. 관리자 권한이나 로그인이 필요한 명령(`sudo`, `gh auth login` 등)은 직접 실행하도록 안내합니다. 역할을 직접 정하려면 `/setup mobile`처럼 뒤에 붙입니다.

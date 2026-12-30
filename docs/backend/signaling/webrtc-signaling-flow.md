@@ -603,4 +603,4 @@ flowchart LR
 - [`backend/signaling/README.md`](../../../backend/signaling/README.md) — 환경 변수, 실행 방법
 - [이슈 기록](../../issue/2026-07-19-signaling-unknown-user-panic.md) — 존재하지 않는 userId로 인한 패닉 등 후속 과제
 - [api-signaling.md](../architect/api-signaling.md) — api와의 계약 (JWT 공유, `GetUsers` 응답 형태)
-- [`CLAUDE.md`](../../../backend/signaling/CLAUDE.md) — 채널 수명주기·식별 축 규칙 원본
+- [`AGENTS.md`](../../../backend/signaling/AGENTS.md) — 채널 수명주기·식별 축 규칙 원본

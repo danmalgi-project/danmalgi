@@ -73,7 +73,7 @@ flowchart TB
 - **인증이 먼저다.** 핸들러는 사용자 정보가 이미 컨텍스트에 있다고 가정하고 error 를 보지 않는다.
   근거는 [api-chat.md #3](../../architect/api-chat.md#3-인증-경계) 에 있다.
 - **핸들러에는 판단이 없다.** 검증 레이어가 따로 없어서, 입력 검증도 usecase 나 그 아래에서 일어난다.
-- 레이어 규약 자체는 [CLAUDE.md](../../../../backend/chat/CLAUDE.md) 와 [code-conventions.md](../04-conventions/code-conventions.md) 에 있다.
+- 레이어 규약 자체는 [AGENTS.md](../../../../backend/chat/AGENTS.md) 와 [code-conventions.md](../04-conventions/code-conventions.md) 에 있다.
 
 ---
 
