@@ -9,6 +9,8 @@ import (
 	user_storev1 "github.com/danmalgi-project/danmalgi-chat-server/pkg/gen/private/user_store/v1"
 	"github.com/pkg/errors"
 	"github.com/redis/go-redis/v9"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 type UserUsecase interface {
@@ -62,10 +64,16 @@ func (u *UserService) GetUserByID(ctx context.Context, userID int64) (*domain.Us
 	}
 
 	response, err := u.internalUserClient.GetUsers(ctx, &user_storev1.GetUsersRequest{UserIds: []int64{userID}})
+	if status.Code(err) == codes.NotFound {
+		return nil, errors.WithStack(domain.ErrUserNotFound)
+	}
 	if err != nil {
 		return nil, errors.WithStack(err)
 	}
 
+	if len(response.Users) == 0 {
+		return nil, errors.WithStack(domain.ErrUserNotFound)
+	}
 	proto := response.Users[0]
 	return &domain.User{
 		ID:              proto.Id,

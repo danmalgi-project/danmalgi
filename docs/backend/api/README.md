@@ -119,7 +119,6 @@ docs/
 | 친구가 아니어도 DM 채널을 만들 수 있다 | [dm-channel-model.md](02-domain/dm-channel-model.md#2-채널-생성) |
 | 인덱스가 사실상 없다 | [data-model.md](01-foundation/data-model.md#3-인덱스-현황) |
 | 업로드한 이전 이미지가 R2 에 계속 쌓인다 | [media-storage.md](03-integration/media-storage.md#7-알려진-빈틈) |
-| `GetUsers` 응답 형태를 바꾸면 signaling 이 패닉한다 | [api-signaling.md](../architect/api-signaling.md#4-user_storegetusers-의-동작이-signaling-안정성에-직결된다) |
 | R2·DB·Redis 자격증명, `jwt.secret` 이 환경변수가 아니라 `application.yaml` 값이다 (파일은 저장소·이미지에서 빠졌다) | [media-storage.md](03-integration/media-storage.md#7-알려진-빈틈) |
 
 ---

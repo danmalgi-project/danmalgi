@@ -10,6 +10,7 @@ import (
 	"io"
 	"log/slog"
 	"net"
+	"strings"
 	"testing"
 	"time"
 
@@ -152,5 +153,66 @@ func TestGetChannelCallStartedAtWhenNotInCall(t *testing.T) {
 	}
 	if resp.StartedAt != nil {
 		t.Errorf("StartedAt = %v, want nil when not in call", resp.StartedAt)
+	}
+}
+
+// TestAuthPanicIsRecovered는 인증 단계(GetUserByID)에서 난 패닉이 unary·stream 모두에서 프로세스를 죽이지 않고
+// codes.Internal 로 응답되는지 확인한다. recovery 인터셉터가 인증 인터셉터보다 바깥에 있어야 한다.
+func TestAuthPanicIsRecovered(t *testing.T) {
+	t.Setenv("TLS", "false")
+	t.Setenv("JWT_SECRET", "test-secret")
+
+	mockUserUsecase := mocks.NewMockUserUsecase(t)
+	mockUserUsecase.EXPECT().
+		GetUserByID(mock.Anything, int64(1)).
+		Run(func(context.Context, int64) { panic("boom") }).
+		Return(nil, nil)
+
+	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
+	srv, err := server.NewGrpc(logger, mockUserUsecase)
+	if err != nil {
+		t.Fatalf("server.NewGrpc failed: %v", err)
+	}
+	signalingv1.RegisterSignalingServiceServer(srv, handler.NewSignalingHandler(&fakeSignalingUsecase{}))
+
+	lis := bufconn.Listen(bufSize)
+	go func() { _ = srv.Serve(lis) }()
+	t.Cleanup(srv.Stop)
+
+	conn, err := grpc.NewClient(
+		"passthrough:///bufnet",
+		grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) { return lis.Dial() }),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		t.Fatalf("grpc.NewClient failed: %v", err)
+	}
+	t.Cleanup(func() { conn.Close() })
+
+	tok, err := token.Generate(1, "device-1")
+	if err != nil {
+		t.Fatalf("token.Generate failed: %v", err)
+	}
+	ctx := metadata.AppendToOutgoingContext(context.Background(), "authorization", "Bearer "+tok)
+
+	client := signalingv1.NewSignalingServiceClient(conn)
+
+	_, unaryErr := client.GetChannelCallStartedAt(ctx, &signalingv1.GetChannelCallStartedAtRequest{ChannelId: 1})
+
+	var streamErr error
+	stream, err := client.Signaling(ctx)
+	if err == nil {
+		_, streamErr = stream.Recv()
+	} else {
+		streamErr = err
+	}
+
+	for name, err := range map[string]error{"unary": unaryErr, "stream": streamErr} {
+		if status.Code(err) != codes.Internal {
+			t.Errorf("%s: err = %v, want status Internal", name, err)
+		}
+		if msg := status.Convert(err).Message(); strings.Contains(msg, "boom") {
+			t.Errorf("%s: 패닉 내용이 클라이언트에 노출됐다: %q", name, msg)
+		}
 	}
 }

@@ -42,6 +42,8 @@ func NewError(err error, status int, message string) *CustomError {
 
 var (
 	ErrNotFindIdInToken = errors.New("failed to parse token or missing id")
+	// ErrUserNotFound는 api 의 user_store.GetUsers 가 NOT_FOUND 로 답하거나 빈 목록을 돌려줬을 때 쓴다.
+	ErrUserNotFound = errors.New("user not found")
 )
 
 // build-in error

@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"runtime/debug"
 	"strconv"
 	"time"
 
@@ -18,9 +19,11 @@ import (
 	"github.com/pkg/errors"
 	"go.uber.org/fx"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/reflection"
+	"google.golang.org/grpc/status"
 )
 
 func loadTLSCredentials() (credentials.TransportCredentials, error) {
@@ -42,6 +45,16 @@ func loadTLSCredentials() (credentials.TransportCredentials, error) {
 	return credentials.NewTLS(config), nil
 }
 
+// recoverPanic 은 패닉을 스택과 함께 서버 로그에 남기고, 클라이언트에는 내부 정보 없이 Internal 만 돌려준다.
+// 기본 handler 는 스택을 클라이언트 응답에 실어 보내고 서버 로그에는 남기지 않는다.
+func recoverPanic(logger *slog.Logger) recovery.Option {
+	return recovery.WithRecoveryHandlerContext(func(ctx context.Context, p any) error {
+		method, _ := grpc.Method(ctx)
+		logger.ErrorContext(ctx, "panic recovered", "method", method, "panic", p, "stack", string(debug.Stack()))
+		return status.Error(codes.Internal, "internal error")
+	})
+}
+
 func NewGrpc(logger *slog.Logger, userUsecase usecase.UserUsecase) (*grpc.Server, error) {
 	opt := []grpc.ServerOption{
 		// grpc.KeepaliveEnforcementPolicy(keepalive.EnforcementPolicy{
@@ -55,7 +68,9 @@ func NewGrpc(logger *slog.Logger, userUsecase usecase.UserUsecase) (*grpc.Server
 			Time:    1 * time.Minute,  // ping을 보내는 주기
 			Timeout: 30 * time.Second, // pong timeout
 		}),
+		// recovery 는 맨 앞(가장 바깥)에 둔다. 뒤에 두면 인증 단계의 패닉을 잡지 못해 프로세스가 죽는다.
 		grpc.ChainUnaryInterceptor(
+			recovery.UnaryServerInterceptor(recoverPanic(logger)),
 			// chat_store.v1.ChatStoreService/* 는 서비스 JWT, 그 외는 기존 사용자 JWT 로 분기.
 			middleware.AuthDispatchUnaryInterceptor(
 				middleware.AuthMiddleware(logger, userUsecase),
@@ -63,9 +78,9 @@ func NewGrpc(logger *slog.Logger, userUsecase usecase.UserUsecase) (*grpc.Server
 			),
 			logging.UnaryServerInterceptor(middleware.LoggingMiddleware(logger)),
 			// grpc.UnaryServerInterceptor(middleware.UnaryErrorMiddleware()),
-			recovery.UnaryServerInterceptor(),
 		),
 		grpc.ChainStreamInterceptor(
+			recovery.StreamServerInterceptor(recoverPanic(logger)),
 			// chat_store.v1.ChatStoreService/* 는 서비스 JWT, 그 외는 기존 사용자 JWT 로 분기.
 			middleware.AuthDispatchStreamInterceptor(
 				middleware.AuthMiddleware(logger, userUsecase),
@@ -73,7 +88,6 @@ func NewGrpc(logger *slog.Logger, userUsecase usecase.UserUsecase) (*grpc.Server
 			),
 			logging.StreamServerInterceptor(middleware.LoggingMiddleware(logger)),
 			// grpc.StreamServerInterceptor(middleware.StreamErrorMiddleware()),
-			recovery.StreamServerInterceptor(),
 		),
 	}
 

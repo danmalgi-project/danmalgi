@@ -503,7 +503,7 @@ flowchart TB
     I2 --> R2["<b>deviceId는 연결별 유니크</b>"]
     I3 --> R3["<b>참가자별 userId 유니크</b>"]
 
-    R1 -.->|"위반"| V1["연결 거부<br/>(+ docs/issue 패닉 이슈)"]
+    R1 -.->|"위반"| V1["연결 거부<br/>(Unauthenticated)"]
     R2 -.->|"위반"| V2["두 연결이 한 칸 공유<br/>→ 한쪽 종료가 상대 presence까지 삭제"]
     R3 -.->|"위반"| V3["서로의 트랙을<br/>자기 것으로 오인"]
 
@@ -598,9 +598,16 @@ flowchart LR
 
 ---
 
+## 알려진 빈틈
+
+- **`tools/webrtc-adapter/index.html` 에서 connect 를 다시 누르면 리소스가 쌓인다.** 이전 `RTCPeerConnection` 과 이벤트 리스너를 정리하지 않는다. 동작은 유지된다.
+- **run 스크립트의 `JWT_SECRET` 주입은 end-to-end 로 확인한 기록이 없다.** 스크립트는 서버와 어댑터에 같은 값을 넣고 `tools/webrtc-adapter/cmd/e2e-probe` 도 있지만, 로컬 api·Redis 를 띄운 상태에서 확인하지는 않았다.
+- **인증 분기에 `chat_store` 경로가 남아 있다.** chat 에서 복사해 온 것이다. signaling 에는 그 서비스가 없어 의미가 없다.
+
+---
+
 ## 관련 문서
 
 - [`backend/signaling/README.md`](../../../backend/signaling/README.md) — 환경 변수, 실행 방법
-- [이슈 기록](../../issue/2026-07-19-signaling-unknown-user-panic.md) — 존재하지 않는 userId로 인한 패닉 등 후속 과제
 - [api-signaling.md](../architect/api-signaling.md) — api와의 계약 (JWT 공유, `GetUsers` 응답 형태)
 - [`AGENTS.md`](../../../backend/signaling/AGENTS.md) — 채널 수명주기·식별 축 규칙 원본

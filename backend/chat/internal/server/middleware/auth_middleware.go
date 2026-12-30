@@ -4,9 +4,11 @@ import (
 	"context"
 	"log/slog"
 
+	"github.com/danmalgi-project/danmalgi-chat-server/internal/domain"
 	"github.com/danmalgi-project/danmalgi-chat-server/internal/usecase"
 	"github.com/danmalgi-project/danmalgi-chat-server/pkg/util/token"
 	"github.com/grpc-ecosystem/go-grpc-middleware/v2/interceptors/auth"
+	"github.com/pkg/errors"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -32,9 +34,17 @@ func AuthMiddleware(logger *slog.Logger, userReader usecase.UserUsecase) func(ct
 		}
 
 		user, err := userReader.GetUserByID(ctx, *userID)
+		if errors.Is(err, domain.ErrUserNotFound) {
+			logger.Error("user in auth token not found", "error", err)
+			return nil, status.Error(codes.Unauthenticated, "user in auth token not found")
+		}
 		if err != nil {
 			logger.Error("failed to get user", "error", err)
-			return nil, err
+			// api 가 준 status(Unavailable 등)는 그대로 넘긴다. status 가 없는 에러(Redis 장애 등)만 Internal 로 보낸다.
+			if _, ok := status.FromError(err); ok {
+				return nil, err
+			}
+			return nil, status.Error(codes.Internal, "failed to get user")
 		}
 
 		ctx = context.WithValue(ctx, UID{}, *userID)

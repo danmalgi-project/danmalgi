@@ -9,8 +9,8 @@ import (
 )
 
 // TestFakeUserStoreClientReturnsEveryRequestedID는 standalone 모드의 핵심 계약을 검증한다.
-// AuthMiddleware가 토큰의 userId로 GetUserByID를 호출하고 UserService는 응답의 [0]을 그대로 읽으므로,
-// 요청한 모든 userId에 대해 응답이 나와야 연결이 성립하고 인덱스 접근도 안전하다.
+// AuthMiddleware가 토큰의 userId로 GetUserByID를 호출하고 응답이 비면 연결을 거부하므로,
+// 요청한 모든 userId에 대해 응답이 나와야 연결이 성립한다.
 func TestFakeUserStoreClientReturnsEveryRequestedID(t *testing.T) {
 	client := fakeUserStoreClient{}
 	requested := []int64{1, 42, 1000000}
