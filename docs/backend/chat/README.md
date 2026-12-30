@@ -120,7 +120,7 @@ API 시그니처나 메서드 목록은 여기 없다. proto(`proto/danmalgi`, `
 
 | 무엇 | 어디 |
 |---|---|
-| 레이어 규약, 테스트·mock 위치, 빌드·검증 명령 | [`backend/chat/CLAUDE.md`](../../../backend/chat/CLAUDE.md) |
+| 레이어 규약, 테스트·mock 위치, 빌드·검증 명령 | [`backend/chat/AGENTS.md`](../../../backend/chat/AGENTS.md) |
 | 실행 방법, 패키지 개요, Docker | [`backend/chat/README.md`](../../../backend/chat/README.md) |
 | 환경 변수 | `backend/chat/.env.example` |
 | proto 정본 | 저장소 루트의 `proto/danmalgi`, `backend/proto/danmalgi` |

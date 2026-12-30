@@ -1,6 +1,6 @@
 # 코드 규약
 
-레이어·테스트·mock 위치의 **정본은 [CLAUDE.md](../../../../backend/chat/CLAUDE.md)** 다.
+레이어·테스트·mock 위치의 **정본은 [AGENTS.md](../../../../backend/chat/AGENTS.md)** 다.
 여기에는 그 규약이 **왜 그런지**와, 지키지 않으면 무엇이 깨지는지를 적는다.
 
 ---
@@ -72,7 +72,7 @@
 user, _ := middleware.GetUser(ctx)
 ```
 
-**인증 인터셉터가 값을 보장하기 때문**이며 CLAUDE.md 가 정한 규약이다. 뒤집어 말하면
+**인증 인터셉터가 값을 보장하기 때문**이며 AGENTS.md 가 정한 규약이다. 뒤집어 말하면
 **인증을 타지 않는 경로에서 이 헬퍼를 쓰면 zero value 를 조용히 쓰게 된다.** private 서비스
 핸들러가 그런 경로다 — 서비스 JWT 경로에는 유저가 없다.
 
@@ -82,7 +82,7 @@ user, _ := middleware.GetUser(ctx)
 
 - 테스트는 대상 패키지의 `test/` 폴더에 **소스 파일과 같은 이름**으로 둔다.
   패키지 이름은 `test` 라서 exported 만 부를 수 있다 — 의도적으로 블랙박스로 쓴다.
-- 검증은 `go build ./...`, `go vet ./...`, `go test ./...` 로 돌린다 ([CLAUDE.md](../../../../backend/chat/CLAUDE.md)).
+- 검증은 `go build ./...`, `go vet ./...`, `go test ./...` 로 돌린다 ([AGENTS.md](../../../../backend/chat/AGENTS.md)).
 
 ---
 
@@ -128,5 +128,5 @@ user, _ := middleware.GetUser(ctx)
 
 ## 10. 함께 볼 문서
 
-- [CLAUDE.md](../../../../backend/chat/CLAUDE.md) — 레이어·테스트·mock 규약의 정본
+- [AGENTS.md](../../../../backend/chat/AGENTS.md) — 레이어·테스트·mock 규약의 정본
 - [proto-workflow.md](../../architect/proto-workflow.md) — 생성 코드를 다루는 법

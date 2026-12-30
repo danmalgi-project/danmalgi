@@ -22,6 +22,7 @@
 - `docs/frontend/architect/` 제거, 두 앱 공통 디자인 자리로 `docs/frontend/design/` 추가
 - 개발 환경 도구 `tool/devenv.py`: README 담당 표로 역할을 찾아 필요한 도구를 점검하고 winget·brew·apt로 설치
 - Codex·Claude Code 공용 skill `setup`(개발 환경 구성), `onboard`(새 팀원 안내: 환경 구성 → mobile·desktop 앱 이전 → 문서 작성)
+- backend 서비스 지침을 `AGENTS.md`로 옮기고 `CLAUDE.md`는 `@AGENTS.md`로 가리키게 함 (Codex도 서비스 지침을 읽도록)
 
 ### 수정
 

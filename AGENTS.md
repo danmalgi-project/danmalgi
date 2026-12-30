@@ -23,7 +23,9 @@ danmalgi/
 `desktop/`은 아직 비어 있다.
 앱 소스는 루트의 `mobile/`, `desktop/`에 둔다. `docs/frontend/` 아래에는 문서만 둔다.
 
-하위 프로젝트에 자체 지침 파일이 있으면 그쪽을 따른다. 예: `backend/signaling/CLAUDE.md`
+하위 프로젝트에 자체 지침 파일이 있으면 그쪽을 따른다. 예: `backend/signaling/AGENTS.md`
+
+지침은 `AGENTS.md`에 쓴다. Codex는 `AGENTS.md`를, Claude Code는 `CLAUDE.md`를 읽으므로 같은 디렉터리의 `CLAUDE.md`에는 `@AGENTS.md` 한 줄과 Claude Code 전용 내용만 둔다. 루트와 `backend/{api,chat,signaling}`이 이 방식이다.
 
 ## 담당
 
@@ -58,7 +60,7 @@ danmalgi/
 - 프로젝트를 추가하거나 빌드 도구를 바꾸는 PR은 `tool/requirements.toml`도 함께 고친다. 빠뜨리면 `python tool/devenv.py check`가 "반영되지 않은 프로젝트"로 알리고 `python -m unittest discover -s tool`이 실패한다.
 - skill 본문은 `.agents/skills/<이름>/SKILL.md`에 하나만 둔다. Codex는 이곳을 읽는다. Claude Code용 `.claude/skills/<이름>/SKILL.md`에는 같은 frontmatter와 본문을 가리키는 한 줄만 둔다. 두 곳의 frontmatter가 같은지는 `tool/test_skills.py`가 확인한다.
   - `setup`: 역할별 개발 환경 점검·설치
-  - `onboard`: 처음 합류한 팀원 안내 (사용자 확인 → setup → 앱 이전 → 문서 → 설계 참여)
+  - `onboard`: 처음 합류한 팀원 안내 (사용자 확인 → setup → 앱 이전 → 문서 작성(앱 README·AGENTS.md, docs, 루트 README·AGENTS.md) → 설계 참여)
 
 ## 작업 규칙
 
@@ -66,7 +68,7 @@ danmalgi/
 - 테스트가 깨지면 원인을 고친다. 단언을 약화시키거나 검사를 끄지 않는다.
 - 돌리지 않은 검사를 돌렸다고 보고하지 않는다.
 - 시크릿 값은 문서·커밋·코드 어디에도 쓰지 않는다. 키 이름까지만 쓴다. 로컬 시크릿 파일(`.env`, `application.yaml`, `firebase.json` 등)은 커밋하지 않는다.
-- 서비스별 규칙은 각 서비스의 `CLAUDE.md`에 있다. 서비스 디렉터리에서 작업할 때는 그 파일을 먼저 읽는다.
+- 서비스·앱별 규칙은 각 디렉터리의 `AGENTS.md`에 있다. 그 디렉터리에서 작업할 때는 그 파일을 먼저 읽는다.
 
 ## Windows 개발 환경
 
