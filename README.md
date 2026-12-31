@@ -59,7 +59,7 @@ flowchart TB
     CHAT --> FCM
 ```
 
-서버별 책임 경계는 [`docs/backend/api/01-foundation/system-architecture.md`](docs/backend/api/01-foundation/system-architecture.md)에 자세히 있습니다.
+서버별 책임 경계는 [`docs/backend/architect/overview.md`](docs/backend/architect/overview.md)에 자세히 있습니다.
 
 ## 기술 스택
 

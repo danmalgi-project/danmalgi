@@ -23,22 +23,22 @@
 - 서버 간 계약
   - 내부(private) API (`backend/proto/` 정의의 의미, 버전 정책)
   - 서버 간 이벤트와 메시지 흐름
-- api, chat, signaling 각 서버의 설계와 그 이유
 - 여러 서버에 걸친 공통 규칙 (에러 처리, 로깅, 인증 전파 등)
 
 ## 문서
 
 | 문서 | 상태 | 내용 |
 | --- | --- | --- |
+| [overview.md](overview.md) | 설명 | 서버 3개의 책임, 호출 방향, 진실의 원천, 공유 Redis 키 (설계 제안이 아니라 지금 구조를 설명하는 문서라 상태를 두지 않는다) |
 | [grpc-contract.md](grpc-contract.md) | 완료 | proto external/internal 분리, 소유권, 인증 라우팅, 버저닝 |
 | [api-chat.md](api-chat.md) | 완료 | api ↔ chat 계약 — 유저·디바이스 조회, 채널 미리보기, 안 읽은 수, 인증 방향 |
 | [api-signaling.md](api-signaling.md) | 완료 | api ↔ signaling 계약 — JWT 공유, `GetUsers` 응답 형태, 채널 id |
-| [proto-workflow.md](proto-workflow.md) | 규약 | proto 를 바꾸고 생성물을 갱신하는 절차 (설계가 아니라 작업 규약이라 상태를 두지 않는다) |
+| [proto-workflow.md](proto-workflow.md) | 규약 | proto를 바꾸고 생성물을 갱신하는 절차 (설계가 아니라 작업 규약이라 상태를 두지 않는다) |
 
-`완료` 세 문서는 이 절차 이전에 이미 구현된 동작을 정리한 것이다. 문서의 "알려진 빈틈"을 고치는 변경은 새 `제안`으로 진행한다.
+`완료` 세 문서는 이 절차 이전에 이미 구현된 동작을 정리한 것이다. 문서의 ⚠ 빈틈을 고치는 변경은 새 `제안`으로 진행한다.
 새 문서를 추가하거나 상태가 바뀌면 이 표도 같이 고친다.
 
 ## 여기에 두지 않는 것
 
-- 클라이언트와의 계약 → [`docs/architect/`](../../architect/)
-- 서버 하나의 운영·구현 메모 → 해당 서버 디렉터리 ([`api/`](../api/), [`chat/`](../chat/), [`signaling/`](../signaling/))
+- 클라이언트와의 계약 → [`docs/architect/`](../../architect/README.md)
+- 서버 하나의 설계와 구현 메모 → 해당 서버 디렉터리 ([`api/`](../api/README.md), [`chat/`](../chat/README.md), [`signaling/`](../signaling/README.md))

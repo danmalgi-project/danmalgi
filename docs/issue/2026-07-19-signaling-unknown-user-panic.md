@@ -28,7 +28,7 @@ signaling 이 api 의 `user_store.GetUsers` 응답을 비어 있는지 확인하
 ## 2. 지금 패닉이 나지 않는 이유
 
 api 의 `GetUsers` 는 부분 응답을 돌려주지 않는다. 요청한 id 중 하나라도 없으면 통째로 `NOT_FOUND` 로 실패하고,
-signaling 은 `err != nil` 로 걸러낸다 ([api-signaling.md](../backend/architect/api-signaling.md#4-user_storegetusers-의-동작이-signaling-안정성에-직결된다)).
+signaling 은 `err != nil` 로 걸러낸다 ([api-signaling.md](../backend/architect/api-signaling.md#4-user_storegetusers의-동작이-signaling-안정성에-직결된다)).
 
 즉 **api 의 응답 형태에 기대어 우연히 막혀 있다.** api 가 "없는 id 는 빼고 반환" 으로 바꾸는 순간 패닉이 난다.
 
@@ -62,4 +62,4 @@ signaling 은 `err != nil` 로 걸러낸다 ([api-signaling.md](../backend/archi
 ## 6. 함께 볼 문서
 
 - [api-signaling.md](../backend/architect/api-signaling.md) — api ↔ signaling 계약
-- [webrtc-signaling-flow.md](../backend/signaling/webrtc-signaling-flow.md) — 시그널링 전체 흐름
+- [signaling overview.md](../backend/signaling/overview.md) — 시그널링 전체 흐름

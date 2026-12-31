@@ -1,16 +1,17 @@
 # danmalgi-signaling-server
 
-`danmalgi-signaling-server`는 Go로 구현된 고성능 WebRTC 서버입니다. 시그널링 및 기타 상호작용을 위해 gRPC를 사용하여 실시간 통신 기능을 제공합니다.
+`danmalgi-signaling-server`는 Go로 구현한 WebRTC SFU 서버입니다. 채널(통화방)마다 참가자의 오디오를 받아 다른 참가자에게 되쏩니다.
+
+설계와 동작은 [`docs/backend/signaling/`](../../docs/backend/signaling/README.md)에 있습니다.
 
 ## 기능
 
-*   **WebRTC 시그널링:** WebRTC 연결 설정을 위해 필요한 정보 교환을 처리합니다.
-*   **사용자 인증:** 안전한 사용자 로그인 및 인증.
-*   **실시간 채팅:** 방 내에서 그룹 채팅 기능.
-*   **다이렉트 메시징:** 일대일 비공개 메시징.
-*   **친구 시스템:** 친구 목록 및 관계 관리.
-*   **방:** 통신 방 생성 및 관리.
-*   **사용자 관리:** 기본적인 사용자 프로필 및 상태 관리.
+이 서버가 제공하는 gRPC 서비스는 `SignalingService` 하나이고, RPC는 두 개입니다.
+
+*   **`Signaling`:** 양방향 스트림으로 offer, answer, candidate를 주고받습니다. 스트림 하나가 통화 참가자 하나입니다.
+*   **`GetChannelCallStartedAt`:** 채널 통화방의 통화 시작 시각을 돌려줍니다.
+
+두 RPC 모두 사용자 JWT로 인증합니다.
 
 ## 기술 스택
 
@@ -87,7 +88,7 @@ go run ./cmd/webrtc --standalone    # 또는 .env에 STANDALONE=true
 ```
 
 | 실제 의존성 | standalone 대체 |
-|---|---|
+| --- | --- |
 | Redis (voice presence) | 인프로세스 `miniredis` (TTL 포함 동일 동작) |
 | 내부 API `UserStoreService.GetUsers` | 요청받은 모든 `userId`를 활성 유저로 응답하는 fake |
 
@@ -108,21 +109,22 @@ docker run -p [HOST_PORT]:[CONTAINER_PORT] --env-file .env danmalgi-signaling-se
 
 ## 구성
 
-서버는 환경 변수를 사용하여 구성됩니다. 루트 디렉토리에 `.env` 파일을 생성하고 다음 변수를 설정합니다.
+서버는 환경 변수를 사용하여 구성됩니다. 루트 디렉토리에 `.env` 파일을 생성하고 다음 변수를 설정합니다. 예시 값은 [`.env.example`](.env.example)에 있습니다.
+기본값 칸이 빈 변수는 코드에 기본값이 없습니다(standalone 모드의 자동 채움은 위 "standalone 모드" 참고).
 
 | 변수               | 설명                                                                   | 기본값    |
 | ----------------- | ---------------------------------------------------------------------- | --------- |
 | `SERVER_PORT`     | gRPC 서버가 수신할 포트.                                               |           |
 | `HEALTH_PORT`     | health check(`/health`) HTTP 서버가 수신할 포트.                       |           |
-| `TLS`             | 보안 연결을 위한 TLS를 켜거나 끕니다. (`true`/`false`)                 | `false`   |
+| `TLS`             | 보안 연결을 위한 TLS를 켜거나 끕니다. (`true`/`false`) 비어 있거나 bool로 파싱할 수 없으면 기동에 실패합니다. |           |
 | `TLS_CERT`        | TLS 인증서 파일 경로. (`TLS=true`일 때 필요)                          |           |
 | `TLS_KEY`         | TLS 개인 키 파일 경로. (`TLS=true`일 때 필요)                         |           |
 | `NAT_IP`          | WebRTC의 NAT 순회를 위한 서버의 공용 IP 주소.                        |           |
 | `JWT_SECRET`      | JSON 웹 토큰(JWT) 서명 및 확인에 사용되는 비밀 키.                   |           |
 | `REDIS_HOST`      | Redis 서버의 호스트 이름 또는 IP 주소.                               |           |
-| `REDIS_PORT`      | Redis 서버가 실행 중인 포트.                                         | `6379`    |
-| `API_SERVER_HOST` | 이 서버가 통신하는 내부 API 서버의 호스트 이름.                      | `localhost` |
-| `API_SERVER_PORT` | 내부 API 서버의 포트.                                                | `8080`    |
+| `REDIS_PORT`      | Redis 서버가 실행 중인 포트.                                         |           |
+| `API_SERVER_HOST` | 이 서버가 통신하는 내부 API 서버의 호스트 이름.                      |           |
+| `API_SERVER_PORT` | 내부 API 서버의 포트.                                                |           |
 | `LOG_DIR`         | 로그 파일이 기록될 디렉토리. (미설정 시 `<root>/logs`)               |           |
 | `STANDALONE`      | `true`면 Redis·내부 API를 인프로세스 fake로 대체 (로컬 검증 전용). `--standalone` 플래그와 동일. | `false`   |
 
@@ -134,9 +136,9 @@ docker run -p [HOST_PORT]:[CONTAINER_PORT] --env-file .env danmalgi-signaling-se
     *   `signaling/v1/signaling.proto`: WebRTC 시그널링 서비스 (이 서버가 제공)
     *   `auth/v1/auth.proto`, `user/v1/user.proto`, `chat/v1/chat.proto`, `dm/v1/dm.proto`, `friend/v1/friend.proto`, `relationship/v1/relationship.proto`
 *   **`backend/proto/danmalgi/`** (저장소 루트) — 내부 서비스 간 통신용 API (이 서버가 클라이언트로 호출)
-    *   `user_store/v1`, `device_store/v1`, `dm_store/v1` (`chat_store/v1`도 생성되지만 이 서버는 쓰지 않음)
+    *   실제로 호출하는 것은 `user_store/v1`의 `UserStoreService.GetUsers` 하나입니다. `device_store/v1`, `dm_store/v1` 클라이언트는 DI에 등록만 되어 있고 쓰는 곳이 없습니다. `chat_store/v1`도 생성되지만 쓰지 않습니다.
 
-이 서버가 직접 제공하는 gRPC 서비스는 `SignalingService`이며, 나머지 내부(`*_store`) 서비스는 `API_SERVER_HOST`의 내부 API 서버로 호출합니다.
+이 서버가 직접 제공하는 gRPC 서비스는 `SignalingService`이며, 내부(`*_store`) 서비스는 `API_SERVER_HOST`의 내부 API 서버로 호출합니다.
 
 ## 로컬 브라우저 시그널링 테스트
 

@@ -158,7 +158,7 @@ public class DirectMessageService {
      * {@code UserDirectMessageChannelJpaRepository.lockAllByDirectMessageChannelId} 에 적었다.
      *
      * <p>메시지(chat-server)와 채널 이미지(R2)는 지우지 않는다. 각각 삭제 수단이 없다.
-     * dm-channel-model.md 8절에 빈틈으로 남겨 두었다.
+     * docs/backend/api/dm-channel.md 의 "나가기" 절에 빈틈으로 남겨 두었다.
      */
     @Transactional
     public void leaveChannel(Long userId, Long channelId) {
