@@ -11,6 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // fakeUserStoreClient는 UserStoreServiceClient를 구현하는 테스트용 fake.
@@ -18,11 +20,15 @@ type fakeUserStoreClient struct {
 	users       []*user_storev1.User
 	callCount   int
 	lastRequest *user_storev1.GetUsersRequest
+	err         error
 }
 
 func (f *fakeUserStoreClient) GetUsers(_ context.Context, req *user_storev1.GetUsersRequest, _ ...grpc.CallOption) (*user_storev1.GetUsersResponse, error) {
 	f.callCount++
 	f.lastRequest = req
+	if f.err != nil {
+		return nil, f.err
+	}
 	return &user_storev1.GetUsersResponse{Users: f.users}, nil
 }
 
@@ -306,4 +312,36 @@ func TestGetUserByID_CacheHit_NewCacheFormat(t *testing.T) {
 	}, user)
 
 	require.NoError(t, rMock.ExpectationsWereMet())
+}
+
+// api가 NOT_FOUND로 답하거나 에러 없이 빈 목록을 돌려주면 패닉하지 않고 ErrUserNotFound를 반환해야 한다.
+func TestGetUserByID_ReturnsUserNotFound(t *testing.T) {
+	cases := map[string]*fakeUserStoreClient{
+		"api가 NOT_FOUND로 답함": {err: status.Error(codes.NotFound, "user not found: 404")},
+		"api가 에러 없이 빈 목록을 줌": {},
+	}
+	for name, fake := range cases {
+		t.Run(name, func(t *testing.T) {
+			rdb, rMock := redismock.NewClientMock()
+			rMock.ExpectGet("user:404").RedisNil()
+
+			user, err := usecase.NewUserService(rdb, fake).GetUserByID(context.Background(), 404)
+
+			require.ErrorIs(t, err, domain.ErrUserNotFound)
+			assert.Nil(t, user)
+			require.NoError(t, rMock.ExpectationsWereMet())
+		})
+	}
+}
+
+// NOT_FOUND가 아닌 api 에러는 유저 없음으로 바꾸지 않고 status를 유지한다.
+func TestGetUserByID_KeepsOtherAPIStatus(t *testing.T) {
+	rdb, rMock := redismock.NewClientMock()
+	rMock.ExpectGet("user:1").RedisNil()
+
+	_, err := usecase.NewUserService(rdb, &fakeUserStoreClient{err: status.Error(codes.Unavailable, "api down")}).
+		GetUserByID(context.Background(), 1)
+
+	require.NotErrorIs(t, err, domain.ErrUserNotFound)
+	assert.Equal(t, codes.Unavailable, status.Code(err))
 }

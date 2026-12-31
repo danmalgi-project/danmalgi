@@ -26,7 +26,7 @@ func newTestFakeRedis(t *testing.T) *goredis.Client {
 }
 
 // TestFakeRedisSupportsServiceOperations는 서비스 계층이 실제로 쓰는 연산만 골라 검증한다.
-// UserService: GET user:%d / MGET
+// UserService: GET user:%d
 // SignalingService: HSET+EXPIRE 파이프라인 / HDEL (channel:%d:voice)
 func TestFakeRedisSupportsServiceOperations(t *testing.T) {
 	ctx := context.Background()
@@ -35,14 +35,6 @@ func TestFakeRedisSupportsServiceOperations(t *testing.T) {
 	// UserService: 캐시 미스는 redis.Nil이어야 내부 API 폴백 경로를 탄다.
 	if err := client.Get(ctx, "user:1").Err(); err != goredis.Nil {
 		t.Errorf("캐시 미스가 redis.Nil이 아니다: %v", err)
-	}
-
-	values, err := client.MGet(ctx, "user:1", "user:2").Result()
-	if err != nil {
-		t.Fatalf("MGET 실패: %v", err)
-	}
-	if len(values) != 2 || values[0] != nil || values[1] != nil {
-		t.Errorf("미스인 MGET 결과가 nil이 아니다: %#v", values)
 	}
 
 	// SignalingService: presence 등록.

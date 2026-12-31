@@ -81,65 +81,6 @@ func (_c *MockUserUsecase_GetUserByID_Call) RunAndReturn(run func(context.Contex
 	return _c
 }
 
-// GetUsersByIDs provides a mock function with given fields: ctx, userIDs
-func (_m *MockUserUsecase) GetUsersByIDs(ctx context.Context, userIDs []string) (map[string]*domain.User, error) {
-	ret := _m.Called(ctx, userIDs)
-
-	if len(ret) == 0 {
-		panic("no return value specified for GetUsersByIDs")
-	}
-
-	var r0 map[string]*domain.User
-	var r1 error
-	if rf, ok := ret.Get(0).(func(context.Context, []string) (map[string]*domain.User, error)); ok {
-		return rf(ctx, userIDs)
-	}
-	if rf, ok := ret.Get(0).(func(context.Context, []string) map[string]*domain.User); ok {
-		r0 = rf(ctx, userIDs)
-	} else {
-		if ret.Get(0) != nil {
-			r0 = ret.Get(0).(map[string]*domain.User)
-		}
-	}
-
-	if rf, ok := ret.Get(1).(func(context.Context, []string) error); ok {
-		r1 = rf(ctx, userIDs)
-	} else {
-		r1 = ret.Error(1)
-	}
-
-	return r0, r1
-}
-
-// MockUserUsecase_GetUsersByIDs_Call is a *mock.Call that shadows Run/Return methods with type explicit version for method 'GetUsersByIDs'
-type MockUserUsecase_GetUsersByIDs_Call struct {
-	*mock.Call
-}
-
-// GetUsersByIDs is a helper method to define mock.On call
-//   - ctx context.Context
-//   - userIDs []string
-func (_e *MockUserUsecase_Expecter) GetUsersByIDs(ctx interface{}, userIDs interface{}) *MockUserUsecase_GetUsersByIDs_Call {
-	return &MockUserUsecase_GetUsersByIDs_Call{Call: _e.mock.On("GetUsersByIDs", ctx, userIDs)}
-}
-
-func (_c *MockUserUsecase_GetUsersByIDs_Call) Run(run func(ctx context.Context, userIDs []string)) *MockUserUsecase_GetUsersByIDs_Call {
-	_c.Call.Run(func(args mock.Arguments) {
-		run(args[0].(context.Context), args[1].([]string))
-	})
-	return _c
-}
-
-func (_c *MockUserUsecase_GetUsersByIDs_Call) Return(_a0 map[string]*domain.User, _a1 error) *MockUserUsecase_GetUsersByIDs_Call {
-	_c.Call.Return(_a0, _a1)
-	return _c
-}
-
-func (_c *MockUserUsecase_GetUsersByIDs_Call) RunAndReturn(run func(context.Context, []string) (map[string]*domain.User, error)) *MockUserUsecase_GetUsersByIDs_Call {
-	_c.Call.Return(run)
-	return _c
-}
-
 // NewMockUserUsecase creates a new instance of MockUserUsecase. It also registers a testing interface on the mock and a cleanup function to assert the mocks expectations.
 // The first argument is typically a *testing.T value.
 func NewMockUserUsecase(t interface {

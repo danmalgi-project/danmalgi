@@ -83,7 +83,7 @@ api `JwtTokenProvider` 가 `deviceId` 를 필수 클레임으로 강제하는 �
 
 ---
 
-## 4. `user_store.GetUsers` 의 동작이 signaling 안정성에 직결된다
+## 4. `user_store.GetUsers` 가 유저를 돌려주지 않으면 연결을 거부한다
 
 api 의 `UserService.getUsers` 는 **부분 응답을 돌려주지 않는다.**
 
@@ -98,17 +98,25 @@ for (Long id : userIds) {
 
 요청한 id 중 **하나라도 없으면 통째로 `NOT_FOUND`** 다. 빈 목록이나 일부 목록이 나가지 않는다.
 
-이 계약이 중요한 이유는 signaling 쪽에 다음 이슈가 있기 때문이다:
+signaling 과 chat 은 이 응답 형태에 기대지 않는다. `GetUserByID` 와 `AuthMiddleware` 는 이렇게 처리한다.
 
-> signaling 의 `internal/usecase/service/user_service.go` 가 `response.Users[0]` 을 무조건 인덱싱한다.
-> 응답이 비면 **index out of range 패닉**이다.
-> ([이슈 기록](../../issue/2026-07-19-signaling-unknown-user-panic.md))
+| api 응답 | `GetUserByID` 결과 | `AuthMiddleware` 응답 |
+|---|---|---|
+| `NOT_FOUND` 에러 | `domain.ErrUserNotFound` | `Unauthenticated` |
+| 에러 없이 빈 목록 | `domain.ErrUserNotFound` | `Unauthenticated` |
+| 그 밖의 gRPC 에러 (`UNAVAILABLE` 등) | 에러 | api 가 준 코드 그대로 |
+| status 가 없는 에러 (Redis 장애 등) | 에러 | `Internal` |
 
-즉 **`GetUsers` 가 빈 목록을 반환하도록 바꾸면 signaling 이 죽는다.**
-지금은 에러로 나가므로 Go 쪽에서 `err != nil` 로 걸러진다.
+토큰의 유저가 없으면 api 가 어느 쪽으로 답하든 `Unauthenticated` 로 거부한다.
+그래서 api 가 "없는 id 는 빼고 반환" 으로 바뀌어도 서버는 죽지 않고, 클라이언트가 받는 코드도 같다.
 
-> 응답 형태를 "없는 id 는 조용히 빼고 반환" 으로 완화하고 싶다면,
-> **signaling 의 인덱싱 방어가 먼저 들어가야 한다.** 순서를 바꾸면 프로세스가 패닉한다.
+> 예전에는 두 서버가 `response.Users[0]` 을 그대로 꺼내서, 빈 목록이 오면 index out of range 패닉으로 프로세스가 죽을 수 있었다.
+> recovery 인터셉터도 인증 인터셉터 뒤에 있어 인증 단계의 패닉을 잡지 못했다.
+> 지금은 빈 목록을 검사하고, recovery 를 체인 맨 앞에 둔다.
+> 패닉은 서버 로그에 스택과 함께 남고, 클라이언트에는 `Internal` 만 간다.
+>
+> pion 콜백(`OnTrack`) 같은 별도 goroutine 의 패닉은 여전히 recovery 가 닿지 않는다.
+> 그 경로의 `GetUserByID` 는 위 처리로 패닉 대신 에러를 돌려준다.
 
 ### 프로필 이미지 URL 도 같은 이유로 조립 후 캐시한다
 signaling 은 Redis `user:{id}` 를 직접 읽는다. 캐시에 R2 key 가 들어 있으면
@@ -137,7 +145,6 @@ signaling 은 Redis `user:{id}` 를 직접 읽는다. 캐시에 R2 key 가 들�
 | JWT 에서 `deviceId` 클레임 제거 | presence 등록 불가 |
 | `user:{id}` 키 접두사 변경 (`computePrefixWith`) | 캐시 히트 0%, gRPC 폴백 폭증 |
 | `user:{id}` 값에 R2 key 저장 | 통화 화면 프로필 이미지 깨짐 |
-| `GetUsers` 를 부분 응답으로 변경 | **signaling 프로세스 패닉** |
 | `user.v1.User` 필드 번호 변경 | 트랙의 사용자 정보 오염 |
 
 ---
@@ -145,6 +152,5 @@ signaling 은 Redis `user:{id}` 를 직접 읽는다. 캐시에 R2 key 가 들�
 ## 7. 함께 볼 문서
 
 - [`docs/backend/signaling/webrtc-signaling-flow.md`](../signaling/webrtc-signaling-flow.md) — 시그널링 전체 흐름 (정본)
-- [이슈 기록: 존재하지 않는 userId 로 인한 signaling 패닉](../../issue/2026-07-19-signaling-unknown-user-panic.md)
 - [grpc-contract.md](grpc-contract.md) — proto 소유권과 인증 라우팅
 - [auth-and-identity.md](../api/02-domain/auth-and-identity.md) — JWT 클레임
