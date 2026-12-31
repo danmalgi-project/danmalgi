@@ -80,7 +80,8 @@ danmalgi/
 │   ├── architect/              # 전체 설계, frontend ↔ backend 계약
 │   ├── backend/                # 백엔드 설계 (architect, api, chat, signaling)
 │   ├── frontend/               # 프론트엔드 문서 (design, mobile, desktop)
-│   └── issue/                  # 이슈 기록, template/에 작성용 템플릿
+│   ├── issue/                  # 이슈 기록, template/에 작성용 템플릿
+│   └── roadmap/                # 버전별 목표 기능과 진행 상황 (버전마다 디렉터리, 첫 버전 mvp/)
 ├── proto/                      # 클라이언트 공개 API proto 정의
 ├── backend/
 │   ├── proto/                  # 서버 내부(private) proto 정의
@@ -161,6 +162,7 @@ backend/scripts/gen-proto.sh
 | [`docs/architect/`](docs/architect/README.md) | backend·mobile·desktop이 함께 정하는 기능 설계와 계약 |
 | [`docs/backend/`](docs/backend/README.md) | 백엔드 설계와 서버별 문서 |
 | [`docs/frontend/`](docs/frontend/README.md) | 두 앱 공통 디자인과 앱별 문서 |
+| [`docs/roadmap/`](docs/roadmap/README.md) | 버전별 목표 기능과 backend·mobile·desktop·design 진행 상황 |
 | [`docs/git-flow.md`](docs/git-flow.md) | 브랜치, 버전, 변경 기록 규칙 |
 | [`CHANGELOG.md`](CHANGELOG.md) | 변경 기록 |
 
