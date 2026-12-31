@@ -1,127 +1,92 @@
 # backend/chat 문서
 
-채팅 서버 문서. 코드는 [`backend/chat/`](../../../backend/chat/)에 있고, 문서 안의 코드 경로(`internal/...`, `pkg/...`)는 그 디렉터리 기준이다.
-서버 간 계약은 [`docs/backend/architect/`](../architect/), 클라이언트와의 계약은 [`docs/architect/`](../../architect/)에 둔다.
+채팅 서버의 설계, 동작, 이유, 빈틈을 적는다. 코드는 [`backend/chat/`](../../../backend/chat/)에 있고, 문서 안의 코드 경로(`internal/...`, `pkg/...`)는 그 디렉터리 기준이다.
 
-**코드를 읽어서는 알 수 없는 것**만 적는다 — 왜 그렇게 되어 있는지, 바꾸면 무엇이 깨지는지, 아직 없는 것이 무엇인지.
-API 시그니처나 메서드 목록은 여기 없다. proto(`proto/danmalgi`, `backend/proto/danmalgi`)와 코드를 본다.
+API 시그니처, 메서드 목록, 컬럼 정의는 적지 않는다. proto(`proto/danmalgi`, `backend/proto/danmalgi`), `erd.cql`, 코드를 본다.
 
 ---
 
 ## 1. 문서 목록
 
-### 01-foundation — 이 시스템이 무엇인가
-
 | 문서 | 답하는 질문 |
-|---|---|
-| [system-overview.md](01-foundation/system-overview.md) | 이 서버는 무엇을 소유하고 무엇을 남에게 맡기나 |
-| [domain-glossary.md](01-foundation/domain-glossary.md) | 채널·디바이스·온라인·key 는 여기서 무슨 뜻인가 |
-| [data-model.md](01-foundation/data-model.md) | 어떤 데이터가 어디에 어떤 모양으로 있나 |
-
-### 02-domain — 비즈니스 규칙
-
-| 문서 | 답하는 질문 |
-|---|---|
-| [message-lifecycle.md](02-domain/message-lifecycle.md) | 메시지가 생기고 고쳐지고 지워질 때 무슨 일이 일어나나 |
-| [presence-and-streaming.md](02-domain/presence-and-streaming.md) | "지금 보고 있다" 를 어떻게 알고, 메시지를 어떻게 밀어주나 |
-
-### 03-integration — 바깥과 맞닿는 경계
-
-| 문서 | 답하는 질문 |
-|---|---|
-| [push-delivery.md](03-integration/push-delivery.md) | 누구에게 푸시가 가고 누구에게 안 가나 |
-| [file-storage.md](03-integration/file-storage.md) | 첨부가 어떻게 올라가고 어떻게 내려가나 |
-
-### 04-conventions — 코드를 쓸 때 지키는 것
-
-| 문서 | 답하는 질문 |
-|---|---|
-| [code-conventions.md](04-conventions/code-conventions.md) | chat 에서 Go 코드를 어떤 모양으로 쓰나 |
-
-### 계약 — 다른 서버·클라이언트와 맞춘 것
-
-| 문서 | 답하는 질문 |
-|---|---|
-| [api-chat.md](../architect/api-chat.md) | api 와 주고받는 것, 서로 무엇에 기대고 있나 |
-| [chat-message-delivery.md](../../architect/chat-message-delivery.md) | 클라이언트는 스트림을 언제 열고 닫고, 이벤트와 FCM 을 어떻게 처리하나 |
-| [proto-workflow.md](../architect/proto-workflow.md) | proto 와 생성물을 어떻게 다루나 |
-
-### issue — 큰 이슈의 원인과 해결 기록
-
-| 문서 | 답하는 질문 |
-|---|---|
-| [2026-10-14-receive-message-presence-race.md](../../issue/2026-10-14-receive-message-presence-race.md) | 앱을 보고 있는데 푸시가 가거나 메시지가 아무 데도 안 가던 레이스는 왜 생겼고 어떻게 막았나 |
+| --- | --- |
+| [overview.md](overview.md) | chat은 무엇을 소유하나. 용어는 무슨 뜻이고 데이터는 어디에 있나 |
+| [message-lifecycle.md](message-lifecycle.md) | 메시지를 보내고 고치고 지울 때 무슨 일이 일어나나 |
+| [presence-and-streaming.md](presence-and-streaming.md) | 접속 여부를 어떻게 알고 메시지를 어떻게 밀어주나 |
+| [push-delivery.md](push-delivery.md) | 누구에게 푸시가 가고 누구에게 안 가나 |
+| [file-storage.md](file-storage.md) | 첨부가 어떻게 올라가고 내려가나 |
 
 ---
 
-## 2. 빠른 참조
+## 2. 읽는 순서
+
+1. [overview.md](overview.md)에서 chat이 무엇을 소유하는지와 데이터 위치를 본다.
+2. 그다음은 만질 기능의 문서를 고른다. 무엇을 골라야 할지 모르면 아래 빠른 참조를 본다.
+
+---
+
+## 3. 빠른 참조
 
 | 알고 싶은 것 | 어디 |
-|---|---|
-| 메시지 정렬·페이지네이션이 왜 snowflake 에 묶여 있나 | [message-lifecycle.md #2](02-domain/message-lifecycle.md#2-id-가-곧-순서다) |
-| 첨부 URL 을 왜 저장하지 않나 | [file-storage.md #2](03-integration/file-storage.md#2-key-만-저장하고-볼-때마다-발급한다) |
-| 온라인 판정을 왜 Redis 가 아니라 전달 큐로 하나 | [presence-and-streaming.md #2](02-domain/presence-and-streaming.md#2-온라인-은-전달-큐에-있느냐다) |
-| Redis presence 는 무엇을 판정하나 (다른 인스턴스 접속분만) | [presence-and-streaming.md #2](02-domain/presence-and-streaming.md#다른-인스턴스는-redis-presence-로-본다) |
-| 푸시가 안 가는 경우 | [push-delivery.md #3](03-integration/push-delivery.md#3-누구에게-가지-않나) |
-| api 호출에 토큰이 실리나 | [api-chat.md #3](../architect/api-chat.md#chat--api-토큰이-실리지-않는다) |
-| 서버를 여러 대로 못 늘리는 이유 | [presence-and-streaming.md #7](02-domain/presence-and-streaming.md#7-단일-인스턴스-전제) |
-| 수정·삭제 권한은 누가 보나 | [message-lifecycle.md #4](02-domain/message-lifecycle.md#4-작성자-검증이-없다) |
-| proto 를 바꿔야 할 때 | [proto-workflow.md](../architect/proto-workflow.md) |
+| --- | --- |
+| Redis 키 | [overview.md](overview.md#redis-키) |
+| 읽은 위치의 저장 방식 | [overview.md](overview.md#읽은-위치--channel_read_cursors) |
+| 메시지 정렬이 왜 snowflake에 묶여 있나 | [message-lifecycle.md](message-lifecycle.md#2-id가-곧-순서다) |
+| 저장 뒤에 실패하면 | [message-lifecycle.md](message-lifecycle.md#5-실패는-되돌리지-않는다) |
+| 온라인 판정을 왜 전달 큐로 하나 | [presence-and-streaming.md](presence-and-streaming.md#2-온라인은-전달-큐에-있느냐다) |
+| 서버를 여러 대로 못 늘리는 이유 | [presence-and-streaming.md](presence-and-streaming.md#7-단일-인스턴스-전제) |
+| 푸시가 안 가는 경우 | [push-delivery.md](push-delivery.md#3-누구에게-가지-않나) |
+| 첨부 URL을 왜 저장하지 않나 | [file-storage.md](file-storage.md#2-key만-저장하고-볼-때마다-발급한다) |
 
 ---
 
-## 3. 디렉터리 기준
+## 4. 알려진 빈틈
 
-| 디렉터리 | 넣는 것 | 바뀌는 빈도 |
-|---|---|---|
-| `01-foundation` | 용어, 구성, 데이터 — 이 서비스가 다루는 대상 자체 | 낮다 |
-| `02-domain` | 상태 전이, 불변식 — "이럴 땐 이렇게 동작한다" | 중간 |
-| `03-integration` | 외부 시스템(FCM, 첨부 저장소)과의 경계. 다른 서버·클라이언트와의 계약은 `architect/` 에 둔다 | 중간 |
-| `04-conventions` | 코드·문서를 쓸 때 지키는 작업 규약 | 코드와 같이 |
+설명은 링크한 본문의 ⚠에 있다.
 
-02-domain 은 패키지가 아니라 **상태를 가진 개념** 단위로 한 편씩 쓴다.
+| 항목 | 어디 |
+| --- | --- |
+| 채널 멤버십을 확인하지 않는다 | [overview.md](overview.md#1-무엇을-소유하고-무엇을-맡기나) |
+| 스키마 마이그레이션이 없다 | [overview.md](overview.md#5-데이터) |
+| `status` 컬럼은 죽은 필드다 | [overview.md](overview.md#channel_messages--메시지) |
+| 조회 `limit`에 상한이 없다 | [message-lifecycle.md](message-lifecycle.md#2-id가-곧-순서다) |
+| 남의 메시지를 수정하고 삭제할 수 있다 | [message-lifecycle.md](message-lifecycle.md#4-작성자-검증이-없다) |
+| 없는 메시지를 수정하면 행이 생기고 채널 조회가 실패한다 | [message-lifecycle.md](message-lifecycle.md#4-작성자-검증이-없다), [이슈](../../issue/2026-12-30-chat-modify-missing-message.md) |
+| 저장 뒤 실패를 재시도하면 중복 저장된다 | [message-lifecycle.md](message-lifecycle.md#5-실패는-되돌리지-않는다) |
+| 수정·삭제 이벤트는 유실될 수 있다 | [message-lifecycle.md](message-lifecycle.md#6-수정삭제는-이벤트로-전달한다) |
+| 끊긴 연결을 늦게 감지한다 | [presence-and-streaming.md](presence-and-streaming.md#5-끊김-감지는-keepalive에-맡긴다) |
+| 비정상 종료 뒤 presence가 남는다 | [presence-and-streaming.md](presence-and-streaming.md#6-서버-종료) |
+| 인스턴스를 하나만 띄울 수 있다 | [presence-and-streaming.md](presence-and-streaming.md#7-단일-인스턴스-전제) |
+| 방치된 기기가 다른 기기의 푸시를 막는다 | [push-delivery.md](push-delivery.md#필터는-유저-단위다) |
+| 푸시 실패와 죽은 토큰을 처리하지 않는다 | [push-delivery.md](push-delivery.md#5-발송은-best-effort다) |
+| 대상 토큰이 500개를 넘으면 푸시가 모두 실패한다 | [push-delivery.md](push-delivery.md#5-발송은-best-effort다), [이슈](../../issue/2026-12-30-chat-fcm-token-limit.md) |
+| BMP 등은 전송이 거부되고 GIF는 첫 프레임만 남는다 | [file-storage.md](file-storage.md#3-이미지를-webp로-바꾸는-이유) |
+| 업로드 한도가 파일 정책보다 작고 타입 검증이 없다 | [file-storage.md](file-storage.md#4-업로드-경로의-한계) |
+| 첨부 객체를 지우지 않는다 | [file-storage.md](file-storage.md#5-객체는-지워지지-않는다) |
+| CI와 린터가 없다 | [overview.md](overview.md#6-검사와-mock) |
+| mock 4개가 `.mockery.yaml`에 없다 | [overview.md](overview.md#6-검사와-mock) |
 
----
-
-## 4. 알려진 빈틈 모음
-
-운영 전에 판단해야 할 것들. 각 문서의 ⚠ 를 여기 모은다.
-
-| 항목 | 현재 상태 | 문서 |
-|---|---|---|
-| 메시지 수정·삭제 권한 | **서버가 검증하지 않는다** — 토큰만 있으면 남의 메시지를 고칠 수 있다 | [message-lifecycle.md](02-domain/message-lifecycle.md#4-작성자-검증이-없다) |
-| 저장 후 실패 | **롤백 없음** — 브로드캐스트·푸시가 실패해도 메시지는 남는다 | [message-lifecycle.md](02-domain/message-lifecycle.md#5-실패는-되돌리지-않는다) |
-| 푸시 실패 | **무시된다** — 고루틴으로 띄우고 반환값을 버린다 | [push-delivery.md](03-integration/push-delivery.md#5-알려진-빈틈) |
-| 무효 FCM 토큰 | **정리하지 않는다** — 로그만 남는다 | [push-delivery.md](03-integration/push-delivery.md#5-알려진-빈틈) |
-| 다중 인스턴스 | **불가** — 메시지가 인스턴스 간에 넘어가지 않아 다른 인스턴스 접속 유저는 스트림도 푸시도 못 받고, snowflake 노드 번호가 고정이다 | [presence-and-streaming.md](02-domain/presence-and-streaming.md#7-단일-인스턴스-전제) |
-| 비정상 종료 후 presence | **최대 60초 유실** — Redis 표식이 TTL 동안 남아 다른 인스턴스가 FCM 을 보내지 않는다 | [presence-and-streaming.md](02-domain/presence-and-streaming.md#8-알려진-빈틈) |
-| 끊긴 연결 감지 | **최대 약 90초** — gRPC keepalive 로만 감지한다. 그동안 큐에만 쌓이고 FCM 이 가지 않는다 | [presence-and-streaming.md](02-domain/presence-and-streaming.md#5-끊김-감지는-keepalive-에-맡긴다) |
-| 멤버십 캐시가 스트림 대상도 정한다 | **최대 10분 지연** — `all_users` 캐시가 늦게 반영되면 새 채널 메시지가 늦게 오거나 나간 채널 메시지가 계속 온다. api 가 멤버 변경 시 키를 지우는 것으로 해소 예정 | [api-chat.md](../architect/api-chat.md#멤버십-변경-시-캐시-삭제-api-담당-적용-예정) |
-| api 호출 토큰 전파 | **꺼져 있다** — 인터셉터가 주석 처리돼 있어 api 호출에 토큰이 실리지 않는다 | [api-chat.md](../architect/api-chat.md#chat--api-토큰이-실리지-않는다) |
-| 도메인 에러 코드 | **전달되지 않는다** — 매핑 미들웨어가 주석 처리돼 있다 | [api-chat.md](../architect/api-chat.md#8-알려진-빈틈) |
-| 첨부 업로드 경로 | **gRPC 메시지에 통째로 싣는다** — 크기 제한이 파일 정책과 어긋난다 | [file-storage.md](03-integration/file-storage.md#4-업로드-경로의-한계) |
-| 첨부 삭제 | **없다** — 메시지를 지워도 객체가 남는다 | [file-storage.md](03-integration/file-storage.md#5-알려진-빈틈) |
-| 채널 미리보기 응답 | **누락과 빈 채널을 구분할 수 없다** | [api-chat.md](../architect/api-chat.md#5-채널-미리보기--getlastmessages) |
-| 서비스 JWT 계약 | **어긋나 있다** — api 는 사용자 JWT 를 보내고 이쪽은 서비스 JWT 로 검증한다. 포맷도 합의되지 않았다 | [api-chat.md](../architect/api-chat.md#8-알려진-빈틈) |
-| 스키마 마이그레이션 | **없다** — `erd.cql` 을 사람이 적용한다 | [data-model.md](01-foundation/data-model.md#5-알려진-빈틈) |
+서버 사이에 걸친 빈틈(서비스 JWT, 토큰 전파, 멤버십 캐시, 기기 없는 참여자, 채널 미리보기, 채널 이름, 도메인 에러 코드)의 정본은 [api-chat.md](../architect/api-chat.md)다.
 
 ---
 
-## 5. 이 문서들을 고치는 기준
+## 5. 고치는 기준
 
-- **동작을 바꾸는 PR 은 문서도 같은 PR 에서 고친다.** 나중에 몰아서 고치면 어긋난 채로 남는다.
-- **코드를 열면 보이는 것은 쓰지 않는다.** 메서드 목록·필드 나열·줄 번호는 넣지 않는다.
-- **"왜" 를 쓴다.** 무엇을 하는지가 아니라 왜 그렇게 했고 바꾸면 무엇이 깨지는지를 적는다.
-- **⚠ 를 새로 붙이면 위 [빈틈 모음](#4-알려진-빈틈-모음) 에 한 줄 추가**하고, 고쳐지면 같이 지운다.
+- **동작을 바꾸는 PR은 문서도 같이 고친다.**
+- **코드를 열면 보이는 것은 쓰지 않는다.** 왜 그런지, 바꾸면 무엇이 깨지는지를 쓴다.
+- **빈틈 설명은 본문의 ⚠ 한 곳에만 둔다.** 위 색인에는 한 줄과 링크만 넣고, 고치면 함께 지운다.
+- 명령과 코드 규약은 문서가 아니라 [`backend/chat/AGENTS.md`](../../../backend/chat/AGENTS.md)에 둔다.
 
 ---
 
-## 6. 다른 곳에 있는 문서
+## 함께 볼 문서
 
 | 무엇 | 어디 |
-|---|---|
-| 레이어 규약, 테스트·mock 위치, 빌드·검증 명령 | [`backend/chat/AGENTS.md`](../../../backend/chat/AGENTS.md) |
-| 실행 방법, 패키지 개요, Docker | [`backend/chat/README.md`](../../../backend/chat/README.md) |
-| 환경 변수 | `backend/chat/.env.example` |
-| proto 정본 | 저장소 루트의 `proto/danmalgi`, `backend/proto/danmalgi` |
-| api(Java) 내부 동작 | [`docs/backend/api/`](../api/README.md) |
+| --- | --- |
+| api와의 계약 | [api-chat.md](../architect/api-chat.md) |
+| 클라이언트의 스트림·이벤트·FCM 처리 | [chat-message-delivery.md](../../architect/chat-message-delivery.md) |
+| proto와 생성물 | [proto-workflow.md](../architect/proto-workflow.md) |
+| 접속 판정 레이스의 원인과 해결 | [이슈 기록](../../issue/2026-10-14-receive-message-presence-race.md) |
+| 명령과 코드 규약 | [`backend/chat/AGENTS.md`](../../../backend/chat/AGENTS.md) |
+| 실행 방법과 환경 변수 | [`backend/chat/README.md`](../../../backend/chat/README.md) |
+| api 서버 문서 | [`docs/backend/api/`](../api/README.md) |

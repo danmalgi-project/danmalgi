@@ -22,7 +22,7 @@ import java.util.Set;
  * <b>Google 로그인이 전부 막힌다</b> — 그때는 아래 생성자에 알고리즘을 추가하면 된다.
  *
  * <p>미완성: Google 은 nonce 를 쓰지 않으므로 유출된 id_token 을 exp 전까지 재사용할 수 있다.
- * Apple 과 달리 1회 소비 장치가 없다 (docs/backend/api/02-domain/auth-and-identity.md 의 빈틈 참고).
+ * Apple 과 달리 1회 소비 장치가 없다 (docs/backend/api/auth-and-identity.md 의 빈틈 참고).
  */
 @Component
 public class GoogleIdTokenVerifier {
