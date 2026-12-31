@@ -142,7 +142,45 @@ func TestAuthMiddleware_GetUserByIDFails(t *testing.T) {
 	_, err := fn(ctx)
 
 	require.Error(t, err)
-	assert.Equal(t, dbErr, err)
+	assert.Equal(t, codes.Internal, status.Code(err))
+}
+
+func TestAuthMiddleware_GetUserByIDFails_KeepsAPIStatus(t *testing.T) {
+	os.Setenv("JWT_SECRET", testJWTSecret)
+	defer os.Unsetenv("JWT_SECRET")
+
+	userID := int64(42)
+	mockUsecase := mocks.NewMockUserUsecase(t)
+	mockUsecase.EXPECT().
+		GetUserByID(mock.Anything, userID).
+		Return(nil, errors.WithStack(status.Error(codes.Unavailable, "api down")))
+
+	fn := middleware.AuthMiddleware(slog.Default(), mockUsecase)
+	ctx := ctxWithBearer(makeToken(userID, "device-abc"))
+
+	_, err := fn(ctx)
+
+	require.Error(t, err)
+	assert.Equal(t, codes.Unavailable, status.Code(err))
+}
+
+func TestAuthMiddleware_UserNotFound(t *testing.T) {
+	os.Setenv("JWT_SECRET", testJWTSecret)
+	defer os.Unsetenv("JWT_SECRET")
+
+	userID := int64(42)
+	mockUsecase := mocks.NewMockUserUsecase(t)
+	mockUsecase.EXPECT().
+		GetUserByID(mock.Anything, userID).
+		Return(nil, errors.WithStack(domain.ErrUserNotFound))
+
+	fn := middleware.AuthMiddleware(slog.Default(), mockUsecase)
+	ctx := ctxWithBearer(makeToken(userID, "device-abc"))
+
+	_, err := fn(ctx)
+
+	require.Error(t, err)
+	assert.Equal(t, codes.Unauthenticated, status.Code(err))
 }
 
 func TestAuthMiddleware_StoresRawToken(t *testing.T) {

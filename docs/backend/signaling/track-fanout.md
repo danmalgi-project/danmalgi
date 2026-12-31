@@ -238,6 +238,10 @@ stateDiagram-v2
 
 로컬에서 브라우저로 확인하는 방법은 [`tools/webrtc-adapter/README.md`](../../../backend/signaling/tools/webrtc-adapter/README.md)에 있다.
 
+> ⚠ 어댑터 웹 페이지(`index.html`)에서 connect를 다시 누르면 이전 `RTCPeerConnection`과 이벤트 리스너를 정리하지 않아 리소스가 쌓인다. 동작은 유지된다.
+>
+> ⚠ run 스크립트는 서버와 어댑터에 같은 `JWT_SECRET`을 넣고 `cmd/e2e-probe`도 있지만, 로컬 api·Redis를 띄운 상태에서 end-to-end로 확인한 기록은 없다.
+
 ## 함께 볼 문서
 
 - [overview.md](overview.md): 구조, RPC, 서버 상태, 식별 축

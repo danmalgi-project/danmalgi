@@ -55,7 +55,7 @@ flowchart TB
 - **인증이 먼저다.** 핸들러는 유저 정보가 이미 컨텍스트에 있다고 가정한다. 토큰 검증 방식은 [api-chat.md](../architect/api-chat.md)에 있다.
 - **핸들러에는 판단이 없다.** 검증 레이어가 따로 없어서 입력 검증은 usecase나 그 아래에서 한다.
 
-> ⚠ 유저 조회(`GetUserByID`)는 `GetUsers` 응답이 비었는지 보지 않고 `Users[0]`을 읽는다. 지금은 api가 없는 id에 에러를 주므로 닿지 않는다. api가 빈 응답을 주게 바뀌면 패닉이 난다. 이 조회는 인증 인터셉터 안에서 돌고, recovery 인터셉터는 인증 **뒤에** 체인돼 있어 프로세스가 죽는다 ([이슈 기록](../../issue/2026-07-19-signaling-unknown-user-panic.md)).
+- **토큰의 유저가 없으면 `Unauthenticated`다.** api가 `NOT_FOUND`로 답하든 빈 목록을 주든 같다. recovery 인터셉터는 체인 맨 앞에 있어 인증 단계의 패닉도 잡는다. 응답별 처리는 [api-signaling.md](../architect/api-signaling.md#4-user_storegetusers가-유저를-돌려주지-않으면-연결을-거부한다)에 있다.
 
 ---
 

@@ -47,7 +47,6 @@ API 시그니처, 메서드 목록, 컬럼 정의는 적지 않는다. proto(`pr
 | 항목 | 어디 |
 | --- | --- |
 | 채널 멤버십을 확인하지 않는다 | [overview.md](overview.md#1-무엇을-소유하고-무엇을-맡기나) |
-| `GetUsers`가 빈 응답을 주면 패닉으로 죽는다 | [overview.md](overview.md#2-요청이-지나가는-길) |
 | 스키마 마이그레이션이 없다 | [overview.md](overview.md#5-데이터) |
 | `status` 컬럼은 죽은 필드다 | [overview.md](overview.md#channel_messages--메시지) |
 | 조회 `limit`에 상한이 없다 | [message-lifecycle.md](message-lifecycle.md#2-id가-곧-순서다) |

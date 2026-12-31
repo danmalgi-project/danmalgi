@@ -58,7 +58,9 @@ sequenceDiagram
     Note over C,P: ICE → DTLS → SRTP 흐름 시작
 ```
 
-인증은 `AuthDispatchStreamInterceptor`가 메서드 이름으로 분기해 `AuthMiddleware`를 부른다. `AuthMiddleware`는 토큰을 검증하고 `GetUserByID`로 유저를 확인한다.
+인증은 `AuthDispatchStreamInterceptor`가 메서드 이름으로 분기해 `AuthMiddleware`를 부른다. `AuthMiddleware`는 토큰을 검증하고 `GetUserByID`로 유저를 확인한다. 유저가 없으면 `Unauthenticated`로 거부한다([api-signaling.md](../architect/api-signaling.md#4-user_storegetusers가-유저를-돌려주지-않으면-연결을-거부한다)).
+
+⚠ 분기에 `chat_store.v1.ChatStoreService/` 경로(서비스 JWT)가 남아 있다. chat에서 복사해 온 것이고, signaling에는 그 서비스가 없어 쓰이지 않는다.
 `GetChannelCallStartedAt`도 unary 쪽 같은 경로(`AuthDispatchUnaryInterceptor` → `AuthMiddleware`)를 거친다.
 
 첫 offer가 실패하면 클라이언트는 아무것도 받지 못하므로 핸들러가 스트림을 끝낸다. 이때도 `PostSignaling`은 돈다.
@@ -224,4 +226,3 @@ shard를 map에서 지우는 곳은 `Delete` 하나다. 마지막 wrapper가 빠
 - [overview.md](overview.md): 구조, RPC, 서버 상태, 식별 축
 - [track-fanout.md](track-fanout.md): 트랙 팬아웃, 스냅샷 계약, 재협상
 - [이슈: 스트림 종료 정리](../../issue/2026-12-30-signaling-stream-shutdown.md)
-- [이슈: 없는 userId로 인한 패닉](../../issue/2026-07-19-signaling-unknown-user-panic.md)

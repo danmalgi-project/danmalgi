@@ -62,7 +62,6 @@ RPC 시그니처는 `proto/danmalgi`(external)와 `backend/proto/danmalgi`(inter
 | --- | --- |
 | internal gRPC가 무인증이고 external과 같은 8080 포트에 있다 | [`../architect/grpc-contract.md`](../architect/grpc-contract.md) |
 | JWT 만료가 없는 문제가 signaling에도 그대로 적용된다 | [`../architect/api-signaling.md`](../architect/api-signaling.md) |
-| `user_store.GetUsers` 응답 형태를 바꾸면 signaling이 깨진다 | [`../architect/api-signaling.md`](../architect/api-signaling.md) |
 | api가 보내는 유저 JWT를 chat은 서비스 JWT로 검증한다 (포맷 미합의) | [`../architect/api-chat.md`](../architect/api-chat.md) |
 | 채널 멤버가 바뀌어도 chat의 채널 디바이스 캐시를 지우지 않는다 | [`../architect/api-chat.md`](../architect/api-chat.md) |
 | api → chat 호출에 데드라인이 없다 | [`../architect/api-chat.md`](../architect/api-chat.md) |

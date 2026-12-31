@@ -51,7 +51,7 @@ chat은 메시지의 작성자 정보와 인증 단계의 유저 정보를 두 �
 - **히트율과 신선도는 api에 달렸다.** chat은 이 키에 쓰지 않는다. chat의 미스로 `GetUsers`가 불리면 api가 결과를 2분 TTL로 `user:{id}`에 적재한다. 그래서 다음 조회는 히트한다.
 - **chat은 캐시를 무효화하지 않는다.** 프로필이 늦게 반영되면 api에서 고친다. api는 프로필 이미지를 바꾸면 `user:{id}`를 지운다.
 - chat은 등장한 유저 id를 모아 `GetUsers`를 한 번만 부른다.
-- `GetUsers`는 요청한 id 중 하나라도 없으면 통째로 `NOT_FOUND`다. 그러면 chat의 일괄 조회도 실패한다 ([api-signaling.md](api-signaling.md#4-user_storegetusers의-동작이-signaling-안정성에-직결된다)).
+- `GetUsers`는 요청한 id 중 하나라도 없으면 통째로 `NOT_FOUND`다. 그러면 chat의 일괄 조회도 실패한다 ([api-signaling.md](api-signaling.md#4-user_storegetusers가-유저를-돌려주지-않으면-연결을-거부한다)).
 
 ---
 

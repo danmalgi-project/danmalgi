@@ -186,12 +186,12 @@ flowchart TB
     I2 --> R2["<b>deviceId는 연결별 유니크</b>"]
     I3 --> R3["<b>참가자별 userId 유니크</b>"]
 
-    R1 -.->|"위반"| V1["연결 거부<br/>(+ 패닉 이슈)"]
+    R1 -.->|"위반"| V1["연결 거부<br/>(Unauthenticated)"]
     R2 -.->|"위반"| V2["두 연결이 한 칸 공유<br/>→ 한쪽 종료가 상대 presence까지 삭제"]
     R3 -.->|"위반"| V3["서로의 트랙을<br/>자기 것으로 오인"]
 ```
 
-1. `AuthMiddleware`가 토큰의 `userId`로 `GetUserByID`를 부른다. 없는 유저면 연결을 거부한다. 응답이 비면 패닉할 수 있는 코드가 남아 있다([이슈 문서](../../issue/2026-07-19-signaling-unknown-user-panic.md)).
+1. `AuthMiddleware`가 토큰의 `userId`로 `GetUserByID`를 부른다. 없는 유저면 `Unauthenticated`로 연결을 거부한다([api-signaling.md](../architect/api-signaling.md#4-user_storegetusers가-유저를-돌려주지-않으면-연결을-거부한다)).
 2. presence field가 `deviceId`다. ⚠ 서버는 유니크를 강제하지 않는다. 같은 `deviceId`로 두 연결이 붙으면 한쪽 퇴장이 상대의 presence까지 지운다.
 3. 트랙 소유자를 `track.User.ID == wrapper.UserId`로 판정한다. 같은 `userId`로 두 연결이 붙으면 서로의 트랙을 자기 트랙으로 보고 받지 않는다. echo 방지, 명단 스냅샷, 트랙 제거가 모두 이 기준을 쓴다.
 

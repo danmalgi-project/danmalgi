@@ -51,14 +51,24 @@ signaling은 스트림을 열 때 metadata의 `authorization`을 **같은 HS256 
 
 ---
 
-## 4. `user_store.GetUsers`의 동작이 signaling 안정성에 직결된다
+## 4. `user_store.GetUsers`가 유저를 돌려주지 않으면 연결을 거부한다
 
 api의 `GetUsers`는 **부분 응답을 돌려주지 않는다.** 요청한 id 중 하나라도 없으면 통째로 `NOT_FOUND`다. 빈 목록이나 일부 목록은 나가지 않는다.
 
-> ⚠ signaling의 `user_service.go`는 `response.Users[0]`을 확인 없이 인덱싱한다. 응답이 비면 **index out of range 패닉**이다 ([이슈 기록](../../issue/2026-07-19-signaling-unknown-user-panic.md)).
-> chat의 `user_usecase.go`도 같은 방식으로 인덱싱한다.
+signaling과 chat은 이 응답 형태에 기대지 않는다. `GetUserByID`와 `AuthMiddleware`는 이렇게 처리한다.
 
-지금은 없는 유저가 에러로 오므로 `err != nil`에서 걸러진다. **`GetUsers`를 "없는 id는 빼고 반환"으로 바꾸려면 signaling과 chat의 방어가 먼저 들어가야 한다.** 순서를 바꾸면 두 프로세스가 패닉한다.
+| api 응답 | `GetUserByID` 결과 | `AuthMiddleware` 응답 |
+| --- | --- | --- |
+| `NOT_FOUND` 에러 | `domain.ErrUserNotFound` | `Unauthenticated` |
+| 에러 없이 빈 목록 | `domain.ErrUserNotFound` | `Unauthenticated` |
+| 그 밖의 gRPC 에러 (`UNAVAILABLE` 등) | 에러 | api가 준 코드 그대로 |
+| status가 없는 에러 (Redis 장애 등) | 에러 | `Internal` |
+
+그래서 api가 "없는 id는 빼고 반환"으로 바뀌어도 서버는 죽지 않고, 클라이언트가 받는 코드도 같다. 빈 목록 검사를 지우면 `Users[0]` 인덱싱이 다시 패닉한다.
+
+recovery 인터셉터는 unary·stream 체인 맨 앞에 있어 인증 단계의 패닉도 잡는다. 패닉은 메서드·스택과 함께 서버 로그에 남고, 클라이언트에는 `Internal`만 간다.
+
+> ⚠ pion 콜백(`OnTrack`) 같은 별도 goroutine의 패닉은 recovery가 닿지 않는다. 그 경로의 `GetUserByID`는 위 처리로 패닉 대신 에러를 돌려준다.
 
 signaling은 Redis `user:{id}`도 직접 읽는다. 값 모양과 키 접두의 계약은 [overview.md](overview.md#userid)에 있다.
 
@@ -82,7 +92,6 @@ signaling은 Redis `user:{id}`도 직접 읽는다. 값 모양과 키 접두의 
 | JWT에서 `userId` 또는 `deviceId` 클레임 제거 | 통화 연결 인증 실패 |
 | `user:{id}` 키 접두 변경 (`computePrefixWith`) | 캐시 히트 감소, `GetUsers` 호출 증가 ([overview.md](overview.md#userid)) |
 | `user:{id}` 값에 R2 key 저장 | 통화 화면 프로필 이미지 깨짐 |
-| `GetUsers`를 부분 응답으로 변경 | **signaling 프로세스 패닉** |
 | `user.v1.User` 필드 번호 변경 | 트랙의 사용자 정보 오염 |
 
 ---
@@ -93,4 +102,3 @@ signaling은 Redis `user:{id}`도 직접 읽는다. 값 모양과 키 접두의 
 - [overview.md](overview.md): 서버 구성, 공유 Redis 키
 - [grpc-contract.md](grpc-contract.md): proto 소유권과 인증 라우팅
 - [auth-and-identity.md](../api/auth-and-identity.md): JWT 클레임
-- [이슈 기록: 존재하지 않는 userId로 인한 signaling 패닉](../../issue/2026-07-19-signaling-unknown-user-panic.md)

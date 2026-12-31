@@ -8,5 +8,4 @@ import (
 
 type UserUsecase interface {
 	GetUserByID(ctx context.Context, userID int64) (*domain.User, error)
-	GetUsersByIDs(ctx context.Context, userIDs []string) (map[string]*domain.User, error)
 }
