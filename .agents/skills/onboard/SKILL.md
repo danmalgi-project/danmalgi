@@ -36,7 +36,7 @@ description: danmalgi 모노레포에 처음 합류한 팀원을 안내한다. �
 
 ## 4. backend 안내
 
-backend는 이미 모노레포로 옮겨져 있다. `docs/backend/README.md`와 `docs/backend/architect/README.md`를 짧게 요약해 주고, `CHANGELOG.md`의 Unreleased와 `docs/issue/`에 열린 이슈를 알려 준다.
+backend는 이미 모노레포로 옮겨져 있다. `docs/backend/README.md`와 `docs/backend/architect/README.md`를 짧게 요약해 주고, `CHANGELOG.md`의 Unreleased와 GitHub에 열린 이슈(`gh issue list`)를 알려 준다.
 
 ## 5. 앱 이전
 
@@ -107,7 +107,7 @@ backend는 이미 모노레포로 옮겨져 있다. `docs/backend/README.md`와 
 - **루트 `README.md`**: 프로젝트 구조의 앱 설명, 기술 스택, 시작하기에 앱 실행 방법(서버 실행 표처럼 앱 README 링크), 문서 표
 - **루트 `AGENTS.md`**: 구조 주석, "`mobile/`, `desktop/`은 아직 비어 있다" 줄, 하위 지침 파일 예시에 `<앱>/AGENTS.md`
 - **`docs/frontend/README.md`**: 앱 문서 표에 새로 만든 문서
-- **`docs/issue/`**: 문서를 쓰다 발견한 버그나 기술 부채는 `docs/issue/template/`으로 기록한다.
+- **GitHub Issues**: 문서를 쓰다 발견한 버그나 기술 부채는 GitHub 이슈로 올린다.
 - **`docs/architect/`**: backend와 맞춰야 하는데 문서가 없는 동작을 찾으면 그 절차대로 제안 문서를 만든다.
 - **`CHANGELOG.md`**: Unreleased에 기록한다.
 

@@ -172,7 +172,7 @@ desktop은 앱(`danmalgi_win`)을 `desktop/`으로 이전하기 전이다. 이�
 `features/chat`에 구현돼 있다.
 
 - [ ] [chat-message-delivery.md](../architect/chat-message-delivery.md) 확인
-- [ ] `ReceiveMessage`를 채팅방마다 열던 방식에서 앱 전체 상시 스트림 하나로 전환 — [이슈](../issue/2026-10-14-receive-message-presence-race.md)
+- [ ] `ReceiveMessage`를 채팅방마다 열던 방식에서 앱 전체 상시 스트림 하나로 전환 — [이슈 #12](https://github.com/danmalgi-project/danmalgi/issues/12)
 
 #### desktop
 
@@ -243,7 +243,7 @@ desktop은 앱(`danmalgi_win`)을 `desktop/`으로 이전하기 전이다. 이�
 #### backend
 
 - [x] `signaling.v1` 구현 (signaling)
-- [ ] 존재하지 않는 userId로 패닉하는 문제 수정 — [이슈](../issue/2026-07-19-signaling-unknown-user-panic.md)
+- [x] 존재하지 않는 userId로 패닉하는 문제 수정 — [PR #9](https://github.com/danmalgi-project/danmalgi/pull/9)
 
 #### mobile
 

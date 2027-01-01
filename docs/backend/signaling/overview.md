@@ -168,7 +168,7 @@ flowchart LR
 
 ⚠ TTL 2분은 신규 입장 때만 갱신된다. 2분 넘게 새 입장이 없으면 통화 중이어도 키 전체가 만료된다.
 
-⚠ 퇴장할 때 `HDEL`이 실패할 수 있고, 입장할 때 `HSET` 에러는 버려진다. [connection-lifecycle.md](connection-lifecycle.md#3-종료)와 [이슈 문서](../../issue/2026-12-30-signaling-stream-shutdown.md)에 있다.
+⚠ 퇴장할 때 `HDEL`이 실패할 수 있고, 입장할 때 `HSET` 에러는 버려진다. [connection-lifecycle.md](connection-lifecycle.md#3-종료)와 [이슈 #19](https://github.com/danmalgi-project/danmalgi/issues/19)에 있다.
 
 ## 6. 식별 축 3개
 

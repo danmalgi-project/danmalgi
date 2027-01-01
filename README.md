@@ -80,7 +80,6 @@ danmalgi/
 │   ├── architect/              # 전체 설계, frontend ↔ backend 계약
 │   ├── backend/                # 백엔드 설계 (architect, api, chat, signaling)
 │   ├── frontend/               # 프론트엔드 문서 (design, mobile, desktop)
-│   ├── issue/                  # 이슈 기록, template/에 작성용 템플릿
 │   └── roadmap/                # 버전별 목표 기능과 진행 상황 (버전마다 문서 하나, 첫 문서 mvp.md)
 ├── proto/                      # 클라이언트 공개 API proto 정의
 ├── backend/
