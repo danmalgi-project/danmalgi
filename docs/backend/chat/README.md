@@ -51,7 +51,7 @@ API 시그니처, 메서드 목록, 컬럼 정의는 적지 않는다. proto(`pr
 | `status` 컬럼은 죽은 필드다 | [overview.md](overview.md#channel_messages--메시지) |
 | 조회 `limit`에 상한이 없다 | [message-lifecycle.md](message-lifecycle.md#2-id가-곧-순서다) |
 | 남의 메시지를 수정하고 삭제할 수 있다 | [message-lifecycle.md](message-lifecycle.md#4-작성자-검증이-없다) |
-| 없는 메시지를 수정하면 행이 생기고 채널 조회가 실패한다 | [message-lifecycle.md](message-lifecycle.md#4-작성자-검증이-없다), [이슈](../../issue/2026-12-30-chat-modify-missing-message.md) |
+| 없는 메시지를 수정하면 행이 생기고 채널 조회가 실패한다 | [message-lifecycle.md](message-lifecycle.md#4-작성자-검증이-없다), [이슈 #16](https://github.com/danmalgi-project/danmalgi/issues/16) |
 | 저장 뒤 실패를 재시도하면 중복 저장된다 | [message-lifecycle.md](message-lifecycle.md#5-실패는-되돌리지-않는다) |
 | 수정·삭제 이벤트는 유실될 수 있다 | [message-lifecycle.md](message-lifecycle.md#6-수정삭제는-이벤트로-전달한다) |
 | 끊긴 연결을 늦게 감지한다 | [presence-and-streaming.md](presence-and-streaming.md#5-끊김-감지는-keepalive에-맡긴다) |
@@ -59,7 +59,7 @@ API 시그니처, 메서드 목록, 컬럼 정의는 적지 않는다. proto(`pr
 | 인스턴스를 하나만 띄울 수 있다 | [presence-and-streaming.md](presence-and-streaming.md#7-단일-인스턴스-전제) |
 | 방치된 기기가 다른 기기의 푸시를 막는다 | [push-delivery.md](push-delivery.md#필터는-유저-단위다) |
 | 푸시 실패와 죽은 토큰을 처리하지 않는다 | [push-delivery.md](push-delivery.md#5-발송은-best-effort다) |
-| 대상 토큰이 500개를 넘으면 푸시가 모두 실패한다 | [push-delivery.md](push-delivery.md#5-발송은-best-effort다), [이슈](../../issue/2026-12-30-chat-fcm-token-limit.md) |
+| 대상 토큰이 500개를 넘으면 푸시가 모두 실패한다 | [push-delivery.md](push-delivery.md#5-발송은-best-effort다), [이슈 #14](https://github.com/danmalgi-project/danmalgi/issues/14) |
 | BMP 등은 전송이 거부되고 GIF는 첫 프레임만 남는다 | [file-storage.md](file-storage.md#3-이미지를-webp로-바꾸는-이유) |
 | 업로드 한도가 파일 정책보다 작고 타입 검증이 없다 | [file-storage.md](file-storage.md#4-업로드-경로의-한계) |
 | 첨부 객체를 지우지 않는다 | [file-storage.md](file-storage.md#5-객체는-지워지지-않는다) |
@@ -86,7 +86,7 @@ API 시그니처, 메서드 목록, 컬럼 정의는 적지 않는다. proto(`pr
 | api와의 계약 | [api-chat.md](../architect/api-chat.md) |
 | 클라이언트의 스트림·이벤트·FCM 처리 | [chat-message-delivery.md](../../architect/chat-message-delivery.md) |
 | proto와 생성물 | [proto-workflow.md](../architect/proto-workflow.md) |
-| 접속 판정 레이스의 원인과 해결 | [이슈 기록](../../issue/2026-10-14-receive-message-presence-race.md) |
+| 접속 판정 레이스의 원인과 해결 | [이슈 #12](https://github.com/danmalgi-project/danmalgi/issues/12) |
 | 명령과 코드 규약 | [`backend/chat/AGENTS.md`](../../../backend/chat/AGENTS.md) |
 | 실행 방법과 환경 변수 | [`backend/chat/README.md`](../../../backend/chat/README.md) |
 | api 서버 문서 | [`docs/backend/api/`](../api/README.md) |

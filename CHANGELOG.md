@@ -24,6 +24,7 @@
 - Codex·Claude Code 공용 skill `setup`(개발 환경 구성), `onboard`(새 팀원 안내: 환경 구성 → mobile·desktop 앱 이전 → 문서 작성)
 - backend 서비스 지침을 `AGENTS.md`로 옮기고 `CLAUDE.md`는 `@AGENTS.md`로 가리키게 함 (Codex도 서비스 지침을 읽도록)
 - `docs/backend` 재구성: 서버마다 `README.md` + `overview.md` + 기능별 문서로 평평하게 정리하고, 백엔드 전체 개요(`architect/overview.md`)를 추가. 코드를 옮겨 적은 내용과 중복을 덜어내고 코드와 어긋난 서술을 바로잡음. 코드 규약은 각 서버 `AGENTS.md`로 옮김
+- 이슈 관리를 `docs/issue/`에서 GitHub Issues로 옮김. 남아 있던 이슈 문서 8개는 #12~#19로 올리고 `docs/issue/`를 지움
 
 ### 수정
 

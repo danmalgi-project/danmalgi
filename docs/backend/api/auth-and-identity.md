@@ -178,7 +178,7 @@ Apple JWKS URI(`AppleIdTokenVerifier.JWK_SET_URI`)와 토큰 URI(`AppleAuthoriza
 
 > ⚠ 다른 닉네임으로 다시 불러도 개명되지 않는다. 완료 마커 경로는 기존 유저를 그대로 돌려준다.
 
-> ⚠ name·tag 길이 검증(16자·5자)이 INSERT 뒤에 걸린다. validator와 `VerifyNameAndTag`는 공백만 보고, 도메인 검증은 저장한 엔티티를 `User`로 바꿀 때 돈다. 컬럼에는 들어가지만 도메인 상한을 넘는 값(name 17~32자, tag 6~16자)이면, pending 키 삭제와 완료 마커 기록이 끝난 뒤 `UserValidateException`(`INVALID_ARGUMENT`)이 나고 DB만 롤백된다. Redis 쓰기는 롤백되지 않는다. 그래서 짧은 이름으로 다시 부르면 완료 마커가 가리키는 유저가 없어 `UNAUTHENTICATED`가 나고, 사용자는 처음부터 다시 로그인해야 한다. [이슈](../../issue/2026-12-30-api-register-long-name.md)
+> ⚠ name·tag 길이 검증(16자·5자)이 INSERT 뒤에 걸린다. validator와 `VerifyNameAndTag`는 공백만 보고, 도메인 검증은 저장한 엔티티를 `User`로 바꿀 때 돈다. 컬럼에는 들어가지만 도메인 상한을 넘는 값(name 17~32자, tag 6~16자)이면, pending 키 삭제와 완료 마커 기록이 끝난 뒤 `UserValidateException`(`INVALID_ARGUMENT`)이 나고 DB만 롤백된다. Redis 쓰기는 롤백되지 않는다. 그래서 짧은 이름으로 다시 부르면 완료 마커가 가리키는 유저가 없어 `UNAUTHENTICATED`가 나고, 사용자는 처음부터 다시 로그인해야 한다. [이슈 #13](https://github.com/danmalgi-project/danmalgi/issues/13)
 
 ## 함께 볼 문서
 

@@ -12,7 +12,7 @@
 
 > [8절](#8-미정-사항--서버와-맞출-것)의 미정 사항은 확인 과정에서 바뀔 수 있다.
 > 서버 쪽 동작은 [presence-and-streaming.md](../backend/chat/presence-and-streaming.md) 에,
-> 채팅방마다 스트림을 열던 이전 방식과 바꾼 이유는 [이슈 기록](../issue/2026-10-14-receive-message-presence-race.md) 에 있다.
+> 채팅방마다 스트림을 열던 이전 방식과 바꾼 이유는 [이슈 #12](https://github.com/danmalgi-project/danmalgi/issues/12) 에 있다.
 
 ---
 

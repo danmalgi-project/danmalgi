@@ -58,7 +58,7 @@ DB의 `file`은 R2 key이고, 앱으로 나가는 `file`은 그때 발급한 pre
 > - `GetPreviousMessages`는 빈 `user_id`를 유저 id 0으로 바꿔 `GetUsers`에 넣는다. api는 없는 id가 하나라도 있으면 `NOT_FOUND`를 준다. 그래서 **이 행이 들어 있는 페이지의 조회가 통째로 실패한다.**
 > - 이 행이 채널의 최신 행이면 채널 미리보기에서 그 채널이 빠진다.
 >
-> 코드로 확인한 동작이다. 실행해서 재현하지는 않았다. [이슈](../../issue/2026-12-30-chat-modify-missing-message.md)
+> 코드로 확인한 동작이다. 실행해서 재현하지는 않았다. [이슈 #16](https://github.com/danmalgi-project/danmalgi/issues/16)
 
 ---
 

@@ -65,7 +65,7 @@ sequenceDiagram
 
 첫 offer가 실패하면 클라이언트는 아무것도 받지 못하므로 핸들러가 스트림을 끝낸다. 이때도 `PostSignaling`은 돈다.
 
-⚠ 핸들러는 `channel_id` 메타데이터가 있는지 확인하지 않고 첫 값을 읽는다. 메타데이터가 없으면 index out of range 패닉이 나고, recovery 인터셉터가 `Internal`로 바꾼다. 숫자가 아니면 `ParseInt` 에러를 그대로 돌려줘 클라이언트는 `Unknown`을 받는다. 0 이하 값도 거르지 않는다. [이슈](../../issue/2026-12-30-signaling-channel-id-metadata.md)
+⚠ 핸들러는 `channel_id` 메타데이터가 있는지 확인하지 않고 첫 값을 읽는다. 메타데이터가 없으면 index out of range 패닉이 나고, recovery 인터셉터가 `Internal`로 바꾼다. 숫자가 아니면 `ParseInt` 에러를 그대로 돌려줘 클라이언트는 `Unknown`을 받는다. 0 이하 값도 거르지 않는다. [이슈 #18](https://github.com/danmalgi-project/danmalgi/issues/18)
 
 ### 첫 offer의 모양
 
@@ -151,7 +151,7 @@ flowchart LR
 | EOF가 아닌 Recv 에러 | 로그 없이 `continue`로 다시 `Recv`를 부른다. |
 | `stream.Send` 실패 | send goroutine이 `EnqueueErr`를 부른다. `Err`를 읽는 쪽이 그 goroutine 자신이라 `wrapper.Close` 전에는 풀리지 않는다. 에러는 `done`으로 가지 않는다. |
 
-⚠ half-close, Send 실패, 취소된 ctx의 `HDEL`은 모두 정리가 늦거나 빠지는 경로다. go-redis v9는 취소된 ctx를 받으면 커넥션 풀에서 바로 `ctx.Err()`를 돌려주므로 `HDEL`은 Redis에 닿지 않는다(라이브러리 소스 `internal/pool/pool.go`의 `waitTurn`으로 확인). `PostSignaling`은 `HDEL` 결과도 보지 않는다. 자세한 내용과 해결 방향은 [이슈 문서](../../issue/2026-12-30-signaling-stream-shutdown.md)에 있다.
+⚠ half-close, Send 실패, 취소된 ctx의 `HDEL`은 모두 정리가 늦거나 빠지는 경로다. go-redis v9는 취소된 ctx를 받으면 커넥션 풀에서 바로 `ctx.Err()`를 돌려주므로 `HDEL`은 Redis에 닿지 않는다(라이브러리 소스 `internal/pool/pool.go`의 `waitTurn`으로 확인). `PostSignaling`은 `HDEL` 결과도 보지 않는다. 자세한 내용과 해결 방향은 [이슈 #19](https://github.com/danmalgi-project/danmalgi/issues/19)에 있다.
 
 ### PostSignaling이 하는 일
 
@@ -219,10 +219,10 @@ shard를 map에서 지우는 곳은 `Delete` 하나다. 마지막 wrapper가 빠
 3. "shard 있음"을 "통화 중"으로 읽지 않는다. 참가자 수로 판정한다. `GetCallStartedAt`의 `len(shard.wrappers) == 0` 가드가 없으면, 되살아난 빈 shard의 0 시각(`0001-01-01T00:00:00Z`)을 통화 시작 시각으로 돌려준다. 에러도 로그도 남지 않는다. 이 가드를 지우려면 먼저 부활 경로가 없어졌음을 보여야 한다.
 4. `s.mu`를 쥔 채 `shard.mu`를 잡지 않는다. 지금 두 락을 겹쳐 잡는 곳은 `Delete` 하나이고, `shard.mu`를 쥔 채 `s.mu`를 잡는다. 다른 경로는 `s.mu`를 놓은 뒤 `shard.mu`를 잡는다. 반대 순서로 잡는 코드가 생기면 교착한다.
 
-⚠ 마지막 참가자의 퇴장과 새 참가자의 입장이 겹치면, 새 참가자가 map에서 떨어진 shard에 들어갈 수 있다. `Save`는 `getOrCreateShard`로 shard를 받은 뒤 `shard.mu`를 잡는다. 그 사이에 `Delete`가 같은 shard에서 마지막 wrapper를 빼고 map에서 지우면, `Save`는 떨어진 shard에 wrapper를 넣는다. 이후 들어온 참가자는 새 shard로 가므로, 떨어진 참가자는 그들의 트랙을 받지 못하고 `GetChannelCallStartedAt`도 그 참가자를 세지 않는다. 코드를 읽어 확인했고 재현하지는 않았다([이슈 문서](../../issue/2026-12-30-signaling-stream-shutdown.md)).
+⚠ 마지막 참가자의 퇴장과 새 참가자의 입장이 겹치면, 새 참가자가 map에서 떨어진 shard에 들어갈 수 있다. `Save`는 `getOrCreateShard`로 shard를 받은 뒤 `shard.mu`를 잡는다. 그 사이에 `Delete`가 같은 shard에서 마지막 wrapper를 빼고 map에서 지우면, `Save`는 떨어진 shard에 wrapper를 넣는다. 이후 들어온 참가자는 새 shard로 가므로, 떨어진 참가자는 그들의 트랙을 받지 못하고 `GetChannelCallStartedAt`도 그 참가자를 세지 않는다. 코드를 읽어 확인했고 재현하지는 않았다([이슈 #19](https://github.com/danmalgi-project/danmalgi/issues/19)).
 
 ## 함께 볼 문서
 
 - [overview.md](overview.md): 구조, RPC, 서버 상태, 식별 축
 - [track-fanout.md](track-fanout.md): 트랙 팬아웃, 스냅샷 계약, 재협상
-- [이슈: 스트림 종료 정리](../../issue/2026-12-30-signaling-stream-shutdown.md)
+- [이슈 #19: 스트림 종료 정리](https://github.com/danmalgi-project/danmalgi/issues/19)

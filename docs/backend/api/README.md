@@ -32,7 +32,7 @@ RPC 시그니처는 `proto/danmalgi`(external)와 `backend/proto/danmalgi`(inter
 | 빈틈 | 문서 |
 | --- | --- |
 | JWT에 만료가 없다 (리프레시 체계도 없음) | [auth-and-identity.md](auth-and-identity.md#jwt) |
-| name·tag 길이 초과로 Register하면 pending 세션이 소모된다 | [auth-and-identity.md](auth-and-identity.md#register의-멱등성), [이슈](../../issue/2026-12-30-api-register-long-name.md) |
+| name·tag 길이 초과로 Register하면 pending 세션이 소모된다 | [auth-and-identity.md](auth-and-identity.md#register의-멱등성), [이슈 #13](https://github.com/danmalgi-project/danmalgi/issues/13) |
 | Google 로그인은 nonce가 없어 유출된 idToken을 재사용할 수 있다 | [auth-and-identity.md](auth-and-identity.md#idtoken-검증) |
 | 구 앱 Apple 토큰은 nonce 없이 통과한다 (`oauth.apple.nonce-required=false`) | [auth-and-identity.md](auth-and-identity.md#apple-nonce) |
 | `local` 프로필이 운영에서 켜지면 Apple 신뢰 기점이 가짜 서버로 넘어간다 | [auth-and-identity.md](auth-and-identity.md#apple-주소를-설정으로-바꿀-수-없는-이유) |

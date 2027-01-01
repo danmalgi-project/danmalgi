@@ -85,7 +85,7 @@ api의 `JwtForwardingClientInterceptor`가 `GrpcContext.JWT_TOKEN`을 꺼내 `Au
 > ⚠ chat은 이 호출을 **서비스 JWT**로 검증한다. api의 유저 JWT는 `sub`가 `"Danmalgi"`라서 chat의 `SERVICE_JWT_SECRET`이 api의 `jwt.secret`과 **같을 때만** 통과한다.
 >
 > - 두 값이 다르면 `chat_store` 호출이 모두 `UNAUTHENTICATED`가 된다. api는 실패를 삼키므로 "마지막 메시지가 비고 안 읽은 수가 늘 0"으로만 보인다 ([5절](#5-채널-미리보기--getlastmessages)).
-> - 두 값이 같으면 **아무 유저의 JWT로도 `chat_store`를 부를 수 있다.** `chat_store`는 `chat.v1`과 같은 포트에 있고, `GetUnreadCounts`는 요청의 `user_id`를 그대로 믿는다. [이슈](../../issue/2026-12-30-chat-store-user-jwt.md)
+> - 두 값이 같으면 **아무 유저의 JWT로도 `chat_store`를 부를 수 있다.** `chat_store`는 `chat.v1`과 같은 포트에 있고, `GetUnreadCounts`는 요청의 `user_id`를 그대로 믿는다. [이슈 #17](https://github.com/danmalgi-project/danmalgi/issues/17)
 >
 > secret 환경변수 이름, 서명 알고리즘, claim 이름, metadata 스킴은 api와 chat이 아직 합의하지 않았다. chat은 검증 로직을 `pkg/util/token`에 모아 두었다.
 
@@ -134,7 +134,7 @@ sequenceDiagram
 - **필터링하지 않는다.** 발신자 제외와 온라인 제외는 chat이 한다.
 - 목록의 정확성은 api의 `devices` 테이블에 달렸다 ([api/overview.md](../api/overview.md)).
 
-> ⚠ 기기 행은 `UpsertFcmToken`을 부를 때만 생긴다. 참여자에게 기기 행이 하나도 없으면 chat은 그 사람이 멤버인 줄 모른다. FCM뿐 아니라 **`ReceiveMessage` 스트림으로도 메시지가 가지 않는다.** 발신자 본인만 예외다. [이슈](../../issue/2026-12-30-chat-member-without-device.md)
+> ⚠ 기기 행은 `UpsertFcmToken`을 부를 때만 생긴다. 참여자에게 기기 행이 하나도 없으면 chat은 그 사람이 멤버인 줄 모른다. FCM뿐 아니라 **`ReceiveMessage` 스트림으로도 메시지가 가지 않는다.** 발신자 본인만 예외다. [이슈 #15](https://github.com/danmalgi-project/danmalgi/issues/15)
 
 ### 온라인/오프라인은 api가 모른다
 
@@ -220,12 +220,12 @@ api가 `DirectMessageChannelListItem.unread_count`를 채울 때 부른다. 읽�
 
 | 항목 | 어디 |
 | --- | --- |
-| api → chat 호출을 유저 JWT로 하고 chat은 서비스 JWT로 검증한다 | [3절](#api--chat-유저-jwt를-그대로-전달한다), [이슈](../../issue/2026-12-30-chat-store-user-jwt.md) |
+| api → chat 호출을 유저 JWT로 하고 chat은 서비스 JWT로 검증한다 | [3절](#api--chat-유저-jwt를-그대로-전달한다), [이슈 #17](https://github.com/danmalgi-project/danmalgi/issues/17) |
 | chat → api 토큰 전파가 꺼져 있다 | [3절](#chat--api-토큰이-실리지-않는다) |
 | api ↔ chat 커넥션이 평문이다 | [7절](#7-운영-경계) |
 | 재시도와 서킷브레이커가 없다 | [7절](#7-운영-경계) |
 | api → chat 호출에 데드라인이 없다 | [5절](#api가-지키는-것) |
-| 기기 행이 없는 참여자는 실시간 메시지도 받지 못한다 | [4절](#api의-getchanneldevices가-보장하는-것), [이슈](../../issue/2026-12-30-chat-member-without-device.md) |
+| 기기 행이 없는 참여자는 실시간 메시지도 받지 못한다 | [4절](#api의-getchanneldevices가-보장하는-것), [이슈 #15](https://github.com/danmalgi-project/danmalgi/issues/15) |
 | 멤버가 바뀌어도 최대 10분 동안 이전 목록으로 전달한다 | [4절](#멤버십-변경-시-캐시-삭제-api-담당-적용-예정) |
 | 미리보기 부분 실패를 빈 채널과 구분할 수 없다 | [5절](#chat이-보장하는-것) |
 | `dm_store`를 부르지 않아 푸시 제목에 채널 이름이 없다 | [1절](#1-큰-그림) |
