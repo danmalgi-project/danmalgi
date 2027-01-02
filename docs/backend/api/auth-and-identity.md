@@ -25,8 +25,9 @@ sequenceDiagram
         A->>R: SET auth:pending:{sessionId}  (sessionId = UUID, users INSERT 없음)
         A-->>C: User(PENDING, id=0) + JWT{ pendingSessionId, deviceId }
         C->>A: Register(nickname, tag)   ← pending 토큰 사용
+        A->>A: name·tag 길이 검사 (어기면 INVALID_ARGUMENT, 세션 유지)
         A->>D: INSERT users (ACTIVE) + user_oauth_identities (같은 트랜잭션)
-        A->>R: pending 키 삭제, 완료 마커 기록
+        A->>R: 커밋 뒤: 완료 마커 기록, pending 키 삭제
         A-->>C: User(ACTIVE) + JWT{ userId, deviceId }   ← 새로 발급
     end
 ```
@@ -169,8 +170,9 @@ Apple JWKS URI(`AppleIdTokenVerifier.JWK_SET_URI`)와 토큰 URI(`AppleAuthoriza
 
 응답 유실 뒤의 재시도는 현실적인 시나리오다. pending 토큰에는 만료가 없어 클라이언트가 같은 토큰으로 몇 번이든 다시 부를 수 있다. `AuthService.registerUser`는 이렇게 동작한다.
 
-- pending 세션이 있으면 가입한다. INSERT 뒤 pending 키를 지우고 완료 마커를 남긴다.
-- pending 세션이 없고 완료 마커가 있으면 그 userId의 유저를 그대로 돌려준다.
+- 먼저 name·tag를 `User.validateNameAndTag`로 검사한다(trim 뒤 16자·5자). 어기면 Redis·DB를 건드리지 않고 `UserValidateException`(`INVALID_ARGUMENT`)이다. pending 세션이 남아 같은 토큰으로 바로 다시 부를 수 있다.
+- 완료 마커가 있으면 그 userId의 유저를 그대로 돌려준다. pending 세션보다 먼저 본다.
+- pending 세션이 있으면 가입한다. 트랜잭션이 커밋된 뒤(`afterCommit`) 완료 마커를 남기고 pending 키를 지운다.
 - 둘 다 없으면 `PendingRegistrationNotFoundException`(`UNAUTHENTICATED`)이다. 복구 경로는 `Authorization` 재호출뿐이다.
 - `PENDING_SESSION_ID`가 없으면(등록 완료 토큰으로 부름) `AlreadyRegisteredException`(`ALREADY_EXISTS`)이다. 정상 클라이언트에서는 생기지 않는다.
 
@@ -178,7 +180,11 @@ Apple JWKS URI(`AppleIdTokenVerifier.JWK_SET_URI`)와 토큰 URI(`AppleAuthoriza
 
 > ⚠ 다른 닉네임으로 다시 불러도 개명되지 않는다. 완료 마커 경로는 기존 유저를 그대로 돌려준다.
 
-> ⚠ name·tag 길이 검증(16자·5자)이 INSERT 뒤에 걸린다. validator와 `VerifyNameAndTag`는 공백만 보고, 도메인 검증은 저장한 엔티티를 `User`로 바꿀 때 돈다. 컬럼에는 들어가지만 도메인 상한을 넘는 값(name 17~32자, tag 6~16자)이면, pending 키 삭제와 완료 마커 기록이 끝난 뒤 `UserValidateException`(`INVALID_ARGUMENT`)이 나고 DB만 롤백된다. Redis 쓰기는 롤백되지 않는다. 그래서 짧은 이름으로 다시 부르면 완료 마커가 가리키는 유저가 없어 `UNAUTHENTICATED`가 나고, 사용자는 처음부터 다시 로그인해야 한다. [이슈 #13](https://github.com/danmalgi-project/danmalgi/issues/13)
+Redis 쓰기를 커밋 뒤로 미루는 이유는 Redis가 트랜잭션에 묶이지 않아서다. 커밋 전에 pending 키를 지우면 롤백이나 커밋 실패 때 세션만 사라지고 완료 마커는 없는 유저를 가리켜, 사용자가 처음부터 다시 로그인해야 했다([이슈 #13](https://github.com/danmalgi-project/danmalgi/issues/13): 컬럼 길이가 도메인 상한보다 커서 긴 name이 INSERT 뒤에야 걸리던 문제). 길이 검사를 맨 앞으로 옮긴 것도 같은 이유다. `VerifyNameAndTag`도 같은 규칙으로 거절한다.
+
+완료 마커를 pending 삭제보다 먼저 쓰고, 조회도 마커를 먼저 본다. 두 쓰기 사이에 실패해 둘 다 남아도 재시도가 멱등 성공한다.
+
+> ⚠ 커밋은 됐는데 완료 마커 기록이 실패하면(Redis 장애) 클라이언트는 에러를 받고, 재시도는 남은 pending 세션으로 가입을 다시 시도해 중복 확인에서 `DuplicatedUserException`이 난다. 복구 경로는 `Authorization` 재호출이다. 신원 행이 있으므로 기존 유저로 로그인된다.
 
 ## 함께 볼 문서
 

@@ -94,14 +94,12 @@ erDiagram
 
 name과 tag의 상한은 두 곳에 있다.
 
-| | 도메인 검증 (`User.validate`) | 컬럼 |
+| | 도메인 검증 (`User.validateNameAndTag`) | 컬럼 |
 | --- | --- | --- |
 | name (`nickname`) | 16자, 공백만은 불가 | `varchar(32)` |
 | tag | 5자, 공백만은 불가 | `varchar(16)` |
 
-실제 제약은 도메인 검증이다. 상한을 바꿀 때는 두 곳을 같이 본다.
-
-> ⚠ Register는 도메인 검증을 INSERT 뒤에 탄다. 상한을 넘는 이름으로 Register를 부르면 pending 세션이 소모된다 → [auth-and-identity.md](auth-and-identity.md#register의-멱등성)
+실제 제약은 도메인 검증이다. 상한을 바꿀 때는 두 곳을 같이 본다. `Register`와 `VerifyNameAndTag`는 저장·조회 전에 이 검증을 먼저 부른다([auth-and-identity.md](auth-and-identity.md#register의-멱등성)).
 
 ### `user_oauth_identities`
 

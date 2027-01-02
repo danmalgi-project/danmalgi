@@ -29,6 +29,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import com.danmalgi.backend.auth.grpc.dto.AuthorizeResponse;
 import com.danmalgi.backend.device.repository.entity.DeviceEntity;
@@ -201,17 +203,26 @@ public class AuthService {
         String normalizedName = name.trim();
         String normalizedTag = tag.trim();
 
-        Optional<PendingOAuthProfile> pendingProfile = pendingAuthStore.find(pendingSessionId);
-        if (pendingProfile.isEmpty()) {
-            // 이미 완료된 Register 의 재시도이면 완료 마커로 같은 유저를 찾아 멱등 성공시킨다.
-            // 응답 유실 후 재시도가 현실적이다. 단 다른 닉네임으로 재호출해도 개명되지는 않는다.
-            Long completedUserId = pendingAuthStore.findCompletedUserId(pendingSessionId)
-                    .orElseThrow(() -> new PendingRegistrationNotFoundException(
-                            "pending registration not found: sessionId=" + pendingSessionId));
-            return userJpaRepository.findById(completedUserId)
+        // Redis·DB 를 건드리기 전에 도메인 규칙으로 거른다. 컬럼 길이가 도메인 상한보다 커서
+        // INSERT 는 성공하고 저장 뒤 User 변환에서야 걸리면, 그때는 pending 세션을 이미 소모한 뒤였다(이슈 #13).
+        User.validateNameAndTag(normalizedName, normalizedTag);
+
+        // 이미 완료된 Register 의 재시도이면 완료 마커로 같은 유저를 찾아 멱등 성공시킨다.
+        // 응답 유실 후 재시도가 현실적이다. 단 다른 닉네임으로 재호출해도 개명되지는 않는다.
+        // pending 세션보다 먼저 본다. 커밋 뒤 마커는 남겼는데 pending 삭제가 실패했으면 둘 다 남아 있고,
+        // 그때 pending 을 따르면 중복 확인이 자기 행에 걸린다.
+        Optional<Long> completedUserId = pendingAuthStore.findCompletedUserId(pendingSessionId);
+        if (completedUserId.isPresent()) {
+            return userJpaRepository.findById(completedUserId.get())
                     .map(this::toPublicDomainUser)
                     .orElseThrow(() -> new PendingRegistrationNotFoundException(
                             "pending registration not found: sessionId=" + pendingSessionId));
+        }
+
+        Optional<PendingOAuthProfile> pendingProfile = pendingAuthStore.find(pendingSessionId);
+        if (pendingProfile.isEmpty()) {
+            throw new PendingRegistrationNotFoundException(
+                    "pending registration not found: sessionId=" + pendingSessionId);
         }
 
         if (userJpaRepository.findByNameAndTag(normalizedName, normalizedTag).isPresent()) {
@@ -244,15 +255,25 @@ public class AuthService {
                     identity.getId(), profile.getOauthClientId(), profile.getEncryptedRefreshToken());
         }
 
-        // 삭제와 완료 마커 기록 사이에 서버가 죽으면 재시도 시 pending 세션도 완료 마커도 없는
-        // 좁은 창이 생긴다 — 그 경우는 PendingRegistrationNotFoundException 으로 드러나고
-        // 복구 경로는 Authorization 재호출이다.
-        pendingAuthStore.delete(pendingSessionId);
-        pendingAuthStore.saveCompleted(pendingSessionId, savedUser.getId());
-
         // @CachePut 이 이 반환값을 user:{id} 에 덮어쓴다. 여기서 조립하지 않으면
         // 회원가입 직후 TTL 2분간 chat/webrtc 가 raw object key 를 본다.
-        return toPublicDomainUser(savedUser);
+        User registered = toPublicDomainUser(savedUser);
+
+        // Redis 는 이 트랜잭션에 묶이지 않는다. 커밋 전에 pending 세션을 지우면 롤백·커밋 실패 때
+        // 세션은 사라지고 완료 마커는 없는 유저를 가리켜 사용자 토큰이 죽는다. 그래서 커밋 뒤에 쓴다.
+        // 마커를 먼저 남긴다. 두 쓰기 사이에 실패해도 재시도는 마커를 먼저 보므로 멱등 성공한다.
+        // 커밋은 됐는데 마커 기록이 실패하면 재시도가 남은 pending 으로 가입을 다시 시도해 중복 확인에 걸린다.
+        // 그때 복구 경로는 Authorization 재호출이다(신원이 있으니 로그인된다).
+        // 트랜잭션 밖에서 부르면 registerSynchronization 이 IllegalStateException 을 던진다. 의도된 가드다.
+        Long userId = savedUser.getId();
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                pendingAuthStore.saveCompleted(pendingSessionId, userId);
+                pendingAuthStore.delete(pendingSessionId);
+            }
+        });
+        return registered;
     }
 
     /** Register 가 호출에 쓴 pending 토큰을 실 userId 토큰으로 바꿔주기 위한 재발급. */

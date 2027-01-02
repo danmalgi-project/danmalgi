@@ -48,6 +48,16 @@ public class User {
     }
 
     private void validate() {
+        validateNameAndTag(name, tag);
+    }
+
+    /**
+     * name·tag 규칙. 상한은 여기 한 곳에만 둔다.
+     *
+     * <p>생성자 밖에서도 부르는 이유: 가입은 저장하기 전에 같은 규칙으로 걸러야 한다. 컬럼 길이(name 32, tag 16)가
+     * 이 상한보다 커서, 저장한 엔티티를 {@code User} 로 바꿀 때에야 걸리면 그 사이의 Redis 쓰기가 롤백되지 않는다.
+     */
+    public static void validateNameAndTag(String name, String tag) {
         if (name == null || name.isBlank()) {
             throw new UserValidateException("name is null or blank");
         }
@@ -57,11 +67,11 @@ public class User {
         }
 
         if (name.length() > MAX_NAME_LENGTH) {
-            throw new UserValidateException("name must be at most 16 characters");
+            throw new UserValidateException("name must be at most " + MAX_NAME_LENGTH + " characters");
         }
 
         if (tag.length() > MAX_TAG_LENGTH) {
-            throw new UserValidateException("tag must be at most 5 characters");
+            throw new UserValidateException("tag must be at most " + MAX_TAG_LENGTH + " characters");
         }
     }
 }

@@ -3,6 +3,9 @@ package com.danmalgi.backend.user.service;
 import static com.danmalgi.backend.user.fixture.UserFixture.createUserEntity;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.Optional;
@@ -15,6 +18,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.data.redis.core.RedisTemplate;
 
 import com.danmalgi.backend.user.domain.exception.DuplicatedUserException;
+import com.danmalgi.backend.user.domain.exception.UserValidateException;
 import com.danmalgi.backend.user.repository.persistence.UserJpaRepository;
 
 @ExtendWith(MockitoExtension.class)
@@ -60,5 +64,22 @@ class UserServiceVerifyNameAndTagTest {
 
         assertThatCode(() -> userService.verifyNameAndTag("김철수", "0001"))
                 .doesNotThrowAnyException();
+    }
+
+    @Test
+    void verifyNameAndTag_name이_16자를_넘으면_UserValidateException() {
+        // Register 와 같은 규칙으로 거절해야 가입 화면이 미리 막을 수 있다. 이슈 #13.
+        assertThatThrownBy(() -> userService.verifyNameAndTag("가".repeat(17), "0001"))
+                .isInstanceOf(UserValidateException.class);
+
+        verify(userJpaRepository, never()).findByNameAndTag(any(), any());
+    }
+
+    @Test
+    void verifyNameAndTag_tag가_5자를_넘으면_UserValidateException() {
+        assertThatThrownBy(() -> userService.verifyNameAndTag("홍길동", "000001"))
+                .isInstanceOf(UserValidateException.class);
+
+        verify(userJpaRepository, never()).findByNameAndTag(any(), any());
     }
 }
