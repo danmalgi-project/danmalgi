@@ -229,7 +229,7 @@ stateDiagram-v2
     end note
 ```
 
-- `authorization: Bearer <JWT>`와 `channel_id` 메타데이터로 스트림을 연다.
+- `authorization: Bearer <JWT>`와 `channel_id` 메타데이터로 스트림을 연다. `channel_id`는 양의 정수여야 하고, 아니면 `InvalidArgument`로 거절된다.
 - offer를 받으면 `setRemoteDescription` → `createAnswer` → `setLocalDescription` → answer 전송을 한다. offer는 연결 중 여러 번 온다.
 - 로컬 candidate가 생기면 바로 보내고, 서버 candidate를 받으면 바로 `addIceCandidate`한다.
 - `joined_user_tracks`를 받을 때마다 참가자 목록을 통째로 교체한다. 누적하면 퇴장자가 남는다.

@@ -2,28 +2,38 @@ package handler_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
 	"github.com/danmalgi-project/danmalgi-webrtc-server/internal/domain"
 	"github.com/danmalgi-project/danmalgi-webrtc-server/internal/handler"
+	"github.com/danmalgi-project/danmalgi-webrtc-server/internal/server/middleware"
 	signalingv1 "github.com/danmalgi-project/danmalgi-webrtc-server/pkg/gen/public/signaling/v1"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
 )
 
 // stubSignalingUsecase는 usecase.SignalingUsecase를 만족하는 최소 스텁이다.
-// GetChannelCallStartedAt만 값을 돌려주고 나머지 메서드는 이 테스트가 다루는
-// 스트리밍 경로에서 쓰이지 않으므로 zero value/nil을 반환한다.
+// GetChannelCallStartedAt은 값을 돌려주고, PreSignaling은 받은 channelId를 기록한 뒤
+// preSignalingErr로 Signaling을 멈춘다. 나머지 메서드는 쓰이지 않아 zero value를 반환한다.
 type stubSignalingUsecase struct {
 	startedAt time.Time
 	ok        bool
 
 	gotChannelId int64
+
+	// preSignalingErr는 Signaling 테스트가 PreSignaling에서 핸들러를 멈추려고 쓴다.
+	preSignalingErr       error
+	preSignalingCalls     int
+	gotPreSignalingChanId int64
 }
 
 func (s *stubSignalingUsecase) PreSignaling(ctx context.Context, userId, channelId int64, deviceId string) (*domain.PeerConnectionWrapper, error) {
-	return nil, nil
+	s.preSignalingCalls++
+	s.gotPreSignalingChanId = channelId
+	return nil, s.preSignalingErr
 }
 func (s *stubSignalingUsecase) PostSignaling(ctx context.Context, wrapper *domain.PeerConnectionWrapper, channelId int64) {
 }
@@ -98,5 +108,56 @@ func TestSignalingHandler_GetChannelCallStartedAt_NotInCallReturnsOkWithNilStart
 	}
 	if resp.StartedAt != nil {
 		t.Errorf("StartedAt = %v, want nil when not in call", resp.StartedAt)
+	}
+}
+
+type stubSignalingStream struct {
+	signalingv1.SignalingService_SignalingServer
+	ctx context.Context
+}
+
+func (s stubSignalingStream) Context() context.Context { return s.ctx }
+
+func signalingStream(md metadata.MD) stubSignalingStream {
+	ctx := context.WithValue(context.Background(), middleware.UID{}, int64(7))
+	ctx = context.WithValue(ctx, middleware.DID{}, "device-1")
+	return stubSignalingStream{ctx: metadata.NewIncomingContext(ctx, md)}
+}
+
+func TestSignalingHandler_Signaling_InvalidChannelIdIsInvalidArgument(t *testing.T) {
+	cases := map[string]metadata.MD{
+		"missing":      metadata.Pairs("authorization", "Bearer x"),
+		"empty":        metadata.Pairs("channel_id", ""),
+		"not a number": metadata.Pairs("channel_id", "abc"),
+		"zero":         metadata.Pairs("channel_id", "0"),
+		"negative":     metadata.Pairs("channel_id", "-1"),
+	}
+	for name, md := range cases {
+		t.Run(name, func(t *testing.T) {
+			stub := &stubSignalingUsecase{preSignalingErr: errors.New("PreSignaling must not be called")}
+			h := handler.NewSignalingHandler(stub)
+
+			err := h.Signaling(signalingStream(md))
+
+			assertInvalidArgument(t, err)
+			if stub.preSignalingCalls != 0 {
+				t.Errorf("PreSignaling called %d times, want 0", stub.preSignalingCalls)
+			}
+		})
+	}
+}
+
+func TestSignalingHandler_Signaling_PassesChannelIdToPreSignaling(t *testing.T) {
+	stop := errors.New("stop after PreSignaling")
+	stub := &stubSignalingUsecase{preSignalingErr: stop}
+	h := handler.NewSignalingHandler(stub)
+
+	err := h.Signaling(signalingStream(metadata.Pairs("channel_id", "42")))
+
+	if !errors.Is(err, stop) {
+		t.Fatalf("err = %v, want PreSignaling error", err)
+	}
+	if stub.gotPreSignalingChanId != 42 {
+		t.Errorf("PreSignaling received channelId = %d, want 42", stub.gotPreSignalingChanId)
 	}
 }

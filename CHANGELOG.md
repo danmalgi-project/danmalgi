@@ -35,3 +35,4 @@
 - signaling README의 옛 이름 `danmalgi_webrtc_server`를 `danmalgi-signaling-server`로 정리
 - signaling·chat: api가 유저를 빈 목록으로 돌려주면 인증 단계에서 패닉으로 프로세스가 죽을 수 있던 문제. recovery 인터셉터를 체인 맨 앞으로 옮겨 패닉을 서버 로그에 남기고 클라이언트에는 스택 없이 `Internal`로 응답
 - signaling·chat: 토큰의 유저가 없으면 `NotFound`(api가 빈 목록을 주면 패닉)로 응답하던 것을 `Unauthenticated`로 거부. Redis 장애처럼 status가 없는 조회 실패는 `Unknown` 대신 `Internal`
+- signaling: `Signaling` 스트림의 `channel_id` 메타데이터가 없으면 패닉(`Internal`), 숫자가 아니면 `Unknown`, 0 이하면 그대로 입장하던 것을 모두 `InvalidArgument`로 거절 (#18)
