@@ -65,7 +65,7 @@ sequenceDiagram
 
 첫 offer가 실패하면 클라이언트는 아무것도 받지 못하므로 핸들러가 스트림을 끝낸다. 이때도 `PostSignaling`은 돈다.
 
-⚠ 핸들러는 `channel_id` 메타데이터가 있는지 확인하지 않고 첫 값을 읽는다. 메타데이터가 없으면 index out of range 패닉이 나고, recovery 인터셉터가 `Internal`로 바꾼다. 숫자가 아니면 `ParseInt` 에러를 그대로 돌려줘 클라이언트는 `Unknown`을 받는다. 0 이하 값도 거르지 않는다. [이슈 #18](https://github.com/danmalgi-project/danmalgi/issues/18)
+`channel_id` 메타데이터가 없거나, 숫자가 아니거나, 0 이하면 핸들러는 `PreSignaling`을 부르기 전에 `InvalidArgument`로 거절한다. `GetChannelCallStartedAt`과 같은 기준이다. 전에는 값이 없으면 패닉(`Internal`), 숫자가 아니면 `Unknown`이었고 0 이하는 그대로 입장했다.
 
 ### 첫 offer의 모양
 

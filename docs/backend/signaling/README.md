@@ -27,7 +27,6 @@ WebRTC 시그널링 서버(SFU) 문서. 코드는 [`backend/signaling/`](../../.
 | half-close, Send 실패 때 정리가 돌지 않고, 취소된 ctx로 `HDEL`이 실패한다 | [connection-lifecycle.md](connection-lifecycle.md#스트림이-끝나는-경로), [이슈 #19](https://github.com/danmalgi-project/danmalgi/issues/19) |
 | 퇴장과 입장이 겹치면 참가자가 map에서 떨어진 shard에 들어갈 수 있다 | [connection-lifecycle.md](connection-lifecycle.md#5-채널-상태shard의-생성과-삭제), [이슈 #19](https://github.com/danmalgi-project/danmalgi/issues/19) |
 | 되살아난 빈 shard를 회수하지 않는다 | [connection-lifecycle.md](connection-lifecycle.md#마지막-참가자가-나간-뒤-빈-shard가-되살아난다) |
-| `channel_id` 메타데이터가 없으면 패닉한다(recovery가 잡는다) | [connection-lifecycle.md](connection-lifecycle.md#1-연결-수립), [이슈 #18](https://github.com/danmalgi-project/danmalgi/issues/18) |
 | 인증 분기에 쓰이지 않는 `chat_store` 경로가 남아 있다 | [connection-lifecycle.md](connection-lifecycle.md#1-연결-수립) |
 | `webrtc-adapter` 재연결 시 리소스 누적, run 스크립트 end-to-end 미확인 | [track-fanout.md](track-fanout.md#6-클라이언트가-지킬-것) |
 | `deviceId`가 겹치는 두 연결은 한쪽 퇴장이 상대 presence까지 지운다 | [overview.md](overview.md#6-식별-축-3개) |

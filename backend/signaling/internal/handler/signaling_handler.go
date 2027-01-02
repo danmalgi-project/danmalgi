@@ -34,10 +34,9 @@ func (s *SignalingHandler) Signaling(stream signalingv1.SignalingService_Signali
 		return domain.NewErrInvalidToken(errors.WithStack(domain.ErrNotFindIdInToken))
 	}
 
-	channelIdStrings := md["channel_id"]
-	channelId, err := strconv.ParseInt(channelIdStrings[0], 10, 64)
+	channelId, err := parseChannelId(md)
 	if err != nil {
-		return errors.WithStack(err)
+		return err
 	}
 
 	userId := ctx.Value(middleware.UID{}).(int64)
@@ -115,6 +114,20 @@ func (s *SignalingHandler) Signaling(stream signalingv1.SignalingService_Signali
 	case err := <-done:
 		return err
 	}
+}
+
+// parseChannelId는 스트림 메타데이터의 channel_id를 읽는다. 값이 없거나, 숫자가
+// 아니거나, 0 이하면 InvalidArgument다. GetChannelCallStartedAt과 같은 기준이다.
+func parseChannelId(md metadata.MD) (int64, error) {
+	values := md.Get("channel_id")
+	if len(values) == 0 {
+		return 0, status.Error(codes.InvalidArgument, "channel_id metadata is required")
+	}
+	channelId, err := strconv.ParseInt(values[0], 10, 64)
+	if err != nil || channelId <= 0 {
+		return 0, status.Error(codes.InvalidArgument, "invalid channel_id")
+	}
+	return channelId, nil
 }
 
 // GetChannelCallStartedAt은 채널 통화방의 통화 시작 시각을 조회한다. 통화 중이
