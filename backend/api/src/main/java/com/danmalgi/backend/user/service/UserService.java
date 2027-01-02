@@ -64,6 +64,9 @@ public class UserService {
     }
 
     public void verifyNameAndTag(String name, String tag) {
+        // Register 와 같은 규칙으로 먼저 거른다. 가입은 trim 한 값을 저장하므로 길이도 그 값으로 잰다.
+        User.validateNameAndTag(name.trim(), tag.trim());
+
         if (userJpaRepository.findByNameAndTag(name, tag).isPresent()) {
             throw new DuplicatedUserException("name and tag already in use");
         }

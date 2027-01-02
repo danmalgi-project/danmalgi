@@ -49,11 +49,13 @@ desktop은 앱(`danmalgi_win`)을 `desktop/`으로 이전하기 전이다. 이�
 #### backend
 
 - [x] `auth.v1`, `user.v1` 구현 (api)
+- [x] 긴 name으로 `Register`하면 pending 세션이 소모되던 문제 수정. 길이 검사를 저장 전으로 옮기고 `VerifyNameAndTag`도 같은 규칙으로 거절 — [이슈 #13](https://github.com/danmalgi-project/danmalgi/issues/13)
 
 #### mobile
 
 `features/auth`, `features/user`, `features/onboarding`에 구현돼 있다.
 
+- [ ] 가입 닉네임 입력란을 16자로 제한하고, `INVALID_ARGUMENT`면 원인을 보여 주기 — [이슈 #13](https://github.com/danmalgi-project/danmalgi/issues/13)
 - 남은 작업은 mobile 담당이 적는다.
 
 #### desktop
