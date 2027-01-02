@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"testing"
 	"time"
 
@@ -266,4 +267,54 @@ func TestSendPushMessage_EmptyContent_WithGenericFile_BodyIsFileMessage(t *testi
 
 	sut := usecase.NewPushUsecase(nil, nil, nil, fcmSender)
 	require.NoError(t, sut.SendPushMessage(context.Background(), message, devices))
+}
+
+// devicesWithTokens는 토큰이 있는 기기 n개를 만든다. 발신자(userID 1)의 기기는 없다.
+func devicesWithTokens(n int) ([]*domain.Device, []string) {
+	devices := make([]*domain.Device, 0, n)
+	tokens := make([]string, 0, n)
+	for i := range n {
+		token := fmt.Sprintf("fcm-token-%d", i)
+		tokens = append(tokens, token)
+		devices = append(devices, &domain.Device{UserId: int64(i + 2), DeviceId: fmt.Sprintf("device-%d", i), FcmToken: &token})
+	}
+	return devices, tokens
+}
+
+// Case 8: 토큰이 500개를 넘으면 500개씩 나눠 보낸다. SDK는 한 번에 500개를 넘기면 거절한다.
+func TestSendPushMessage_MoreThan500Tokens_SendsInBatches(t *testing.T) {
+	fcmSender := mocks.NewMockFcmSender(t)
+	devices, tokens := devicesWithTokens(1001)
+	message := &domain.Message{ChannelId: channelID, MessageId: 5, Content: "hi", User: domain.User{ID: 1, Name: "Alice"}}
+
+	for _, batch := range [][]string{tokens[:500], tokens[500:1000], tokens[1000:]} {
+		fcmSender.EXPECT().
+			SendEachForMulticast(context.Background(), multicast(batch, "Alice", "hi", "5")).
+			Return(&messaging.BatchResponse{SuccessCount: len(batch)}, nil).
+			Once()
+	}
+
+	sut := usecase.NewPushUsecase(nil, nil, nil, fcmSender)
+	require.NoError(t, sut.SendPushMessage(context.Background(), message, devices))
+}
+
+// Case 9: 한 묶음이 실패해도 나머지 묶음은 보내고, 실패는 에러로 돌려준다.
+func TestSendPushMessage_OneBatchFails_SendsRestAndReturnsError(t *testing.T) {
+	fcmSender := mocks.NewMockFcmSender(t)
+	devices, tokens := devicesWithTokens(501)
+	message := &domain.Message{ChannelId: channelID, MessageId: 6, Content: "hi", User: domain.User{ID: 1, Name: "Alice"}}
+
+	fcmErr := errors.New("fcm unavailable")
+	fcmSender.EXPECT().
+		SendEachForMulticast(context.Background(), multicast(tokens[:500], "Alice", "hi", "6")).
+		Return(nil, fcmErr).
+		Once()
+	fcmSender.EXPECT().
+		SendEachForMulticast(context.Background(), multicast(tokens[500:], "Alice", "hi", "6")).
+		Return(&messaging.BatchResponse{SuccessCount: 1}, nil).
+		Once()
+
+	sut := usecase.NewPushUsecase(nil, nil, nil, fcmSender)
+	err := sut.SendPushMessage(context.Background(), message, devices)
+	require.ErrorIs(t, err, fcmErr)
 }

@@ -235,7 +235,11 @@ func (c *ChatUseaseImpl) SendMessage(ctx context.Context, user *domain.User, cha
 	devices, streamedUserIDs := c.deliver(ctx, channelID, user.ID, message)
 
 	if offline := c.pushTargets(ctx, devices, streamedUserIDs, user.ID); len(offline) > 0 {
-		go c.pushUsecase.SendPushMessage(ctxutil.WithBearerToken(ctx), &message, offline)
+		go func() {
+			if err := c.pushUsecase.SendPushMessage(ctxutil.WithBearerToken(ctx), &message, offline); err != nil {
+				log.Printf("push failed: channel=%d message=%d: %v", message.ChannelId, message.MessageId, err)
+			}
+		}()
 	}
 
 	return nil
