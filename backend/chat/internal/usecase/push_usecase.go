@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"strconv"
@@ -14,6 +15,10 @@ import (
 	dm_storev1 "github.com/danmalgi-project/danmalgi-chat-server/pkg/gen/private/dm_store/v1"
 	"github.com/redis/go-redis/v9"
 )
+
+// fcmMulticastLimit는 멀티캐스트 한 번에 담을 수 있는 토큰 수다.
+// Firebase Admin SDK는 이보다 많으면 보내기 전에 에러를 돌려준다.
+const fcmMulticastLimit = 500
 
 type PushUsecase interface {
 	GetChannelDevices(ctx context.Context, channelID int64) ([]*domain.Device, error)
@@ -53,6 +58,7 @@ func (p *PushUsecaseImpl) GetChannelDevices(ctx context.Context, channelID int64
 
 // SendPushMessage는 devices에 FCM을 보낸다. 대상(스트림이 없는 기기)은 호출자가 정한다.
 // 발신자 본인의 기기는 대상에 있어도 보내지 않는다.
+// 토큰은 fcmMulticastLimit개씩 나눠 보내고, 한 묶음이 실패해도 나머지는 보낸다. 실패한 묶음의 에러를 모아 돌려준다.
 func (p *PushUsecaseImpl) SendPushMessage(ctx context.Context, message *domain.Message, devices []*domain.Device) error {
 	tokens := make([]string, 0, len(devices))
 	for _, d := range devices {
@@ -68,32 +74,35 @@ func (p *PushUsecaseImpl) SendPushMessage(ctx context.Context, message *domain.M
 		return nil
 	}
 
-	msg := &messaging.MulticastMessage{
-		Tokens: tokens,
-		Notification: &messaging.Notification{
-			Title: message.User.Name,
-			Body:  buildNotificationBody(message),
-		},
-		Data: map[string]string{
-			"channel_id": strconv.FormatInt(message.ChannelId, 10),
-			"message_id": strconv.FormatInt(message.MessageId, 10),
-		},
+	notification := &messaging.Notification{
+		Title: message.User.Name,
+		Body:  buildNotificationBody(message),
+	}
+	data := map[string]string{
+		"channel_id": strconv.FormatInt(message.ChannelId, 10),
+		"message_id": strconv.FormatInt(message.MessageId, 10),
 	}
 
-	batchResp, err := p.fcmClient.SendEachForMulticast(ctx, msg)
-	if err != nil {
-		return err
-	}
-
-	if batchResp.FailureCount > 0 {
+	var errs []error
+	for start := 0; start < len(tokens); start += fcmMulticastLimit {
+		batch := tokens[start:min(start+fcmMulticastLimit, len(tokens))]
+		batchResp, err := p.fcmClient.SendEachForMulticast(ctx, &messaging.MulticastMessage{
+			Tokens:       batch,
+			Notification: notification,
+			Data:         data,
+		})
+		if err != nil {
+			errs = append(errs, fmt.Errorf("FCM tokens[%d:%d]: %w", start, start+len(batch), err))
+			continue
+		}
 		for i, resp := range batchResp.Responses {
 			if !resp.Success {
-				log.Printf("FCM SendPushMessages: token[%d] failed: %v", i, resp.Error)
+				log.Printf("FCM SendPushMessage: token[%d] failed: %v", start+i, resp.Error)
 			}
 		}
 	}
 
-	return nil
+	return errors.Join(errs...)
 }
 
 func (p *PushUsecaseImpl) getAllDevices(ctx context.Context, channelID int64, key string) ([]*domain.Device, error) {

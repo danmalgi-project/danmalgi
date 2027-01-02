@@ -59,7 +59,6 @@ API 시그니처, 메서드 목록, 컬럼 정의는 적지 않는다. proto(`pr
 | 인스턴스를 하나만 띄울 수 있다 | [presence-and-streaming.md](presence-and-streaming.md#7-단일-인스턴스-전제) |
 | 방치된 기기가 다른 기기의 푸시를 막는다 | [push-delivery.md](push-delivery.md#필터는-유저-단위다) |
 | 푸시 실패와 죽은 토큰을 처리하지 않는다 | [push-delivery.md](push-delivery.md#5-발송은-best-effort다) |
-| 대상 토큰이 500개를 넘으면 푸시가 모두 실패한다 | [push-delivery.md](push-delivery.md#5-발송은-best-effort다), [이슈 #14](https://github.com/danmalgi-project/danmalgi/issues/14) |
 | BMP 등은 전송이 거부되고 GIF는 첫 프레임만 남는다 | [file-storage.md](file-storage.md#3-이미지를-webp로-바꾸는-이유) |
 | 업로드 한도가 파일 정책보다 작고 타입 검증이 없다 | [file-storage.md](file-storage.md#4-업로드-경로의-한계) |
 | 첨부 객체를 지우지 않는다 | [file-storage.md](file-storage.md#5-객체는-지워지지-않는다) |
